@@ -1,9 +1,22 @@
-# Optional vocal / instrumental stems for the lyrics lane.
+# Optional vocal / instrumental / 6-stem separation for the music lane.
 #
 # Demucs v4 fine-tuned (htdemucs_ft) is the fast local baseline.  It writes
 # ordinary PCM WAV stems; tools/music/separate_vocals.py saves them with
 # soundfile because recent torchaudio versions route save() through
 # torchcodec (not installed here).
+#
+# The same adapter also exposes htdemucs_6s for the generic /stems job
+# (drums, bass, other, vocals, guitar, piano; instrumental is summed from the
+# five non-vocal stems).  Its first run downloads
+# ~/.cache/torch/hub/checkpoints/5c90dfd2-34c22ccb.th (~52 MB) automatically.
+# The 6-stem job is independent of the legacy lyrics lane and uses the same
+# demucs pin below.
+#
+# For the high-quality Mel-Band RoFormer 2-stem backend, install the separate
+# optional runtime:
+#   pip install --no-deps audio-separator==0.48.0
+#   pip install -r requirements/audio-separator.txt
+# and provision the MIT checkpoint with scripts/fetch_roformer_models.sh.
 #
 # Pin 4.0.1: demucs 4.1.x pulls `sphn`, whose aarch64 sdist build needs a
 # Rust toolchain and can hang.  4.0.1 uses torchaudio and is sufficient.

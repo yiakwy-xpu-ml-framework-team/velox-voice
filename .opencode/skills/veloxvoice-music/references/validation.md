@@ -92,7 +92,7 @@ For the client (`/client?tab=music&session=<id>`), assert:
 - lyrics timeline active line updates after iframe seek (postMessage)
 - `#stemRow` shows `vocals.wav` / `instrumental.wav` when separation is done
 
-## 5. Demucs stems
+## 5. Demucs stems (legacy lyrics lane)
 
 ```bash
 curl -s -X POST -F "session=$ID" http://127.0.0.1:8000/v1/audio/music/lyrics
@@ -112,6 +112,79 @@ Play both URLs; a 120 s track is ~31 MB per 24-bit stem and should reach
 `readyState 4`. Instrumental source tracks may produce a near-silent vocal
 stem — verify SheetSage2's `Vocal` note count first.
 
+Regression after the `/stems` refactor:
+
+```bash
+curl -s http://127.0.0.1:8000/v1/audio/music/lyrics/c4f5fc9cc530 \
+  | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["status"],d["source"],len(d["lines"]))'
+# done lrclib 50  (the older job must not wipe the timed timeline)
+
+curl -s -X POST -F "session=c4f5fc9cc530" \
+  http://127.0.0.1:8000/v1/audio/music/lyrics
+# {"status":"ready","source":"lrclib"} — do not relaunch/lose lines
+```
+
+## 5b. Generic stem jobs (`/v1/audio/music/stems`)
+
+Use a short session first (`a14efbef6910` is 30 s), then 120 s, then 343 s.
+
+```bash
+curl -s -X POST -F "session=a14efbef6910" -F "model=htdemucs_6s" \
+  http://127.0.0.1:8000/v1/audio/music/stems
+# {"status":"started",...}
+
+curl -s "http://127.0.0.1:8000/v1/audio/music/stems/a14efbef6910?model=htdemucs_6s"
+# poll until done; expect sources drums,bass,other,vocals,guitar,piano,instrumental
+```
+
+Expected on GB10 (validated 2026-11-27):
+
+| Session | Model | Audio | separation_seconds |
+| --- | --- | --- | --- |
+| `a14efbef6910` | `htdemucs_6s` | 30 s | 2.36 |
+| `a14efbef6910` | `htdemucs_ft` | 30 s | 6.23 |
+| `a14efbef6910` | `mel_band_roformer` | 30 s | 3.17–3.85 |
+| `cdb74bb4867c` | `htdemucs_6s` | 120 s | 5.9 |
+| `cdb74bb4867c` | `mel_band_roformer` | 120 s | 7.72 |
+| `c4f5fc9cc530` | `htdemucs_6s` | 343.6 s | 15.28 |
+| `c4f5fc9cc530` | `mel_band_roformer` | 343.6 s | 20.34 |
+
+The Mel-Band job needs the optional checkpoint:
+
+```bash
+bash scripts/fetch_roformer_models.sh
+# ~/.cache/veloxvoice/separators/{vocals_mel_band_roformer.ckpt,.yaml}
+```
+
+First load can be slow if `download_checks.json` is absent; the fetch script
+provisions it. A missing checkpoint/dependency must return
+`status: unavailable` (with `missing` and a fetch/install hint), not a hang.
+
+Checks:
+
+- every URL in `stems` returns 200 and is playable; each 30 s Demucs stem is
+  ~7.9 MB (24-bit 44.1 kHz stereo), each 343 s Demucs stem ~87 MB; Mel-Band
+  stems are PCM_16 (~5.1 MB/30 s, ~58 MB/343 s), stereo 44.1 kHz.
+- `POST` again without `force` returns `status: done`, `cache_hit: true`,
+  `separation_seconds` unchanged, and completes in milliseconds.
+- `POST` with `force=true` deletes `stems/<model>/` and reruns;
+  `cache_hit` must be false. Do not run force on the 343 s session unless
+  disk/time are acceptable.
+- `GET /v1/audio/music/session/<id>` includes
+  `stems.<model>.status == "done"` and the same `stems` map.
+- invalid model -> 400; unknown session -> 404; `GET` for a never-started
+  model/session -> `{"status":"idle"}`.
+- remove one cached wav then `GET`: status becomes `stale` with
+  `stem files are missing; restart the job` — rerun `POST` (with `force`).
+- `htdemucs_6s` `instrumental.wav` is the sum of the five non-vocal stems,
+  not a Demucs output; confirm vocals are absent from it.
+- `mel_band_roformer` maps its native `other` stem to `instrumental.wav`;
+  `vocals.wav` must not be silent. If it is, check
+  `rotary-embedding-torch==0.6.1` and that the YAML is
+  `vocals_mel_band_roformer.yaml` (not a different fine-tune config).
+- `lyrics.json` and `lines` must be unchanged after any `/stems` run; the two
+  lanes are independent.
+
 ## 6. Persistence, IDs, dedup
 
 ```bash
@@ -129,6 +202,9 @@ curl -s http://127.0.0.1:8000/v1/audio/music/sessions | python3 -m json.tool
 - `GET /v1/audio/music/sessions` must report `lyrics_source` (`lrclib`,
   `lrc`, ...) and `has_stems`; it is the fastest way to confirm the lyrics are
   not being misrepresented as ASR.
+- `GET /v1/audio/music/session/<id>` must include the per-model `stems` map
+  (`htdemucs_ft`, `htdemucs_6s`, and/or `mel_band_roformer`) for clients that
+  only reopen sessions.
 
 ## 7. Regression sessions
 
@@ -142,4 +218,7 @@ curl -s http://127.0.0.1:8000/v1/audio/music/sessions | python3 -m json.tool
   (source `lrc`, not ASR); also a vocal song.
 - `6331453c7f01`: 30 s fresh vocal upload, 4 parts (Vocal/RH/LH/Bass).
 - `a14efbef6910`: 30 s fresh instrumental upload, 3 parts (no Vocal).
-- `c4f5fc9cc530`: full 343 s Bohemian; no timed lyrics/stems.
+- `c4f5fc9cc530`: full 343 s Bohemian; restored **50-line LRCLIB** timeline
+  (source `lrclib`, not ASR) and cached `htdemucs_6s` + `mel_band_roformer`
+  stems. Use it for the long-audio `/stems` test and for "separation must not
+  wipe lyrics" regressions.

@@ -901,6 +901,8 @@ def create_app(
     _music_index_path = _music_output_dir / "_index.json"
     _music_index_lock = threading.Lock()
     _lyrics_jobs: set[str] = set()
+    _stems_jobs: set[tuple[str, str]] = set()
+    _stem_models = ("htdemucs_ft", "htdemucs_6s", "mel_band_roformer")
     _audio_suffixes = (".mp3", ".wav", ".flac", ".ogg", ".m4a")
     _derived_audio_names = {
         "vocals.wav", "instrumental.wav", "no_vocals.wav",
@@ -1268,6 +1270,11 @@ def create_app(
                 lyrics = json.loads(lyrics_path.read_text(encoding="utf-8"))
             except Exception:
                 lyrics = {}
+        stems = {}
+        for stem_model in _stem_models:
+            stem_payload = _read_stem_status(music_dir, stem_model)
+            if stem_payload:
+                stems[stem_model] = stem_payload
         return JSONResponse({
             "session": session,
             "title": Path(meta.get("original_filename") or audio.name).stem,
@@ -1282,6 +1289,7 @@ def create_app(
             "client_url": f"/client?tab=music&session={session}",
             "has_stems": ((music_dir / "vocals.wav").is_file() and
                           (music_dir / "instrumental.wav").is_file()),
+            "stems": stems,
             "has_timed_lyrics": bool(lyrics.get("lines")),
             "lyrics_source": lyrics.get("source"),
             "midi_files": midi,
@@ -1373,6 +1381,165 @@ def create_app(
         if not target.exists():
             raise HTTPException(404, f"No {part} notes in this transcription")
         return FileResponse(target, media_type="audio/wav")
+
+    def _stem_names(model: str) -> tuple[str, ...]:
+        if model == "htdemucs_6s":
+            return ("drums", "bass", "other", "vocals", "guitar",
+                    "piano", "instrumental")
+        return ("vocals", "instrumental")
+
+    def _stem_status_path(music_dir: Path, model: str) -> Path:
+        return music_dir / "stems" / f"{model}.json"
+
+    def _read_stem_status(music_dir: Path, model: str) -> dict:
+        path = _stem_status_path(music_dir, model)
+        if not path.is_file():
+            return {}
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def _stems_complete(music_dir: Path, model: str, payload: dict) -> bool:
+        if payload.get("status") != "done":
+            return False
+        stem_dir = music_dir / "stems" / model
+        return all((stem_dir / f"{name}.wav").is_file()
+                   for name in _stem_names(model))
+
+    def _stems_job(session: str, audio_path: Path, model: str,
+                   force: bool) -> None:
+        music_dir = _music_output_dir / session
+        status_path = _stem_status_path(music_dir, model)
+        status_path.parent.mkdir(parents=True, exist_ok=True)
+        base = f"/v1/audio/music/score/{session}/stems/{model}"
+
+        def write(payload: dict) -> None:
+            status_path.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=1),
+                encoding="utf-8")
+
+        t0 = time.monotonic()
+        try:
+            write({"status": "separating", "session": session,
+                   "model": model,
+                   "sources": list(_stem_names(model))})
+            separate_stems = _load_stems_fn()
+            result = separate_stems(audio_path, music_dir, device="cuda",
+                                    model=model, force=force)
+            duration = None
+            try:
+                result_file = music_dir / "result.json"
+                duration = float(json.loads(
+                    result_file.read_text(encoding="utf-8")
+                ).get("duration_seconds") or 0) or None
+            except Exception:
+                duration = None
+            payload = {
+                "status": "done",
+                "session": session,
+                "model": model,
+                "duration": round(duration, 3) if duration else None,
+                "sample_rate": result.get("sample_rate"),
+                "separation_seconds": result.get("separation_seconds"),
+                "cache_hit": bool(result.get("cache_hit")),
+                "sources": list(_stem_names(model)),
+                "stems": {
+                    name: f"{base}/{Path(path).name}"
+                    for name, path in result["stems"].items()
+                },
+            }
+            write(payload)
+        except ModuleNotFoundError as exc:
+            write({
+                "status": "unavailable",
+                "session": session,
+                "model": model,
+                "error": f"Stem separation is unavailable: {exc.name}",
+                "missing": exc.name,
+            })
+        except Exception as exc:  # noqa: BLE001 — surfaced to the client
+            if getattr(exc, "unavailable", False):
+                write({
+                    "status": "unavailable",
+                    "session": session,
+                    "model": model,
+                    "error": str(exc),
+                    "missing": getattr(exc, "missing", None),
+                })
+            else:
+                write({
+                    "status": "error",
+                    "session": session,
+                    "model": model,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "total_seconds": round(time.monotonic() - t0, 1),
+                })
+        finally:
+            _stems_jobs.discard((session, model))
+
+    @app.post("/v1/audio/music/stems")
+    async def music_stems_start(session: str = Form(...),
+                                model: str = Form("htdemucs_6s"),
+                                force: bool = Form(False)):
+        """Start (or reuse) an async Demucs/RoFormer stem job.
+
+        Models:
+        * ``htdemucs_ft``: vocals + instrumental (fast baseline)
+        * ``htdemucs_6s``: drums, bass, other, vocals, guitar, piano,
+          plus a summed instrumental
+        * ``mel_band_roformer``: vocals + instrumental (best singing-vocal
+          quality; MIT Mel-Band RoFormer checkpoint)
+        """
+        if model not in _stem_models:
+            raise HTTPException(
+                400, f"model must be one of {', '.join(_stem_models)}")
+        music_dir = _music_output_dir / session
+        audio_files = (_original_audio_files(music_dir)
+                       if music_dir.exists() else [])
+        if not audio_files:
+            raise HTTPException(404, f"Session {session} not found")
+
+        if not force:
+            payload = _read_stem_status(music_dir, model)
+            if _stems_complete(music_dir, model, payload):
+                payload = dict(payload)
+                payload["cache_hit"] = True
+                return JSONResponse(payload)
+
+        key = (session, model)
+        if key in _stems_jobs:
+            return JSONResponse({
+                "status": "running", "session": session, "model": model,
+            })
+        _stems_jobs.add(key)
+        threading.Thread(target=_stems_job,
+                         args=(session, audio_files[0], model, force),
+                         daemon=True).start()
+        return JSONResponse({
+            "status": "started", "session": session, "model": model,
+        })
+
+    @app.get("/v1/audio/music/stems/{session}")
+    async def music_stems_get(session: str,
+                              model: str = "htdemucs_6s"):
+        if model not in _stem_models:
+            raise HTTPException(
+                400, f"model must be one of {', '.join(_stem_models)}")
+        music_dir = _music_output_dir / session
+        if not music_dir.exists():
+            raise HTTPException(404, f"Session {session} not found")
+        payload = _read_stem_status(music_dir, model)
+        if not payload:
+            return JSONResponse({
+                "status": "idle", "session": session, "model": model,
+            })
+        if payload.get("status") == "done" and not _stems_complete(
+                music_dir, model, payload):
+            payload = dict(payload)
+            payload["status"] = "stale"
+            payload["error"] = "stem files are missing; restart the job"
+        return JSONResponse(payload)
 
     @app.post("/v1/audio/music/lyrics")
     async def music_lyrics_start(session: str = Form(...)):
@@ -1543,14 +1710,20 @@ def create_app(
         finally:
             _lyrics_jobs.discard(session)
 
-    def _load_separate_fn():
+    def _load_separate_module():
         import importlib.util
 
         tool = Path(__file__).resolve().parents[2] / "tools" / "music" / "separate_vocals.py"
         spec = importlib.util.spec_from_file_location("velox_separate_vocals", tool)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        return module.separate
+        return module
+
+    def _load_separate_fn():
+        return _load_separate_module().separate
+
+    def _load_stems_fn():
+        return _load_separate_module().separate_stems
 
     def _asr_vocals(vocals_path: Path) -> str:
         """Transcribe the vocal stem with the ASR (16 kHz mono PCM)."""
@@ -1592,6 +1765,25 @@ def create_app(
         if svg_file.exists():
             return FileResponse(svg_file, media_type="image/svg+xml")
         raise HTTPException(404, f"Page {page_num} render failed")
+
+    @app.get("/v1/audio/music/score/{session}/stems/{model}/{filename}")
+    async def music_stem_file(session: str, model: str, filename: str):
+        """Serve one separated stem from a session."""
+        if model not in _stem_models:
+            raise HTTPException(404, "unknown stem model")
+        name = Path(filename).name
+        root = (_music_output_dir / session / "stems" / model).resolve()
+        path = (root / name).resolve()
+        if root not in path.parents or path == root or not path.is_file():
+            raise HTTPException(404, "Stem file not found")
+        media = {
+            ".wav": "audio/wav", ".mp3": "audio/mpeg",
+            ".flac": "audio/flac", ".ogg": "audio/ogg",
+            ".json": "application/json",
+        }
+        return FileResponse(
+            path, media_type=media.get(path.suffix.lower(),
+                                       "application/octet-stream"))
 
     @app.get("/v1/audio/music/score/{session}/{filename}")
     async def music_score_file(session: str, filename: str):

@@ -1,6 +1,6 @@
 ---
 name: veloxvoice-music
-description: Operate and extend VeloxVoice's music lane: SheetSage2/MERT-v2 transcription, Piano A/B, multi-lane scrolling staff, Demucs vocal separation, timed lyrics/LRC, model/tool placement, and DGX Spark demo URLs. Use for VeloxVoice music server work, 五线谱/A-B 对比, 人声分轨, 歌词时间轴, or music demo debugging.
+description: Operate and extend VeloxVoice's music lane: SheetSage2/MERT-v2 transcription, Piano A/B, multi-lane scrolling staff, Demucs 2/6-stem and Mel-Band RoFormer separation jobs, timed lyrics/LRC, model/tool placement, and DGX Spark demo URLs. Use for VeloxVoice music server work, 五线谱/A-B 对比, 人声分轨, 6-stem piano/guitar/bass, Mel-Band RoFormer, 歌词时间轴, or music demo debugging.
 ---
 
 # VeloxVoice music lane
@@ -125,7 +125,11 @@ with Copy/Bookmark plus a searchable "Recent music sessions" panel.
   - `cdb74bb4867c` — 120 s Bohemian, SheetSage2 **Vocal + RH/LH/Bass**
     (165/163/288/64 events), Bass details, timed lyrics from LRCLIB, audible
     Demucs stems. This is the reference for a vocal song.
-  - `c4f5fc9cc530` — full 343 s Bohemian; no timed lyrics/stems (older job).
+  - `c4f5fc9cc530` — full 343 s Bohemian; 50-line **LRCLIB** timed lyrics
+    (restored after an older lyrics job overwrote them) and cached
+    `htdemucs_6s` (15.28 s) + `mel_band_roformer` (20.34 s) stems. This is
+    the long-audio stem reference; keep `lyrics.json` intact when rerunning
+    separation.
 
 **Lyrics provenance:** the cdb timeline is LRCLIB, not our ASR. The a617
 timeline is a test `.lrc`. The music-only server has `asr: false`, so the
@@ -150,17 +154,71 @@ timestamps) or a timestamped ASR path is actually wired.
 | `POST /v1/audio/music/lyrics` | start Demucs (+ ASR if loaded) |
 | `GET /v1/audio/music/lyrics/{id}` | poll stems/lyrics/timed lines |
 | `POST /v1/audio/music/lyrics/{id}/lrc` | attach user timed lyrics |
+| `POST /v1/audio/music/stems` | async 2/6-stem job (`session`, `model`, `force`) |
+| `GET /v1/audio/music/stems/{id}?model=` | poll stem job/status/cache |
+| `GET /v1/audio/music/score/{id}/stems/{model}/{file}` | download one stem |
+
+## Stem jobs for remote clients
+
+`/v1/audio/music/stems` is the stable contract for VeloxForge and other
+remote agents; they must not run Demucs or modify this repo themselves.
+
+- Models: `mel_band_roformer` -> `vocals`, `instrumental` (best singing
+  quality; MIT Mel-Band RoFormer); `htdemucs_ft` -> `vocals`,
+  `instrumental` (fast fallback); `htdemucs_6s` -> `drums`, `bass`, `other`,
+  `vocals`, `guitar`, `piano`, `instrumental` (instrument lanes). The default
+  `model` is `htdemucs_6s`; reject anything else with 400.
+- `POST` takes multipart `session`, optional `model`, optional `force`
+  (default false). It returns `{"status":"started"}` immediately, or the
+  finished payload with `cache_hit: true` when the cached job is complete.
+  `force=true` deletes and reruns `stems/<model>/`.
+- `GET` returns `idle`, `started`/`running`/`separating`, `done`, `stale`
+  (marker says done but files are missing; rerun), `error`, or `unavailable`
+  (Demucs/RoFormer dependency or weights missing). Poll every 1-2 s; long
+  audio takes seconds, not minutes.
+- Done payload keys: `status`, `session`, `model`, `duration`,
+  `sample_rate` (44100), `separation_seconds`, `cache_hit`, `sources`,
+  `stems` (name -> absolute-path URL). Preserve these names; additive changes
+  only.
+- `htdemucs_6s` derives `instrumental.wav` as the sum of
+  `drums+bass+other+guitar+piano` (peak-normalized to 0.98). It does not
+  include vocals. `mel_band_roformer` maps its native `other` stem to
+  `instrumental.wav`.
+- Storage: `output/music_sessions/<session>/stems/<model>/` plus
+  `stems/<model>.json`; `_demucs_work_stems/` and `_roformer_work/` are
+  removed after each run. `GET /v1/audio/music/session/<id>` exposes a
+  per-model `stems` map.
+- Recommended integration: use `mel_band_roformer` for Vocal and
+  `htdemucs_6s` for Piano/Guitar/Bass, cached on the same session. Use
+  `htdemucs_ft` only when the RoFormer weights/deps are not provisioned.
+- Validated timings on GB10: 30 s -> 3.85 s (Mel-Band) / 2.36 s (6s) /
+  6.23 s (ft); 120 s -> 7.72 s (Mel-Band) / 5.9 s (6s) / 14.3 s (ft);
+  343.6 s -> 20.34 s (Mel-Band) / 15.28 s (6s). A 343 s Mel-Band stem is
+  ~58 MB PCM_16; a 6s 24-bit stem is ~87 MB, so 6s needs ~610 MB/session.
+- Mel-Band provisioning: `bash scripts/fetch_roformer_models.sh` (weights
+  default `~/.cache/veloxvoice/separators`, 871 MB, SHA-256 verified). Install
+  `audio-separator==0.48.0` with `--no-deps` plus
+  `requirements/audio-separator.txt`; keep `rotary-embedding-torch==0.6.1`
+  (0.7+ returns silent vocals). The script also provisions
+  `download_checks.json`; without it, first load can hang on
+  raw.githubusercontent.com.
 
 ## Vocal separation and lyrics
 
-- Adapter: `tools/music/separate_vocals.py`; default `htdemucs_ft`; outputs
-  `vocals.wav`, `instrumental.wav`, `vocals.model` in the session directory.
+- Adapter: `tools/music/separate_vocals.py`; default `htdemucs_ft`; the
+  legacy lyrics lane outputs `vocals.wav`, `instrumental.wav`, `vocals.model`
+  in the session directory. The `/stems` lane outputs under
+  `stems/<model>/` with its own marker and never touches the legacy files.
 - The lyrics lane runs automatically after transcription and on session
   reopen. On a music-only server it returns `status: done`, `stems_only: true`,
   and `vocals_url`/`instrumental_url`; the UI shows players/downloads.
 - If timed lyrics already exist, separation still runs when stems are missing;
   the job preserves `lines`/`source` in every status payload.
 - LRC upload preserves existing stem URLs.
+- `lyrics.json` must preserve existing `lines`/`source` when a separation
+  rerun returns `stems_only`; an older job overwrote c4f5 that way and the
+  50-line timeline had to be restored from LRCLIB. Never let the stems-only
+  payload replace timed lyrics.
 - The 120 s Bohemian session `cdb74bb4867c` is the reference for
   stems + timed lyrics. The instrumental test track
   `Through the Shifting Light.mp3` has no Vocal notes, so its vocal stem is
@@ -183,8 +241,9 @@ Default language is Chinese; the engine selector defaults to `SheetSage2`.
 ## Model placement policy
 
 - **External / demo / not yet optimized:** `tools/music/`, optional
-  requirements (`requirements/vocal-separation.txt`), weights in the external
-  model cache. This is where Demucs/BS-RoFormer belong today.
+  requirements (`requirements/vocal-separation.txt`,
+  `requirements/audio-separator.txt`), weights in the external model cache.
+  This is where Demucs, Mel-Band RoFormer and BS-RoFormer belong today.
 - **First-party optimized:** `veloxvoice/models/<name>/` for model code and
   `veloxvoice/kernels/csrc/dgx/` for GB10 kernels. Only move a model here after
   the JIT/optimized implementation and quality/speed gates exist.
@@ -228,6 +287,20 @@ stems play and the LRC/active line stays in sync via the iframe postMessage.
   `no_vocals.wav`).
 - Do not describe LRCLIB/LRC lines as ASR output. Check `lyrics_source` in
   `GET /v1/audio/music/sessions` and the UI source label.
+- Remote agents (VeloxForge) consume `/v1/audio/music/stems`; they must not
+  run Demucs, edit this repo, or commit here. Contract changes go through this
+  repo first (additive fields only).
+- Do not treat `htdemucs_6s`'s `instrumental.wav` as a Demucs source: it is
+  our sum of `drums+bass+other+guitar+piano`. If Vocal quality matters, use
+  `mel_band_roformer` and prefer its `vocals.wav`.
+- Do not use Inworld Voice Isolator v1 as a music vocal separator: it is a
+  speech denoiser, removes most singing, outputs mono 48 kHz, and had the
+  worst bleed in our 2026-11-27 test. It is only a candidate for ASR
+  pre-filtering on spoken/noisy material.
+- `audio-separator`'s RoFormer path is sensitive to
+  `rotary-embedding-torch`: 0.7+ loaded but returned a silent vocal stem.
+  Keep the pinned 0.6.1 and verify the vocal stem is non-silent after any
+  dependency change.
 - Do not drop the Vocal staff for a song that actually has vocal notes
   (cdb has 165). Conversely, do not render an empty Vocal staff for an
   instrumental track (5d5 has 0).
