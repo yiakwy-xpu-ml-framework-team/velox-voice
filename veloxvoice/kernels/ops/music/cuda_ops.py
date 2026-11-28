@@ -11,6 +11,30 @@ from __future__ import annotations
 
 import functools
 
+import tvm_ffi
+
+
+class _StreamModule:
+    """Bind TVM-FFI kernel calls to torch's current stream.
+
+    Required for CUDA/HIP graph capture: TVMFFIEnvGetStream otherwise resolves
+    to TVM's default stream and the kernels escape the capture.
+    """
+
+    def __init__(self, module):
+        self._module = module
+
+    def __getattr__(self, name):
+        fn = getattr(self._module, name)
+        if not callable(fn):
+            return fn
+
+        def call(*args, **kwargs):
+            with tvm_ffi.use_torch_stream():
+                return fn(*args, **kwargs)
+
+        return call
+
 
 # NOTE (yiakwy) : only used for profling 
 @functools.cache
@@ -20,13 +44,14 @@ def _sheetsage_mod():
 
     from veloxvoice.kernels.utils import CSRC
 
-    return build_cuda_module(
+    mod = build_cuda_module(
         "music_sheetsage_ops",
         ("velox_sheetsage_mega_step.cu",),
         ("velox_sheetsage_mega_decode_step", "velox_ss_probe", "velox_ss_sum_probe"),
         extra_cuda_cflags=(f"-I{CSRC}",),
         arch_override=velox_arch_str(),
     )
+    return _StreamModule(mod)
 
 
 def sheetsage_step(x_in, pos, allowed, w_blob, token_emb, pos_table,
@@ -61,13 +86,14 @@ def _step_kernels_mod():
     from veloxvoice.kernels.helper_cuda import velox_arch_str
     from veloxvoice.kernels.utils import build_cuda_module, CSRC
 
-    return build_cuda_module(
+    mod = build_cuda_module(
         "music_sheetsage_step_ops",
         ("velox_sheetsage_step_kernels.cu",),
         ("ss_gemv", "ss_ln_res", "ss_self_attn", "ss_kvstore", "ss_lmhead"),
         extra_cuda_cflags=(f"-I{CSRC}",),
         arch_override=velox_arch_str(),
     )
+    return _StreamModule(mod)
 
 
 def ss_gemv(w, b, x, y, N: int, K: int, blocks: int = 64):
@@ -98,8 +124,11 @@ def ss_lmhead(lm, h, allowed, pbest, pidx, V: int, K: int, blocks: int = 64):
 
 def ss_gemv_ln(w, b, h, res, lnw, lnb, y, N: int, K: int,
                eps: float = 1e-5, do_gelu: bool = False, blocks: int = 64):
-    """Fused ``h = LN(h + res); y = W @ h + b`` (+ optional gelu) — the
-    residual+LayerNorm is folded into the gemv prologue."""
+    """Fold ``y = W @ LN(h + res) + b`` (+ optional gelu) into one GEMV.
+
+    ``h`` is intentionally left unmodified as the pre-LN residual stream;
+    post-LN callers apply ``ss_ln_res(h, res, ...)`` afterwards.
+    """
     _step_kernels_mod().ss_gemv_ln(w, b, h, res if res is not None else h,
                                    lnw, lnb, y, int(N), int(K), float(eps),
                                    1 if do_gelu else 0, int(blocks))

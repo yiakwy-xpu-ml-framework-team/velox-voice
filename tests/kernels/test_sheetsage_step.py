@@ -3,6 +3,7 @@
 Run : python -m pytest \
         tests/kernels/test_sheetsage_step.py -q -s
 """
+import os
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from veloxvoice.kernels.ops.music.cross_attn import cross_attn_decode  # noqa: E
 
 from veloxvoice.kernels.ops.music.cuda_ops import (  # noqa: E402
     ss_gemv, 
+    ss_gemv_row,
     ss_gemv_ln, 
     ss_kvstore, 
     ss_ln_res, 
@@ -293,6 +295,9 @@ def test_full_step_parity_vs_model(ctx):
                              layer.encoder_attn_layer_norm.weight.float(),
                              layer.encoder_attn_layer_norm.bias.float(), 1e-5)
             
+            # ``_layer`` leaves the residual stream at the post-cross-attn
+            # LayerNorm; the FFN branch is deferred into ``tmp`` and folded
+            # into the next layer's final LN (or ``_final_ln``).
             ref_cross.append(h.clone())
             ff = lin(F.gelu(lin(h, layer.fc1)), layer.fc2)
             h = F.layer_norm(h + ff, (MODEL,),
@@ -322,3 +327,140 @@ def test_full_step_parity_vs_model(ctx):
         ref = int(lg.argmax())
         print(f"  full-step lm_head argmax: got={got} ref={ref}")
         assert got == ref, "full-step argmax mismatch — weight assembly bug?"
+
+
+def test_gemv_ln_row_parity(ctx):
+    """Folded residual+LN GEMV and block-per-row GEMV vs torch."""
+    deco = ctx["deco"]
+    v = deco._lviews[0]
+    torch.manual_seed(0)
+    h = torch.randn(MODEL, device="cuda", dtype=torch.bfloat16)
+    res = torch.randn(MODEL, device="cuda", dtype=torch.bfloat16)
+    lnw = v["lns"][0:MODEL]
+    lnb = v["lns"][MODEL:2 * MODEL]
+    y = torch.empty(QKV, device="cuda", dtype=torch.bfloat16)
+    ss_gemv_ln(v["qkv_w"], v["qkv_b"], h, res, lnw, lnb, y,
+               QKV, MODEL, 1e-5, False, 256)
+    torch.cuda.synchronize()
+    hn = F.layer_norm((h.float() + res.float()), (MODEL,),
+                      lnw.float(), lnb.float(), 1e-5).to(torch.bfloat16)
+    ref = F.linear(hn.float(), v["qkv_w"].float(), v["qkv_b"].float())
+    d = _rep("gemv_ln", y, ref)
+    assert d < 0.05
+
+    x = torch.randn(FFN, device="cuda", dtype=torch.bfloat16)
+    y2 = torch.empty(MODEL, device="cuda", dtype=torch.bfloat16)
+    ss_gemv_row(v["f2_w"], v["f2_b"], x, y2, MODEL, FFN)
+    torch.cuda.synchronize()
+    d2 = _rep("gemv_row", y2, F.linear(x.float(), v["f2_w"].float(), v["f2_b"].float()))
+    assert d2 < 0.05
+
+
+def test_full_step_token_vs_graphed(ctx):
+    """Compare one full folded JIT step against the torch _GraphedStep."""
+    m, imp, deco = ctx["m"], ctx["imp"], ctx["deco"]
+    pos, tok = 8, ctx["prefix"][-1]
+    allowed = deco.allowed_table[0]
+    with torch.inference_mode():
+        deco.pos_dev.fill_(pos)
+        deco.x_in.fill_(tok)
+        deco.allowed_cur.copy_(allowed)
+        imp.pos.fill_(pos)
+        imp.x_in.fill_(tok)
+        imp.allowed.copy_(allowed.bool())
+        imp._step_body()
+        deco._body()
+    torch.cuda.synchronize()
+    it = int(imp.token_out[0, 0])
+    b = int(deco.lm_part_b.argmax())
+    jt = int(deco.lm_part_i[b])
+    lg = F.linear(deco.h.float(), deco.lm_head.float()).masked_fill(
+        ~allowed.bool(), float("-inf"))
+    print(f"  token graphed={it} jit={jt} jit_logits_argmax={int(lg.argmax())}")
+    allowed_logits = lg[allowed.bool()]
+    ref_logits = imp.logits[0, 0].float()[allowed.bool()]
+    print(f"  allowed logits max|d|="
+          f"{float((allowed_logits - ref_logits).abs().max()):.5f}")
+    assert it == jt
+
+
+def test_graph_token_vs_eager(ctx):
+    """The captured step graph must return the same token as the eager body."""
+    deco = ctx["deco"]
+    deco.capture()
+    pos, tok = 8, ctx["prefix"][-1]
+    allowed = deco.allowed_table[0]
+    with torch.inference_mode():
+        deco.pos_dev.fill_(pos)
+        deco.x_in.fill_(tok)
+        deco.allowed_cur.copy_(allowed)
+        gt = deco.next_token()
+        deco.pos_dev.fill_(pos)
+        deco.x_in.fill_(tok)
+        deco.allowed_cur.copy_(allowed)
+        deco._body()
+    b = int(deco.lm_part_b.argmax())
+    et = int(deco.lm_part_i[b])
+    print(f"  graph={gt} eager={et} allowed={int(allowed.sum())}")
+    assert gt == et
+
+
+def test_multi_step_vs_graphed(ctx):
+    """Twelve folded JIT steps vs the torch _GraphedStep (same prefix/KV)."""
+    m, imp, deco = ctx["m"], ctx["imp"], ctx["deco"]
+    pos, tok = 8, ctx["prefix"][-1]
+    allowed = deco.allowed_table[0]
+    with torch.inference_mode():
+        for i in range(12):
+            deco.pos_dev.fill_(pos)
+            deco.x_in.fill_(tok)
+            deco.allowed_cur.copy_(allowed)
+            imp.pos.fill_(pos)
+            imp.x_in.fill_(tok)
+            imp.allowed.copy_(allowed.bool())
+            imp._step_body()
+            deco._body()
+            it = int(imp.token_out[0, 0])
+            b = int(deco.lm_part_b.argmax())
+            jt = int(deco.lm_part_i[b])
+            print(f"  step {i:2d} pos={pos} tok={tok} graphed={it} jit={jt}")
+            if it != jt:
+                print("  MISMATCH")
+                break
+            tok = it
+            pos += 1
+    assert it == jt
+
+
+def test_multi_step_clean(ctx):
+    """12 steps, restoring the reference KV each time (clean folded parity)."""
+    m, imp, deco = ctx["m"], ctx["imp"], ctx["deco"]
+    pos, tok = 8, ctx["prefix"][-1]
+    allowed = deco.allowed_table[0]
+    bad = 0
+    with torch.inference_mode():
+        for i in range(12):
+            imp.pos.fill_(pos)
+            imp.x_in.fill_(tok)
+            imp.allowed.copy_(allowed.bool())
+            imp._step_body()
+            it = int(imp.token_out[0, 0])
+            ref_k = [x.clone() for x in imp.k_self]
+            ref_v = [x.clone() for x in imp.v_self]
+            deco.pos_dev.fill_(pos)
+            deco.x_in.fill_(tok)
+            deco.allowed_cur.copy_(allowed)
+            deco._body()
+            b = int(deco.lm_part_b.argmax())
+            jt = int(deco.lm_part_i[b])
+            print(f"  step {i:2d} pos={pos} tok={tok} graphed={it} jit={jt}")
+            if it != jt:
+                bad = 1
+                break
+            for dst, src in zip(imp.k_self, ref_k):
+                dst.copy_(src)
+            for dst, src in zip(imp.v_self, ref_v):
+                dst.copy_(src)
+            tok = it
+            pos += 1
+    assert bad == 0

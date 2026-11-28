@@ -25,29 +25,59 @@ def load_model(model_dir: str | os.PathLike,
                base_model_dir: str | os.PathLike,
                dtype: str = "bf16",
                device: str = "cuda",
-               graphed_decode: bool = True):
-    """Load (and LoRA-merge) SheetSage2; cached per (dirs, dtype, device)."""
+               graphed_decode: bool = True,
+               window_seconds: float | None = None,
+               warmup: bool = True):
+    """Load (and LoRA-merge) SheetSage2.
+
+    ``window_seconds`` overrides the encoder/window length (the tokenizer and
+    time-token grid stay at the model's trained 300 s length).  Cached per
+    model dirs, dtype, device, decode mode and window.  By default the
+    encoder is warmed once so the first request does not pay autotuning /
+    clock-ramp costs; pass ``warmup=False`` to skip that.
+    """
     import torch
+
+    if torch.version.hip is not None:
+        # Prefer hipBLASLt before the first GEMM; it is ~1.2x faster than the
+        # default rocBLAS path for the MERT FFN on gfx1151.  Respect an
+        # explicit user setting.
+        os.environ.setdefault("TORCH_BLAS_PREFER_HIPBLASLT", "1")
 
     from .graph_decoder import GraphedSheetSage2Decoder
     from .sheetsage import Sheetsage2Model
 
-    key = (str(model_dir), str(base_model_dir), dtype, device, graphed_decode)
-    if key in _MODEL_CACHE:
-        return _MODEL_CACHE[key]
+    key = (str(model_dir), str(base_model_dir), dtype, device, graphed_decode,
+           None if window_seconds is None else float(window_seconds))
+    cached = _MODEL_CACHE.get(key)
+    if cached is not None:
+        if warmup and not getattr(cached, "_warmed", False):
+            cached.warmup()
+            cached._warmed = True
+        return cached
 
     cfg = SheetSage2Config.from_json(Path(model_dir) / "config.json")
+    # The tokenizer vocabulary is tied to the trained 300 s time grid.  A
+    # shorter encoder window only changes how much audio is fed to MERT; time
+    # tokens must keep their original absolute meaning.
+    tokenizer_audio_length = float(cfg.input_audio_length)
     model = Sheetsage2Model(cfg)
     model.load_checkpoint(str(Path(model_dir) / "model.safetensors"),
                           str(Path(base_model_dir) / "model.safetensors"),
                           device)
+    if window_seconds is not None:
+        object.__setattr__(cfg, "input_audio_length", float(window_seconds))
     model.eval()
     model.tokenizer = SheetSage2Tokenizer(
-        cfg.input_audio_length, cfg.time_hz,
+        tokenizer_audio_length, cfg.time_hz,
         cfg.tokenizer_schema_version,
         expected_fingerprint=cfg.tokenizer_fingerprint)
     if graphed_decode and str(device).startswith("cuda"):
-        _graphed = GraphedSheetSage2Decoder(model)
+        window_samples = int(round(
+            float(cfg.input_audio_length) * cfg.mert.sampling_rate))
+        ratio = int(cfg.mert.inputs_to_logits_ratio)
+        t_mem = (window_samples + ratio - 1) // ratio
+        _graphed = GraphedSheetSage2Decoder(model, t_mem=t_mem)
         model._graphed = _graphed
 
         def _decode(memory, decoder_input_ids, use_cache=True,
@@ -60,6 +90,9 @@ def load_model(model_dir: str | os.PathLike,
         from .pool import WindowDecodePool
 
         model._decode_pool = WindowDecodePool(model)
+    if warmup and str(device).startswith("cuda"):
+        model.warmup()
+        model._warmed = True
     _MODEL_CACHE[key] = model
     return model
 
@@ -81,8 +114,10 @@ def transcribe(model, audio, output_dir=None, *, dtype="bf16",
     audio = load_audio(audio, preset="default")
     duration = len(audio) / SAMPLE_RATE
     window_length = float(model.cfg.input_audio_length)
-    overlap_seconds = 200.0 if overlap_seconds is None else overlap_seconds
-    lookahead_seconds = 100.0 if lookahead_seconds is None else lookahead_seconds
+    if overlap_seconds is None:
+        overlap_seconds = min(200.0, window_length * 2.0 / 3.0)
+    if lookahead_seconds is None:
+        lookahead_seconds = min(100.0, overlap_seconds * 0.5)
     plan = sliding_window_plan(duration, window_length, overlap_seconds,
                                lookahead_seconds)
     output_dir = Path(output_dir) if output_dir is not None else None

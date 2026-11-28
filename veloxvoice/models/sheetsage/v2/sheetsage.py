@@ -140,6 +140,58 @@ class Sheetsage2Model(torch.nn.Module):
     def max_output_seq_len(self):
         return self.cfg.max_output_seq_len
 
+    # -- torch reference decode (no JIT kernels / graphs) ------------------
+    def _hf_decoder(self):
+        """A standard HF BartDecoder sharing this model's decoder weights.
+
+        The custom ``BartDecoder`` above is the hand-written layout used by
+        the JIT step pipeline; it has no incremental-cache forward. For the
+        torch fallback (``graphed_decode=False``), borrow the reference
+        ``transformers`` decoder and load the identical weights into it.
+        """
+        dec = getattr(self, "_torch_hf_decoder", None)
+        if dec is None:
+            from transformers import BartConfig
+            from transformers.models.bart.modeling_bart import BartDecoder
+
+            c = self.cfg
+            dc = BartConfig(
+                vocab_size=c.vocab_size,
+                d_model=c.hidden_size,
+                decoder_layers=c.decoder_layers,
+                decoder_attention_heads=c.num_attention_heads,
+                decoder_ffn_dim=c.intermediate_size,
+                max_position_embeddings=c.max_output_seq_len,
+                dropout=c.decoder_dropout,
+                attention_dropout=c.decoder_dropout,
+                activation_dropout=c.decoder_dropout,
+                activation_function="gelu",
+                pad_token_id=c.pad_token_id,
+                bos_token_id=c.bos_token_id,
+                eos_token_id=c.eos_token_id,
+                is_encoder_decoder=True,
+                use_cache=True,
+            )
+            dec = BartDecoder(dc)
+            dec.load_state_dict(self.decoder.state_dict(), strict=False)
+            param = next(self.parameters())
+            dec.to(device=param.device, dtype=param.dtype)
+            dec.eval()
+            self._torch_hf_decoder = dec
+        return dec
+
+    def decode(self, memory, decoder_input_ids, use_cache=True,
+               past_key_values=None):
+        dec = self._hf_decoder()
+        out = dec(
+            input_ids=decoder_input_ids,
+            encoder_hidden_states=memory,
+            past_key_values=past_key_values,
+            use_cache=use_cache,
+            return_dict=True,
+        )
+        return self.output_projection(out.last_hidden_state), out.past_key_values
+
     # -- checkpoint --------------------------------------------------------
     @torch.no_grad()
     def load_checkpoint(self, sheetsage_path: str, mert_path: str, device):
@@ -218,6 +270,21 @@ class Sheetsage2Model(torch.nn.Module):
 
     def encode(self, audio):
         return self.get_audio_features(audio)
+
+    @torch.inference_mode()
+    def warmup(self):
+        """Run one full-window encoder pass so the first request does not
+        pay MIOpen/rocBLAS autotuning and clock-ramp costs."""
+        device = next(self.parameters()).device
+        if device.type != "cuda":
+            return
+        samples = int(round(float(self.cfg.input_audio_length) *
+                            self.cfg.mert.sampling_rate))
+        if samples <= 0:
+            return
+        audio = torch.zeros(1, samples, device=device, dtype=torch.float32)
+        self.encode(audio)
+        torch.cuda.synchronize()
 
     def prefill_cross_kv(self, memory):
         """Compute the decoder's cross-attention K/V once per window."""

@@ -148,6 +148,8 @@ class _GraphedStep:
     def _run_body(self):
         if self.backend == "mega_decode_step":
             self._fused_body()  # cooperative launch: no graph capture
+        elif self.graph is None:
+            self._step_body()  # e.g. the multi-kernel pipeline owns the step
         else:
             self.graph.replay()
 
@@ -269,7 +271,9 @@ class _GraphedStep:
 
     @torch.inference_mode()
     def _capture(self) -> None:
-        if self.backend == "mega_decode_step":
+        # The multi-kernel pipeline only borrows this object's prefill/caches;
+        # capturing the unused torch step costs ~1.6 s on gfx1151.
+        if self.backend in ("mega_decode_step", "pipeline"):
             self.graph = None
             return
 

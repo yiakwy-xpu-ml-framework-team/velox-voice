@@ -1251,9 +1251,13 @@ def create_app(
                            ("chords", "chords.mid")):
             if (music_dir / name).exists():
                 midi[part] = f"{base}/{name}"
+        # Piano WAVs are synthesized lazily by the /piano/{part} route.
+        # Advertise the URLs whenever a transcription exists so reopening a
+        # session still shows the playback controls (the old existence-only
+        # check left them empty until a direct URL had been fetched once).
         piano = {}
-        for part in ("mix", "vocal", "instrumental"):
-            if (music_dir / f"piano_{part}.wav").exists():
+        if (music_dir / "transcription.mid").exists():
+            for part in ("mix", "vocal", "instrumental"):
                 piano[part] = f"/v1/audio/music/score/{session}/piano/{part}"
         staff_mode = "a" if (music_dir / "piano_A_notes.json").exists() else "sheet"
         staff_abc = ("piano_A_staff.abc" if staff_mode == "a"

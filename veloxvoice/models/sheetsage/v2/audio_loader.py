@@ -4,6 +4,7 @@ mono float32 torch tensor @ 24 kHz (torchaudio, ffmpeg CLI fallback)."""
 from __future__ import annotations
 
 import io
+import subprocess
 from pathlib import Path
 
 SAMPLE_RATE = 24000
@@ -47,8 +48,15 @@ def load_audio(source, *, sampling_rate: int = SAMPLE_RATE,
         # file/bytes sources go through the ffmpeg CLI exactly like the
         # reference loader (decode + mono + 24 kHz resample in one pass) —
         # a different resampler shifts the mel by ~0.7 dB and the
-        # transcription drifts.
-        wav, sr = _load_with_ffmpeg(source)
+        # transcription drifts. Fall back to libsndfile when ffmpeg is not
+        # installed (ROCm dev boxes); torchaudio does the resample below.
+        try:
+            wav, sr = _load_with_ffmpeg(source)
+        except (FileNotFoundError, subprocess.CalledProcessError):
+            import soundfile as sf
+
+            data, sr = sf.read(source, dtype="float32", always_2d=True)
+            wav = torch.from_numpy(data.mean(axis=1).copy()).float()[None]
 
     if wav.dim() == 2:
         wav = wav.mean(dim=0)

@@ -19,9 +19,8 @@ from __future__ import annotations
 import torch
 import torch.nn.functional as F
 
-from veloxvoice.kernels.ops.music.cross_attn import cross_attn_decode
 from veloxvoice.kernels.ops.music.cuda_ops import (
-    ss_gemv, ss_gemv_ln, ss_gemv_row, ss_kvstore, ss_ln_res, ss_self_attn,
+    ss_gemv, ss_gemv_ln, ss_gemv_row, ss_kvstore, ss_ln_res,
     ss_self_attn_split, ss_lmhead)
 
 D = 64
@@ -53,6 +52,7 @@ class MultiKernelStepDecoder:
         self.lm_head = model.output_projection.weight.detach()
         self.V, self.eos = n_vocab, eos
         self.S, self.L = k_self.shape[2], k_self.shape[0]
+        self.T = k_cross.shape[2]
         self.scale = D ** -0.5
 
         dev = w_blob.device
@@ -68,6 +68,10 @@ class MultiKernelStepDecoder:
         self.x_in = torch.zeros(1, dtype=torch.long, device=dev)
         self.allowed_cur = torch.zeros(self.V, dtype=torch.uint8, device=dev)
         self.attn_split = 16
+        # Cross attention has no causal mask: run the same split-K reduction
+        # over all T memory rows by pinning its row count to T - 1.
+        self.cross_pos = torch.full((1,), self.T - 1, dtype=torch.int32,
+                                    device=dev)
         self.spm = torch.zeros(HEADS, self.attn_split, dtype=torch.float32, device=dev)
         self.spl = torch.zeros(HEADS, self.attn_split, dtype=torch.float32, device=dev)
         self.spacc = torch.zeros(HEADS, self.attn_split, D, dtype=torch.float32, device=dev)
@@ -123,6 +127,7 @@ class MultiKernelStepDecoder:
             ss_gemv_ln(v["qkv_w"], v["qkv_b"], h, tmp,
                        pv[4 * MODEL:5 * MODEL], pv[5 * MODEL:6 * MODEL],
                        qb, QKV, MODEL, 1e-5, False, 256)
+            ss_ln_res(h, tmp, pv[4 * MODEL:5 * MODEL], pv[5 * MODEL:6 * MODEL])
         ss_kvstore(qb, self.k_self[l], self.v_self[l], self.S, self.pos_dev)
         ss_self_attn_split(qb, self.k_self[l], self.v_self[l], self.s_attn,
                            self.spm, self.spl, self.spacc, self.S,
@@ -133,13 +138,17 @@ class MultiKernelStepDecoder:
         ss_gemv_ln(v["xq_w"], v["xq_b"], h, tmp, lns[0:MODEL],
                    lns[MODEL:2 * MODEL], self.q_layer, MODEL, MODEL,
                    1e-5, False, 64)
-        self.a_layer.copy_(cross_attn_decode(
-            self.q_layer.view(HEADS, D), self.k_cross, self.v_cross, l).reshape(-1))
+        ss_ln_res(h, tmp, lns[0:MODEL], lns[MODEL:2 * MODEL])
+        ss_self_attn_split(self.q_layer.view(HEADS, D), self.k_cross[l],
+                           self.v_cross[l], self.a_layer, self.spm, self.spl,
+                           self.spacc, self.T, self.cross_pos, self.attn_split,
+                           HEADS, self.scale)
         
         # K2
         ss_gemv(v["xo_w"], v["xo_b"], self.a_layer, tmp, MODEL, MODEL, 64)
         ss_gemv_ln(v["f1_w"], v["f1_b"], h, tmp, lns[2 * MODEL:3 * MODEL],
                    lns[3 * MODEL:4 * MODEL], ffn, FFN, MODEL, 1e-5, True, 256)
+        ss_ln_res(h, tmp, lns[2 * MODEL:3 * MODEL], lns[3 * MODEL:4 * MODEL])
         ss_gemv_row(v["f2_w"], v["f2_b"], ffn, tmp, MODEL, FFN)
 
     def _final_ln(self):
@@ -159,10 +168,16 @@ class MultiKernelStepDecoder:
         self._lm_head()
 
     def capture(self):
-        # capture on the current stream
+        # Capture on the current stream. Warm up at a scratch slot at the end
+        # of the self-KV cache: prefill_full_sequence() has already written
+        # the prefix rows 0..P-1, and a warmup at pos=0 would overwrite row 0
+        # with token 0's KV, corrupting the first decode step.
         s = torch.cuda.Stream()
         s.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(s):
+            self.pos_dev.fill_(self.S - 1)
+            self.x_in.fill_(0)
+            self.allowed_cur.zero_()
             for _ in range(3):
                 self._body()
         torch.cuda.current_stream().wait_stream(s)
@@ -170,12 +185,17 @@ class MultiKernelStepDecoder:
         with torch.cuda.graph(self._graph):
             self._body()
         torch.cuda.synchronize()
+        self.pos_dev.fill_(0)
+        self.x_in.fill_(0)
+        self.allowed_cur.zero_()
 
     def next_token(self) -> int:
-        """Replay the grape for the current (pos, token, allowed) state."""
+        """Replay the graph for the current (pos, token, allowed) state."""
         self._graph.replay()
-        b = int(self.lm_part_b.argmax())
-        return int(self.lm_part_i[b])
+        # Keep the argmax + gather on device and synchronize once.  Unpacking
+        # the index and then indexing again cost two host round-trips/token.
+        b = self.lm_part_b.argmax().reshape(1)
+        return int(torch.gather(self.lm_part_i, 0, b)[0])
 
 
 _DECODER_CACHE: dict = {}
@@ -257,16 +277,34 @@ def transcribe_window_multi(model, audio, prompts, max_sequence_length,
     if memory.dim() == 2:
         memory = memory[None]
 
+    import os as _os
+    import time as _time
+    _prof = bool(_os.environ.get("VELOXVOICE_PROFILE_MUSIC"))
+    _t0 = _time.perf_counter()
     with torch.inference_mode():
         imp = g._ensure(memory)
+        _t = _time.perf_counter()
         imp.prefill_full_sequence(
             torch.tensor([prefix], dtype=torch.long, device=memory.device))
         imp.refresh_cross(memory)
-
+        _t_prefill = _time.perf_counter() - _t
+        _t = _time.perf_counter()
         w_blob = pack_decoder_weights(model.decoder)
-
+        _t_pack = _time.perf_counter() - _t
+        _t = _time.perf_counter()
         at, sm, n_states = build_grammar_tables(tok, prompts, str(memory.device))
+        # state transitions are host-side control flow; keeping the 1.6 MB
+        # table on the GPU forced a device->host scalar sync every token.
+        sm_host = sm.cpu()
+        _t_gram = _time.perf_counter() - _t
+        _t = _time.perf_counter()
         deco = _get_decoder(model, imp, w_blob, at, sm)
+        _t_deco = _time.perf_counter() - _t
+        if _prof:
+            print(
+                f"[step_pipeline] setup ensure+prefill={_t_prefill:.3f}s "
+                f"pack={_t_pack:.3f}s grammar={_t_gram:.3f}s "
+                f"deco={_t_deco:.3f}s", flush=True)
 
         state = PromptGrammarState(tok)
         out_ix = prefix.index(tok.out_token)
@@ -275,10 +313,11 @@ def transcribe_window_multi(model, audio, prompts, max_sequence_length,
         # device FSM state after the (possibly non-empty) prefix
         state_id = 0
         for t in prefix[out_ix + 1:]:
-            state_id = int(sm[state_id][t])
+            state_id = int(sm_host[state_id][t])
         token = prefix[-1]
         pos = len(prefix)
         out = list(prefix)
+        _t1 = _time.perf_counter()
         for _ in range(int(max_sequence_length)):
             deco.pos_dev.fill_(pos)
             deco.x_in.fill_(token)
@@ -295,8 +334,13 @@ def transcribe_window_multi(model, audio, prompts, max_sequence_length,
             if stop:
                 out.append(tok.eos_token)
                 break
-            state_id = int(sm[state_id][token])
+            state_id = int(sm_host[state_id][token])
             pos += 1
+        if _prof:
+            loop = _time.perf_counter() - _t1
+            print(f"[step_pipeline] setup={_t1-_t0:.3f}s loop={loop:.3f}s "
+                  f"tokens={len(out)} tok/s={(len(out)-len(prefix))/loop:.1f}",
+                  flush=True)
     if out[-1] != tok.eos_token:
         out.append(tok.eos_token)
     return torch.tensor(out, dtype=torch.long)

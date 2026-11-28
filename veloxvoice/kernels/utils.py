@@ -56,31 +56,62 @@ def build_cuda_module(
 
     sources = tuple(read_source(f"csrc/{f}") for f in csrc_files)
     key_extra = tuple(read_source(f"csrc/{h}") for h in extra_headers)
+    hip = helper_cuda.is_hip()
+    if hip:
+        # The shims change the compiled code but are not in `sources`; keep
+        # them in the cache key so editing them forces a rebuild.
+        key_extra += (
+            read_source("csrc/strix_halo/compat/cuda_runtime.h"),
+            read_source("csrc/strix_halo/compat/cuda_bf16.h"),
+            read_source("csrc/strix_halo/barrier_hip.h"),
+        )
     if arch_override:
-        flags = list(extra_cuda_cflags)  # replace arch flags entirely
+        flags = list(extra_cuda_cflags)
         arch = arch_override
     else:
         flags = cuda_build_flags() + list(extra_cuda_cflags)
-        arch = helper_cuda.cuda_arch_str()
+        arch = (helper_cuda.velox_arch_str() if hip
+                else helper_cuda.cuda_arch_str())
+    if hip:
+        # hipcc rejects nvcc's --use_fast_math; drop it from user flags.
+        flags = [f for f in flags if f != "--use_fast_math"]
+        # Redirect the source's <cuda_runtime.h>/<cuda_bf16.h> to HIP shims
+        # (csrc/strix_halo) and make the common headers visible when TVM-FFI
+        # copies the sources into a temp build dir.
+        flags = [
+            f"-I{CSRC / 'strix_halo' / 'compat'}",
+            f"-I{CSRC}",
+            "-D__HIP_PLATFORM_AMD__=1",
+        ] + flags
+        env_updates = {
+            "TVM_FFI_GPU_BACKEND": "hip",
+            "TVM_FFI_ROCM_ARCH_LIST": arch,
+        }
+        ldflags = helper_cuda.cuda_driver_ldflags()
+    else:
+        env_updates = (
+            {"TVM_FFI_CUDA_ARCH_LIST": arch} if arch_override else {}
+        )
+        ldflags = helper_cuda.cuda_driver_ldflags()
 
     key = source_key(name, list(sources) + list(key_extra), flags, arch)
     build_dir = BUILD_CACHE / f"{name}-{key}"
     build_dir.mkdir(parents=True, exist_ok=True)
 
-    prev = os.environ.get("TVM_FFI_CUDA_ARCH_LIST")
-
-    if arch_override:
-        os.environ["TVM_FFI_CUDA_ARCH_LIST"] = arch
+    previous = {key: os.environ.get(key) for key in env_updates}
+    os.environ.update(env_updates)
     try:
         return load_inline(
             name=f"velox_{name}",
             cuda_sources=list(sources),
             functions=[],  # entry points are self-exported via TVM_FFI_DLL_EXPORT_TYPED_FUNC
             extra_cuda_cflags=flags,
-            extra_ldflags=cuda_driver_ldflags(),
+            extra_ldflags=ldflags,
             build_directory=str(build_dir),
         )
     finally:
-        os.environ.pop("TVM_FFI_CUDA_ARCH_LIST", None)
-        if prev is not None:
-            os.environ["TVM_FFI_CUDA_ARCH_LIST"] = prev
+        for key, value in previous.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value

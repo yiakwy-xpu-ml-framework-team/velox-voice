@@ -19,6 +19,7 @@ The exports (ABC/MIDI, ~13% of e2e) live in ``veloxvoice/audio/music_exports.py`
 from __future__ import annotations
 
 import copy
+import os
 import functools
 from contextlib import nullcontext
 
@@ -370,6 +371,10 @@ def batched_constrained_generate(model, memories, prompts,
 
 
 # device-resident grammar tables for persistent AR kernel)
+_CHECK_GRAMMAR_INVARIANT = os.environ.get(
+    "VELOXVOICE_CHECK_GRAMMAR_INVARIANT") == "1"
+
+
 @functools.lru_cache(maxsize=8)
 def build_grammar_tables(tokenizer, prompts, device="cuda"):
     import copy as _copy
@@ -387,30 +392,76 @@ def build_grammar_tables(tokenizer, prompts, device="cuda"):
 
     states, ids = [init], {key(init): 0}
     masks, maps = [init.allowed("cpu")], []
+
+    # Token type is the only token-dependent part of ``update``: all time
+    # tokens lead to the same child state, as do all pitches, chords, etc.
+    # Precompute a type id per vocabulary entry and intern one child per
+    # (state, type).  The previous per-token Python loop took ~1 s.
+    type_ranges = (
+        (tokenizer.subbeat_shift_token_start, tokenizer.subbeat_shift_token_end),
+        (tokenizer.time_token_start, tokenizer.time_token_end),
+        (tokenizer.meter_token_start, tokenizer.meter_token_end),
+        (tokenizer.eighth_position_token_start,
+         tokenizer.eighth_position_token_end),
+        (tokenizer.structure_token_start, tokenizer.structure_token_end),
+        (tokenizer.key_token_start, tokenizer.key_token_end),
+        (tokenizer.majmin_chord_token_start, tokenizer.majmin_chord_token_end),
+        (tokenizer.full_chord_token_start, tokenizer.full_chord_token_end),
+        (tokenizer.pitch_token_start, tokenizer.pitch_token_end),
+        (tokenizer.duration_token_start, tokenizer.duration_token_end),
+    )
+    type_ids = torch.full((tokenizer.n_tokens,), -1, dtype=torch.int32)
+    for type_id, (start, end) in enumerate(type_ranges):
+        type_ids[start:end] = type_id
+    next_id = len(type_ranges)
+    for token in tokenizer.prompt_to_id.values():
+        type_ids[int(token)] = next_id
+    next_id += 1
+    for token in (tokenizer.pad_token, tokenizer.sos_token,
+                  tokenizer.eos_token, tokenizer.out_token):
+        type_ids[int(token)] = next_id
+    next_id += 1
+    for block in tokenizer.appended_token_blocks.values():
+        type_ids[int(block["start"]):int(block["end"])] = next_id
+        next_id += 1
+
     i = 0
     while i < len(states):
         state, i = states[i], i + 1
         mask = masks[i - 1]
         nxt = torch.full((tokenizer.n_tokens,), ids[key(state)],
                          dtype=torch.int32)
-        for t in mask.nonzero(as_tuple=True)[0].tolist():
-            if t == tokenizer.eos_token:
-                continue  # the kernel stops on eos
-            
-            child = _copy.copy(state)
-            child.update(t)
-            k = key(child)
-            if k in ids:
-                # sufficiency invariant: same key -> same mask
-                assert torch.equal(masks[ids[k]], child.allowed("cpu")), \
-                    f"grammar state key {k} is not sufficient"
-            else:
-                if len(states) >= 256:
-                    raise RuntimeError("grammar state space unexpectedly large")
-                ids[k] = len(states)
-                states.append(child)
-                masks.append(child.allowed("cpu"))
-            nxt[t] = ids[k]
+        allowed = mask.nonzero(as_tuple=True)[0]
+        allowed = allowed[allowed != tokenizer.eos_token]
+        if allowed.numel():
+            allowed_types = type_ids[allowed]
+
+            def child_id(token):
+                child = _copy.copy(state)
+                child.update(token)
+                k = key(child)
+                if k in ids:
+                    if _CHECK_GRAMMAR_INVARIANT:
+                        assert torch.equal(masks[ids[k]], child.allowed("cpu")), \
+                            f"grammar state key {k} is not sufficient"
+                else:
+                    if len(states) >= 256:
+                        raise RuntimeError(
+                            "grammar state space unexpectedly large")
+                    ids[k] = len(states)
+                    states.append(child)
+                    masks.append(child.allowed("cpu"))
+                return ids[k]
+
+            for type_id in torch.unique(allowed_types).tolist():
+                rows = allowed[allowed_types == type_id]
+                if type_id >= 0:
+                    nxt[rows] = child_id(int(rows[0]))
+                else:
+                    # Unknown token classes are not produced by the grammar;
+                    # fall back to per-token handling rather than guessing.
+                    for token in rows.tolist():
+                        nxt[token] = child_id(token)
         maps.append(nxt)
     allowed_table = torch.stack(masks).to(torch.uint8).to(device)
     state_map = torch.stack(maps).to(device)

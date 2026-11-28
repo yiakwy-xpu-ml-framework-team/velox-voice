@@ -444,7 +444,7 @@ function buildDownloads(d) {
   };
   let midi = '';
   for (const [k, v] of Object.entries(d.midi_files || {}))
-    midi += '<a href="' + v + '">MIDI ' + k + '</a>';
+    midi += '<a href="' + v + '" download>MIDI ' + k + ' ↓</a>';
   if (d.session) {
     const abcFile = d.staff_mode === 'a' ? 'piano_A_staff.abc'
                   : d.staff_mode === 'sheet' ? 'sheet_staff.abc'

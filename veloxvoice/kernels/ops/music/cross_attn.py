@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import torch
+import torch.nn.functional as F
 
 
 def cross_attn_decode(q: torch.Tensor, k_cross: torch.Tensor,
@@ -9,14 +10,26 @@ def cross_attn_decode(q: torch.Tensor, k_cross: torch.Tensor,
                       *, out: torch.Tensor | None = None) -> torch.Tensor:
     """Cross-attention for decoder ``layer``: ``q`` [H, D] against the
     layer's ``[H, T, D]`` slice of the ``[L, H, T, D]`` cross-KV cache."""
-    import flashinfer
-
     k = k_cross[layer]
     v = v_cross[layer]
     if not k.is_contiguous():
         k = k.contiguous()
         v = v.contiguous()
-    
+
+    if torch.version.hip is not None:
+        # gfx1151 / ROCm: flashinfer has no usable decode op here. This is a
+        # single-query attention; SDPA reads the same [H, T, D] cache and is
+        # cheap relative to the cross-attention traffic.
+        y = F.scaled_dot_product_attention(
+            q[None, :, None, :], k[None], v[None]
+        )[0, :, 0, :]
+        if out is not None:
+            out.copy_(y)
+            return out
+        return y
+
+    import flashinfer
+
     return flashinfer.single_decode_with_kv_cache(q, k, v, kv_layout="HND")
 
 

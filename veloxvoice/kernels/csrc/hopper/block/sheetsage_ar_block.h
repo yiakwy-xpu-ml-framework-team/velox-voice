@@ -63,9 +63,14 @@ __device__ __forceinline__ float ar_tof(bf16 v) { return __bfloat162float(v); }
 // nanosecond wall clock (Hopper %globaltimer, ns since device boot) — used
 // by the phase-trace instrumentation (benchmark/visualize_gemm_pipelining).
 __device__ __forceinline__ long long ar_gtimer() {
+#if defined(__HIP_PLATFORM_AMD__)
+  // RDNA has no %globaltimer; the value is only used for optional profiling.
+  return clock64();
+#else
   long long t;
   asm volatile("mov.u64 %0, %%globaltimer;" : "=l"(t));
   return t;
+#endif
 }
 __device__ __forceinline__ bf16 ar_tob(float v) { return __float2bfloat16(v); }
 
@@ -360,9 +365,11 @@ __global__ void ss_gemv_ln_kernel(const bf16* __restrict__ w,
   }
   __syncthreads();
 
-  if (blockIdx.x == 0)
-    for (int i = threadIdx.x; i < K; i += BLOCK) { h[i] = sxb[i];
-   }
+  // Do NOT write the normalized vector back into h here: other blocks may
+  // still be reading h/res (there is no grid barrier).  SheetSage2 is
+  // post-LN, so after this GEMV the caller writes LN(h + res) back with
+  // ss_ln_res(); keeping h as the pre-LN residual stream until then avoids the
+  // cross-block race.
 
   // TODO (yiakwy) : reuse the device code
   const int lane = threadIdx.x & 31;
@@ -402,6 +409,7 @@ __global__ void ss_gemv_ln_kernel(const bf16* __restrict__ w,
     }
   } // r
 }
+
 
 
 template <int NWARP>

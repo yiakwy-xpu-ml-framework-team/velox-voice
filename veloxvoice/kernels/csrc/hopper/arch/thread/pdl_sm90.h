@@ -1,5 +1,10 @@
 #pragma once
 
+#if defined(__HIP_PLATFORM_AMD__)
+// gfx1151: no PDL/griddepcontrol; the step kernels use plain launches.
+#include "strix_halo/pdl_hip.h"
+#else
+
 #include <cuda_runtime.h>
 #include <cstdlib>
 
@@ -67,3 +72,5 @@ inline bool launch_pdl(KernelT kernel, dim3 grid, dim3 block, size_t smem,
 
 }  // namespace hopper
 }  // namespace velox
+
+#endif  // __HIP_PLATFORM_AMD__
