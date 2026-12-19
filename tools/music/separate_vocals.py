@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Vocal / accompaniment separation for the music lane.
 
-Default model: ``htdemucs_ft`` (Demucs v4 fine-tuned).  It is a strong,
-fast local baseline.  For maximum singing-vocal quality use the Mel-Band
-RoFormer backend (``--stems -n mel_band_roformer``), which is implemented
-in ``separate_roformer.py`` and consumes the optional
-``requirements/audio-separator.txt`` dependencies.  Demucs is deliberately
-kept as the zero-extra-download fallback.
+Default model: ``htdemucs_6s`` (VeloxStudio's 6-stem model; override with
+``VELOX_DEMUCS_MODEL`` or ``-n``).  ``htdemucs_ft`` remains an optional fast
+2-stem fallback.  For maximum singing-vocal quality use the Mel-Band RoFormer
+backend (``--stems -n mel_band_roformer``), implemented in
+``separate_roformer.py`` with the optional ``requirements/audio-separator.txt``
+dependencies.  ``fusion_4stem`` (Mel-Band RoFormer + htdemucs 4-stem on the
+instrumental) is the MUSDB/4-stem backend.
 
 Outputs two stems next to the output directory root (legacy lyrics lane):
 
@@ -41,11 +42,38 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-MODEL = os.environ.get("VELOX_DEMUCS_MODEL", "htdemucs_ft")
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_MODEL_ROOT = Path(
+    os.environ.get("VELOX_MUSIC_MODEL_ROOT")
+    or _REPO_ROOT / "data" / "model" / "music"
+).expanduser()
+# Keep torch.hub / Demucs checkpoints under data/model/music/torch by default.
+os.environ.setdefault("TORCH_HOME", str(_MODEL_ROOT / "torch"))
+
+
+def _resolve_device(device: str | None) -> str:
+    """Resolve auto/cuda/cpu/mps for torch tooling (CUDA -> CPU fallback)."""
+    try:
+        if str(_REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(_REPO_ROOT))
+        from veloxvoice.runtime.device import resolve_torch_device
+        return resolve_torch_device(device, allow_mps=False)
+    except Exception:
+        requested = str(device or "auto").strip().lower()
+        if requested in ("", "auto", "cuda") or requested.startswith("cuda"):
+            try:
+                import torch
+                return "cuda" if requested != "auto" and torch.cuda.is_available() else "cpu"
+            except Exception:
+                return "cpu"
+        return requested
+
+MODEL = os.environ.get("VELOX_DEMUCS_MODEL", "htdemucs_6s")
 STEM_MODELS = ("htdemucs_ft", "htdemucs_6s")
 # High-quality 2-stem options live in separate_roformer.py.  ``--stems``
 # dispatches to them lazily so a Demucs-only install still imports.
 ROFORMER_MODELS = ("mel_band_roformer",)
+FUSION_MODELS = ("fusion_4stem",)
 STEM_SOURCES = {
     "htdemucs_ft": ("vocals", "instrumental"),
     "htdemucs_6s": ("drums", "bass", "other", "vocals", "guitar",
@@ -59,6 +87,17 @@ def _load_roformer_module():
     tool = Path(__file__).with_name("separate_roformer.py")
     spec = importlib.util.spec_from_file_location(
         "velox_separate_roformer", tool)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_fusion_module():
+    import importlib.util
+
+    tool = Path(__file__).with_name("separate_fusion.py")
+    spec = importlib.util.spec_from_file_location(
+        "velox_separate_fusion", tool)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -123,7 +162,7 @@ def _write_instrumental(stem_dir: Path) -> None:
 
 
 def separate_stems(audio: str | Path, out_dir: str | Path,
-                   device: str = "cuda", model: str = MODEL,
+                   device: str = "auto", model: str = MODEL,
                    force: bool = False) -> dict:
     """Run Demucs and return all stems for ``model``.
 
@@ -143,13 +182,17 @@ def separate_stems(audio: str | Path, out_dir: str | Path,
     and produces the best singing-vocal 2-stem result.  Results are cached
     by model and reused unless ``force`` is set.
     """
+    device = _resolve_device(device)
     if model in ROFORMER_MODELS:
         return _load_roformer_module().separate_stems(
+            audio, out_dir, device=device, model=model, force=force)
+    if model in FUSION_MODELS:
+        return _load_fusion_module().separate_stems(
             audio, out_dir, device=device, model=model, force=force)
     if model not in STEM_MODELS:
         raise ValueError(
             f"unsupported stem model {model!r}; choose "
-            f"{', '.join(STEM_MODELS + ROFORMER_MODELS)}")
+            f"{', '.join(STEM_MODELS + ROFORMER_MODELS + FUSION_MODELS)}")
     audio, out_dir = Path(audio), Path(out_dir)
     if not audio.is_file():
         raise FileNotFoundError(f"audio not found: {audio}")
@@ -227,7 +270,7 @@ def separate_stems(audio: str | Path, out_dir: str | Path,
 
 
 def separate(audio: str | Path, out_dir: str | Path,
-             device: str = "cuda", model: str = MODEL) -> tuple[Path, Path]:
+             device: str = "auto", model: str = MODEL) -> tuple[Path, Path]:
     """Separate ``audio`` into vocals.wav + instrumental.wav under ``out_dir``.
 
     Returns (vocals_path, instrumental_path). Cached: existing stems are
@@ -237,6 +280,7 @@ def separate(audio: str | Path, out_dir: str | Path,
     audio, out_dir = Path(audio), Path(out_dir)
     if not audio.is_file():
         raise FileNotFoundError(f"audio not found: {audio}")
+    device = _resolve_device(device)
     out_dir.mkdir(parents=True, exist_ok=True)
     vocals = out_dir / "vocals.wav"
     instrumental = out_dir / "instrumental.wav"
@@ -277,7 +321,7 @@ def main() -> None:
     ap.add_argument("audio", help="input song (mp3/wav/flac/...)")
     ap.add_argument("-o", "--out-dir", default=None,
                     help="output directory (default: alongside the input)")
-    ap.add_argument("-d", "--device", default="cuda", help="cuda | cpu")
+    ap.add_argument("-d", "--device", default="auto", help="auto | cuda | cpu | mps")
     ap.add_argument("-n", "--model", default=MODEL, help="demucs model name")
     ap.add_argument("--stems", action="store_true",
                     help="write stems/<model>/{vocals,drums,...}.wav")

@@ -1,0 +1,4898 @@
+{
+  "dataset": "IDMT-SMT-Drums v2 (annotated MIX tracks)",
+  "protocol": {
+    "algorithm": "studio_engine.transcribe_drum_stem (TCN onset model + postprocess; no bpm/duration prior)",
+    "classes": "kick / snare / hi-hat (closed_hat + open_hat + crash merged to hh)",
+    "tolerance_seconds": 0.05,
+    "metric": "onset precision / recall / F1 (greedy one-to-one)"
+  },
+  "files_evaluated": 94,
+  "processing_time": {
+    "total_wall_seconds": 2.079,
+    "processing_seconds_sum": 1.937,
+    "processing_seconds_mean": 0.0206,
+    "processing_seconds_median": 0.0127,
+    "audio_seconds_total": 1431.05,
+    "rtf_mean": 0.00135
+  },
+  "overall": {
+    "classes": {
+      "kick": {
+        "precision": 0.97687,
+        "recall": 0.99217,
+        "f1": 0.98446,
+        "tp": 2154,
+        "fp": 51,
+        "fn": 17
+      },
+      "snare": {
+        "precision": 0.91672,
+        "recall": 0.98861,
+        "f1": 0.95131,
+        "tp": 1475,
+        "fp": 134,
+        "fn": 17
+      },
+      "hh": {
+        "precision": 0.96706,
+        "recall": 0.96478,
+        "f1": 0.96592,
+        "tp": 4081,
+        "fp": 139,
+        "fn": 149
+      }
+    },
+    "micro_f1": 0.96817,
+    "macro_f1": 0.96723,
+    "confidence_intervals": {
+      "micro_f1": {
+        "low": 0.95866,
+        "high": 0.97671,
+        "mean": 0.9681
+      },
+      "macro_f1": {
+        "low": 0.95605,
+        "high": 0.97652,
+        "mean": 0.96711
+      },
+      "n_bootstrap": 1000,
+      "seed": 20261218
+    }
+  },
+  "by_family": {
+    "WaveDrum": {
+      "classes": {
+        "kick": {
+          "precision": 0.97904,
+          "recall": 1.0,
+          "f1": 0.98941,
+          "tp": 1588,
+          "fp": 34,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.91039,
+          "recall": 0.99122,
+          "f1": 0.94909,
+          "tp": 1016,
+          "fp": 100,
+          "fn": 9
+        },
+        "hh": {
+          "precision": 0.97915,
+          "recall": 0.9627,
+          "f1": 0.97086,
+          "tp": 2865,
+          "fp": 61,
+          "fn": 111
+        }
+      },
+      "micro_f1": 0.97201,
+      "macro_f1": 0.96978,
+      "confidence_intervals": {
+        "micro_f1": {
+          "low": 0.96197,
+          "high": 0.98043,
+          "mean": 0.97223
+        },
+        "macro_f1": {
+          "low": 0.95773,
+          "high": 0.97969,
+          "mean": 0.97015
+        },
+        "n_bootstrap": 1000,
+        "seed": 20261218
+      }
+    },
+    "RealDrum": {
+      "classes": {
+        "kick": {
+          "precision": 0.9513,
+          "recall": 0.9966,
+          "f1": 0.97342,
+          "tp": 293,
+          "fp": 15,
+          "fn": 1
+        },
+        "snare": {
+          "precision": 0.95896,
+          "recall": 0.99612,
+          "f1": 0.97719,
+          "tp": 257,
+          "fp": 11,
+          "fn": 1
+        },
+        "hh": {
+          "precision": 0.94228,
+          "recall": 0.99858,
+          "f1": 0.96961,
+          "tp": 702,
+          "fp": 43,
+          "fn": 1
+        }
+      },
+      "micro_f1": 0.97205,
+      "macro_f1": 0.97341,
+      "confidence_intervals": {
+        "micro_f1": {
+          "low": 0.95249,
+          "high": 0.98866,
+          "mean": 0.97216
+        },
+        "macro_f1": {
+          "low": 0.95362,
+          "high": 0.98837,
+          "mean": 0.9731
+        },
+        "n_bootstrap": 1000,
+        "seed": 20261218
+      }
+    },
+    "TechnoDrum": {
+      "classes": {
+        "kick": {
+          "precision": 0.99273,
+          "recall": 0.94464,
+          "f1": 0.96809,
+          "tp": 273,
+          "fp": 2,
+          "fn": 16
+        },
+        "snare": {
+          "precision": 0.89778,
+          "recall": 0.96651,
+          "f1": 0.93088,
+          "tp": 202,
+          "fp": 23,
+          "fn": 7
+        },
+        "hh": {
+          "precision": 0.93625,
+          "recall": 0.93285,
+          "f1": 0.93455,
+          "tp": 514,
+          "fp": 35,
+          "fn": 37
+        }
+      },
+      "micro_f1": 0.9428,
+      "macro_f1": 0.9445,
+      "confidence_intervals": {
+        "micro_f1": {
+          "low": 0.90058,
+          "high": 0.97696,
+          "mean": 0.94204
+        },
+        "macro_f1": {
+          "low": 0.89964,
+          "high": 0.98574,
+          "mean": 0.94466
+        },
+        "n_bootstrap": 1000,
+        "seed": 20261218
+      }
+    }
+  },
+  "per_file": [
+    {
+      "file": "RealDrum01_00_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 17.682,
+      "processing_seconds": 0.6723,
+      "events": 93,
+      "ref_counts": {
+        "kick": 23,
+        "snare": 21,
+        "hh": 42
+      },
+      "est_counts": {
+        "kick": 23,
+        "snare": 20,
+        "hh": 50
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 0.95238,
+          "f1": 0.97561,
+          "ref": 21,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 1
+        },
+        "hh": {
+          "precision": 0.84,
+          "recall": 1.0,
+          "f1": 0.91304,
+          "ref": 42,
+          "est": 50,
+          "tp": 42,
+          "fp": 8,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_01_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 17.682,
+      "processing_seconds": 0.015,
+      "events": 79,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 13,
+        "hh": 45
+      },
+      "est_counts": {
+        "kick": 20,
+        "snare": 13,
+        "hh": 46
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 13,
+          "est": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97826,
+          "recall": 1.0,
+          "f1": 0.98901,
+          "ref": 45,
+          "est": 46,
+          "tp": 45,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_02_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 17.554,
+      "processing_seconds": 0.0157,
+      "events": 96,
+      "ref_counts": {
+        "kick": 22,
+        "snare": 21,
+        "hh": 54
+      },
+      "est_counts": {
+        "kick": 22,
+        "snare": 21,
+        "hh": 53
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 22,
+          "est": 22,
+          "tp": 22,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 21,
+          "est": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.98148,
+          "f1": 0.99065,
+          "ref": 54,
+          "est": 53,
+          "tp": 53,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_03_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 17.554,
+      "processing_seconds": 0.014,
+      "events": 90,
+      "ref_counts": {
+        "kick": 23,
+        "snare": 18,
+        "hh": 46
+      },
+      "est_counts": {
+        "kick": 23,
+        "snare": 19,
+        "hh": 48
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94737,
+          "recall": 1.0,
+          "f1": 0.97297,
+          "ref": 18,
+          "est": 19,
+          "tp": 18,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95833,
+          "recall": 1.0,
+          "f1": 0.97872,
+          "ref": 46,
+          "est": 48,
+          "tp": 46,
+          "fp": 2,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_04_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 16.306,
+      "processing_seconds": 0.0143,
+      "events": 100,
+      "ref_counts": {
+        "kick": 21,
+        "snare": 19,
+        "hh": 60
+      },
+      "est_counts": {
+        "kick": 21,
+        "snare": 19,
+        "hh": 60
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 21,
+          "est": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 60,
+          "est": 60,
+          "tp": 60,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_05_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 16.857,
+      "processing_seconds": 0.0165,
+      "events": 110,
+      "ref_counts": {
+        "kick": 19,
+        "snare": 20,
+        "hh": 65
+      },
+      "est_counts": {
+        "kick": 25,
+        "snare": 20,
+        "hh": 65
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.76,
+          "recall": 1.0,
+          "f1": 0.86364,
+          "ref": 19,
+          "est": 25,
+          "tp": 19,
+          "fp": 6,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 65,
+          "est": 65,
+          "tp": 65,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_06_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 17.991,
+      "processing_seconds": 0.018,
+      "events": 110,
+      "ref_counts": {
+        "kick": 24,
+        "snare": 23,
+        "hh": 58
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 23,
+        "hh": 58
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.82759,
+          "recall": 1.0,
+          "f1": 0.90566,
+          "ref": 24,
+          "est": 29,
+          "tp": 24,
+          "fp": 5,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 58,
+          "est": 58,
+          "tp": 58,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_07_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 18.5,
+      "processing_seconds": 0.0178,
+      "events": 116,
+      "ref_counts": {
+        "kick": 25,
+        "snare": 23,
+        "hh": 68
+      },
+      "est_counts": {
+        "kick": 25,
+        "snare": 23,
+        "hh": 68
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 25,
+          "est": 25,
+          "tp": 25,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 68,
+          "est": 68,
+          "tp": 68,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_08_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 18.743,
+      "processing_seconds": 0.0204,
+      "events": 123,
+      "ref_counts": {
+        "kick": 29,
+        "snare": 23,
+        "hh": 71
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 23,
+        "hh": 71
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 71,
+          "est": 71,
+          "tp": 71,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_09_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 16.567,
+      "processing_seconds": 0.0179,
+      "events": 107,
+      "ref_counts": {
+        "kick": 28,
+        "snare": 20,
+        "hh": 59
+      },
+      "est_counts": {
+        "kick": 28,
+        "snare": 20,
+        "hh": 59
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 28,
+          "est": 28,
+          "tp": 28,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 59,
+          "est": 59,
+          "tp": 59,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_10_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 21.25,
+      "processing_seconds": 0.0244,
+      "events": 106,
+      "ref_counts": {
+        "kick": 24,
+        "snare": 29,
+        "hh": 33
+      },
+      "est_counts": {
+        "kick": 24,
+        "snare": 29,
+        "hh": 53
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 24,
+          "est": 24,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.62264,
+          "recall": 1.0,
+          "f1": 0.76744,
+          "ref": 33,
+          "est": 53,
+          "tp": 33,
+          "fp": 20,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_11_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 19.567,
+      "processing_seconds": 0.0222,
+      "events": 91,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 14,
+        "hh": 50
+      },
+      "est_counts": {
+        "kick": 19,
+        "snare": 19,
+        "hh": 53
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.94737,
+          "recall": 1.0,
+          "f1": 0.97297,
+          "ref": 18,
+          "est": 19,
+          "tp": 18,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.73684,
+          "recall": 1.0,
+          "f1": 0.84848,
+          "ref": 14,
+          "est": 19,
+          "tp": 14,
+          "fp": 5,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.9434,
+          "recall": 1.0,
+          "f1": 0.97087,
+          "ref": 50,
+          "est": 53,
+          "tp": 50,
+          "fp": 3,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "RealDrum01_12_MIX",
+      "family": "RealDrum",
+      "audio_seconds": 20.969,
+      "processing_seconds": 0.0218,
+      "events": 100,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 14,
+        "hh": 52
+      },
+      "est_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 61
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.85,
+          "recall": 0.94444,
+          "f1": 0.89474,
+          "ref": 18,
+          "est": 20,
+          "tp": 17,
+          "fp": 3,
+          "fn": 1
+        },
+        "snare": {
+          "precision": 0.73684,
+          "recall": 1.0,
+          "f1": 0.84848,
+          "ref": 14,
+          "est": 19,
+          "tp": 14,
+          "fp": 5,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.85246,
+          "recall": 1.0,
+          "f1": 0.92035,
+          "ref": 52,
+          "est": 61,
+          "tp": 52,
+          "fp": 9,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_00_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 19.125,
+      "processing_seconds": 0.021,
+      "events": 133,
+      "ref_counts": {
+        "kick": 26,
+        "snare": 14,
+        "hh": 93
+      },
+      "est_counts": {
+        "kick": 26,
+        "snare": 14,
+        "hh": 93
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 26,
+          "est": 26,
+          "tp": 26,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 14,
+          "est": 14,
+          "tp": 14,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 93,
+          "est": 93,
+          "tp": 93,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_01_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 16.941,
+      "processing_seconds": 0.0194,
+      "events": 78,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 13,
+        "hh": 48
+      },
+      "est_counts": {
+        "kick": 18,
+        "snare": 13,
+        "hh": 47
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 18,
+          "est": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 13,
+          "est": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.97917,
+          "f1": 0.98947,
+          "ref": 48,
+          "est": 47,
+          "tp": 47,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_02_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 18.0,
+      "processing_seconds": 0.018,
+      "events": 79,
+      "ref_counts": {
+        "kick": 19,
+        "snare": 14,
+        "hh": 48
+      },
+      "est_counts": {
+        "kick": 19,
+        "snare": 14,
+        "hh": 46
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 14,
+          "est": 14,
+          "tp": 14,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97826,
+          "recall": 0.9375,
+          "f1": 0.95745,
+          "ref": 48,
+          "est": 46,
+          "tp": 45,
+          "fp": 1,
+          "fn": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_03_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 18.0,
+      "processing_seconds": 0.0183,
+      "events": 114,
+      "ref_counts": {
+        "kick": 50,
+        "snare": 21,
+        "hh": 49
+      },
+      "est_counts": {
+        "kick": 50,
+        "snare": 21,
+        "hh": 43
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 50,
+          "est": 50,
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 21,
+          "est": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.88372,
+          "recall": 0.77551,
+          "f1": 0.82609,
+          "ref": 49,
+          "est": 43,
+          "tp": 38,
+          "fp": 5,
+          "fn": 11
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_04_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 20.471,
+      "processing_seconds": 0.0219,
+      "events": 86,
+      "ref_counts": {
+        "kick": 23,
+        "snare": 16,
+        "hh": 56
+      },
+      "est_counts": {
+        "kick": 23,
+        "snare": 16,
+        "hh": 47
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.83929,
+          "f1": 0.91262,
+          "ref": 56,
+          "est": 47,
+          "tp": 47,
+          "fp": 0,
+          "fn": 9
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_05_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 16.421,
+      "processing_seconds": 0.0175,
+      "events": 65,
+      "ref_counts": {
+        "kick": 16,
+        "snare": 23,
+        "hh": 29
+      },
+      "est_counts": {
+        "kick": 16,
+        "snare": 23,
+        "hh": 26
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 16,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.89655,
+          "f1": 0.94545,
+          "ref": 29,
+          "est": 26,
+          "tp": 26,
+          "fp": 0,
+          "fn": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_06_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 17.429,
+      "processing_seconds": 0.0174,
+      "events": 161,
+      "ref_counts": {
+        "kick": 51,
+        "snare": 53,
+        "hh": 51
+      },
+      "est_counts": {
+        "kick": 53,
+        "snare": 57,
+        "hh": 51
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96226,
+          "recall": 1.0,
+          "f1": 0.98077,
+          "ref": 51,
+          "est": 53,
+          "tp": 51,
+          "fp": 2,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.80702,
+          "recall": 0.86792,
+          "f1": 0.83636,
+          "ref": 53,
+          "est": 57,
+          "tp": 46,
+          "fp": 11,
+          "fn": 7
+        },
+        "hh": {
+          "precision": 0.88235,
+          "recall": 0.88235,
+          "f1": 0.88235,
+          "ref": 51,
+          "est": 51,
+          "tp": 45,
+          "fp": 6,
+          "fn": 6
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_07_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 19.143,
+      "processing_seconds": 0.0191,
+      "events": 110,
+      "ref_counts": {
+        "kick": 28,
+        "snare": 17,
+        "hh": 65
+      },
+      "est_counts": {
+        "kick": 28,
+        "snare": 17,
+        "hh": 65
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 28,
+          "est": 28,
+          "tp": 28,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 65,
+          "est": 65,
+          "tp": 65,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_08_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 16.571,
+      "processing_seconds": 0.0133,
+      "events": 94,
+      "ref_counts": {
+        "kick": 23,
+        "snare": 15,
+        "hh": 56
+      },
+      "est_counts": {
+        "kick": 23,
+        "snare": 15,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 23,
+          "est": 23,
+          "tp": 23,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 15,
+          "est": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 56,
+          "est": 56,
+          "tp": 56,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum01_09_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 16.571,
+      "processing_seconds": 0.0127,
+      "events": 86,
+      "ref_counts": {
+        "kick": 23,
+        "snare": 15,
+        "hh": 56
+      },
+      "est_counts": {
+        "kick": 7,
+        "snare": 27,
+        "hh": 52
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 0.30435,
+          "f1": 0.46667,
+          "ref": 23,
+          "est": 7,
+          "tp": 7,
+          "fp": 0,
+          "fn": 16
+        },
+        "snare": {
+          "precision": 0.55556,
+          "recall": 1.0,
+          "f1": 0.71429,
+          "ref": 15,
+          "est": 27,
+          "tp": 15,
+          "fp": 12,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.92857,
+          "f1": 0.96296,
+          "ref": 56,
+          "est": 52,
+          "tp": 52,
+          "fp": 0,
+          "fn": 4
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "TechnoDrum02_00_MIX",
+      "family": "TechnoDrum",
+      "audio_seconds": 7.619,
+      "processing_seconds": 0.0081,
+      "events": 43,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 8,
+        "hh": 0
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 8,
+        "hh": 23
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 8,
+          "est": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.0,
+          "recall": 1.0,
+          "f1": 0.0,
+          "ref": 0,
+          "est": 23,
+          "tp": 0,
+          "fp": 23,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_00_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 21.375,
+      "processing_seconds": 0.0164,
+      "events": 138,
+      "ref_counts": {
+        "kick": 25,
+        "snare": 14,
+        "hh": 90
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 15,
+        "hh": 92
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.80645,
+          "recall": 1.0,
+          "f1": 0.89286,
+          "ref": 25,
+          "est": 31,
+          "tp": 25,
+          "fp": 6,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.93333,
+          "recall": 1.0,
+          "f1": 0.96552,
+          "ref": 14,
+          "est": 15,
+          "tp": 14,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97826,
+          "recall": 1.0,
+          "f1": 0.98901,
+          "ref": 90,
+          "est": 92,
+          "tp": 90,
+          "fp": 2,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_01_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 16.941,
+      "processing_seconds": 0.0131,
+      "events": 124,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 13,
+        "hh": 90
+      },
+      "est_counts": {
+        "kick": 21,
+        "snare": 13,
+        "hh": 90
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.85714,
+          "recall": 1.0,
+          "f1": 0.92308,
+          "ref": 18,
+          "est": 21,
+          "tp": 18,
+          "fp": 3,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 13,
+          "est": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 90,
+          "est": 90,
+          "tp": 90,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_02_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 18.353,
+      "processing_seconds": 0.0152,
+      "events": 133,
+      "ref_counts": {
+        "kick": 19,
+        "snare": 14,
+        "hh": 99
+      },
+      "est_counts": {
+        "kick": 19,
+        "snare": 15,
+        "hh": 99
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.93333,
+          "recall": 1.0,
+          "f1": 0.96552,
+          "ref": 14,
+          "est": 15,
+          "tp": 14,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 99,
+          "est": 99,
+          "tp": 99,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_03_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 17.294,
+      "processing_seconds": 0.0143,
+      "events": 113,
+      "ref_counts": {
+        "kick": 51,
+        "snare": 20,
+        "hh": 44
+      },
+      "est_counts": {
+        "kick": 53,
+        "snare": 21,
+        "hh": 39
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96226,
+          "recall": 1.0,
+          "f1": 0.98077,
+          "ref": 51,
+          "est": 53,
+          "tp": 51,
+          "fp": 2,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.95238,
+          "recall": 1.0,
+          "f1": 0.97561,
+          "ref": 20,
+          "est": 21,
+          "tp": 20,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.88636,
+          "f1": 0.93976,
+          "ref": 44,
+          "est": 39,
+          "tp": 39,
+          "fp": 0,
+          "fn": 5
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_04_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 17.647,
+      "processing_seconds": 0.0146,
+      "events": 117,
+      "ref_counts": {
+        "kick": 51,
+        "snare": 20,
+        "hh": 44
+      },
+      "est_counts": {
+        "kick": 53,
+        "snare": 20,
+        "hh": 44
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96226,
+          "recall": 1.0,
+          "f1": 0.98077,
+          "ref": 51,
+          "est": 53,
+          "tp": 51,
+          "fp": 2,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97727,
+          "recall": 0.97727,
+          "f1": 0.97727,
+          "ref": 44,
+          "est": 44,
+          "tp": 43,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_05_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 20.842,
+      "processing_seconds": 0.0165,
+      "events": 136,
+      "ref_counts": {
+        "kick": 26,
+        "snare": 22,
+        "hh": 85
+      },
+      "est_counts": {
+        "kick": 26,
+        "snare": 22,
+        "hh": 88
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 26,
+          "est": 26,
+          "tp": 26,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 22,
+          "est": 22,
+          "tp": 22,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.96591,
+          "recall": 1.0,
+          "f1": 0.98266,
+          "ref": 85,
+          "est": 88,
+          "tp": 85,
+          "fp": 3,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_06_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 19.143,
+      "processing_seconds": 0.0142,
+      "events": 95,
+      "ref_counts": {
+        "kick": 27,
+        "snare": 19,
+        "hh": 49
+      },
+      "est_counts": {
+        "kick": 27,
+        "snare": 19,
+        "hh": 49
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 27,
+          "est": 27,
+          "tp": 27,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 49,
+          "est": 49,
+          "tp": 49,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_07_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 16.857,
+      "processing_seconds": 0.0127,
+      "events": 77,
+      "ref_counts": {
+        "kick": 22,
+        "snare": 15,
+        "hh": 40
+      },
+      "est_counts": {
+        "kick": 22,
+        "snare": 15,
+        "hh": 40
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 22,
+          "est": 22,
+          "tp": 22,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 15,
+          "est": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 40,
+          "est": 40,
+          "tp": 40,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_08_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 20.571,
+      "processing_seconds": 0.0153,
+      "events": 100,
+      "ref_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 66
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 16,
+        "hh": 55
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 0.94118,
+          "f1": 0.9697,
+          "ref": 17,
+          "est": 16,
+          "tp": 16,
+          "fp": 0,
+          "fn": 1
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.83333,
+          "f1": 0.90909,
+          "ref": 66,
+          "est": 55,
+          "tp": 55,
+          "fp": 0,
+          "fn": 11
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum01_09_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 21.0,
+      "processing_seconds": 0.0175,
+      "events": 143,
+      "ref_counts": {
+        "kick": 30,
+        "snare": 29,
+        "hh": 98
+      },
+      "est_counts": {
+        "kick": 33,
+        "snare": 32,
+        "hh": 78
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.90909,
+          "recall": 1.0,
+          "f1": 0.95238,
+          "ref": 30,
+          "est": 33,
+          "tp": 30,
+          "fp": 3,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.90625,
+          "recall": 1.0,
+          "f1": 0.95082,
+          "ref": 29,
+          "est": 32,
+          "tp": 29,
+          "fp": 3,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.79592,
+          "f1": 0.88636,
+          "ref": 98,
+          "est": 78,
+          "tp": 78,
+          "fp": 0,
+          "fn": 20
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_01_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 17.067,
+      "processing_seconds": 0.0142,
+      "events": 70,
+      "ref_counts": {
+        "kick": 15,
+        "snare": 14,
+        "hh": 28
+      },
+      "est_counts": {
+        "kick": 15,
+        "snare": 27,
+        "hh": 28
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 15,
+          "est": 15,
+          "tp": 15,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.51852,
+          "recall": 1.0,
+          "f1": 0.68293,
+          "ref": 14,
+          "est": 27,
+          "tp": 14,
+          "fp": 13,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 28,
+          "est": 28,
+          "tp": 28,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_02_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.861,
+      "processing_seconds": 0.0129,
+      "events": 59,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 24
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 23,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.52174,
+          "recall": 1.0,
+          "f1": 0.68571,
+          "ref": 12,
+          "est": 23,
+          "tp": 12,
+          "fp": 11,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 24,
+          "est": 24,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_03_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.375,
+      "processing_seconds": 0.0117,
+      "events": 59,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 24
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 23,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.52174,
+          "recall": 1.0,
+          "f1": 0.68571,
+          "ref": 12,
+          "est": 23,
+          "tp": 12,
+          "fp": 11,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 24,
+          "est": 24,
+          "tp": 24,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_04_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 15.019,
+      "processing_seconds": 0.0129,
+      "events": 92,
+      "ref_counts": {
+        "kick": 21,
+        "snare": 20,
+        "hh": 51
+      },
+      "est_counts": {
+        "kick": 21,
+        "snare": 21,
+        "hh": 50
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 21,
+          "est": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.95238,
+          "recall": 1.0,
+          "f1": 0.97561,
+          "ref": 20,
+          "est": 21,
+          "tp": 20,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.98039,
+          "f1": 0.9901,
+          "ref": 51,
+          "est": 50,
+          "tp": 50,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_05_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 16.347,
+      "processing_seconds": 0.013,
+      "events": 90,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 48
+      },
+      "est_counts": {
+        "kick": 23,
+        "snare": 19,
+        "hh": 48
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.86957,
+          "recall": 1.0,
+          "f1": 0.93023,
+          "ref": 20,
+          "est": 23,
+          "tp": 20,
+          "fp": 3,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 48,
+          "est": 48,
+          "tp": 48,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_06_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.012,
+      "events": 86,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 48
+      },
+      "est_counts": {
+        "kick": 20,
+        "snare": 22,
+        "hh": 44
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.86364,
+          "recall": 1.0,
+          "f1": 0.92683,
+          "ref": 19,
+          "est": 22,
+          "tp": 19,
+          "fp": 3,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.91667,
+          "f1": 0.95652,
+          "ref": 48,
+          "est": 44,
+          "tp": 44,
+          "fp": 0,
+          "fn": 4
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_07_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 15.019,
+      "processing_seconds": 0.0108,
+      "events": 84,
+      "ref_counts": {
+        "kick": 32,
+        "snare": 19,
+        "hh": 32
+      },
+      "est_counts": {
+        "kick": 32,
+        "snare": 20,
+        "hh": 32
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 32,
+          "est": 32,
+          "tp": 32,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.95,
+          "recall": 1.0,
+          "f1": 0.97436,
+          "ref": 19,
+          "est": 20,
+          "tp": 19,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 32,
+          "est": 32,
+          "tp": 32,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_08_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.571,
+      "processing_seconds": 0.012,
+      "events": 75,
+      "ref_counts": {
+        "kick": 28,
+        "snare": 17,
+        "hh": 29
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 29
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96552,
+          "recall": 1.0,
+          "f1": 0.98246,
+          "ref": 28,
+          "est": 29,
+          "tp": 28,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_09_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.375,
+      "processing_seconds": 0.0121,
+      "events": 75,
+      "ref_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 28
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 29
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.96552,
+          "recall": 1.0,
+          "f1": 0.98246,
+          "ref": 28,
+          "est": 29,
+          "tp": 28,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_10_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0111,
+      "events": 54,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 37
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 34
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.91892,
+          "f1": 0.95775,
+          "ref": 37,
+          "est": 34,
+          "tp": 34,
+          "fp": 0,
+          "fn": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_11_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.012,
+      "events": 65,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 21,
+        "hh": 34
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.47619,
+          "recall": 1.0,
+          "f1": 0.64516,
+          "ref": 10,
+          "est": 21,
+          "tp": 10,
+          "fp": 11,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97059,
+          "recall": 0.91667,
+          "f1": 0.94286,
+          "ref": 36,
+          "est": 34,
+          "tp": 33,
+          "fp": 1,
+          "fn": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_12_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0122,
+      "events": 60,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 30,
+        "hh": 20
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.33333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "ref": 10,
+          "est": 30,
+          "tp": 10,
+          "fp": 20,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95,
+          "recall": 0.52778,
+          "f1": 0.67857,
+          "ref": 36,
+          "est": 20,
+          "tp": 19,
+          "fp": 1,
+          "fn": 17
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_13_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.0132,
+      "events": 98,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.98214,
+          "recall": 1.0,
+          "f1": 0.99099,
+          "ref": 55,
+          "est": 56,
+          "tp": 55,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_14_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.0111,
+      "events": 98,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.98214,
+          "recall": 1.0,
+          "f1": 0.99099,
+          "ref": 55,
+          "est": 56,
+          "tp": 55,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_15_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.0116,
+      "events": 89,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 47
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97872,
+          "recall": 0.83636,
+          "f1": 0.90196,
+          "ref": 55,
+          "est": 47,
+          "tp": 46,
+          "fp": 1,
+          "fn": 9
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_16_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.333,
+      "processing_seconds": 0.0129,
+      "events": 86,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 17,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 37
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97297,
+          "recall": 1.0,
+          "f1": 0.9863,
+          "ref": 36,
+          "est": 37,
+          "tp": 36,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_17_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.333,
+      "processing_seconds": 0.0122,
+      "events": 85,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 17,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 36,
+          "est": 36,
+          "tp": 36,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_18_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.333,
+      "processing_seconds": 0.012,
+      "events": 76,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 17,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 27
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.81481,
+          "recall": 0.61111,
+          "f1": 0.69841,
+          "ref": 36,
+          "est": 27,
+          "tp": 22,
+          "fp": 5,
+          "fn": 14
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_19_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.336,
+      "processing_seconds": 0.0119,
+      "events": 48,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 23
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95833,
+          "recall": 1.0,
+          "f1": 0.97872,
+          "ref": 23,
+          "est": 24,
+          "tp": 23,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_20_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 15.604,
+      "processing_seconds": 0.0142,
+      "events": 48,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 23
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95833,
+          "recall": 1.0,
+          "f1": 0.97872,
+          "ref": 23,
+          "est": 24,
+          "tp": 23,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_21_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0114,
+      "events": 48,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 23
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95833,
+          "recall": 1.0,
+          "f1": 0.97872,
+          "ref": 23,
+          "est": 24,
+          "tp": 23,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_22_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.653,
+      "processing_seconds": 0.0129,
+      "events": 76,
+      "ref_counts": {
+        "kick": 17,
+        "snare": 17,
+        "hh": 42
+      },
+      "est_counts": {
+        "kick": 18,
+        "snare": 17,
+        "hh": 41
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.97619,
+          "f1": 0.98795,
+          "ref": 42,
+          "est": 41,
+          "tp": 41,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_23_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 16.347,
+      "processing_seconds": 0.0141,
+      "events": 90,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 47
+      },
+      "est_counts": {
+        "kick": 23,
+        "snare": 19,
+        "hh": 48
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.86957,
+          "recall": 1.0,
+          "f1": 0.93023,
+          "ref": 20,
+          "est": 23,
+          "tp": 20,
+          "fp": 3,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97917,
+          "recall": 1.0,
+          "f1": 0.98947,
+          "ref": 47,
+          "est": 48,
+          "tp": 47,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_24_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.861,
+      "processing_seconds": 0.0139,
+      "events": 89,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 47
+      },
+      "est_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 50
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.94,
+          "recall": 1.0,
+          "f1": 0.96907,
+          "ref": 47,
+          "est": 50,
+          "tp": 47,
+          "fp": 3,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_25_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 15.019,
+      "processing_seconds": 0.0137,
+      "events": 83,
+      "ref_counts": {
+        "kick": 32,
+        "snare": 19,
+        "hh": 32
+      },
+      "est_counts": {
+        "kick": 32,
+        "snare": 20,
+        "hh": 31
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 32,
+          "est": 32,
+          "tp": 32,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.95,
+          "recall": 1.0,
+          "f1": 0.97436,
+          "ref": 19,
+          "est": 20,
+          "tp": 19,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.96875,
+          "f1": 0.98413,
+          "ref": 32,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_26_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.571,
+      "processing_seconds": 0.0123,
+      "events": 75,
+      "ref_counts": {
+        "kick": 28,
+        "snare": 17,
+        "hh": 29
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 29
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96552,
+          "recall": 1.0,
+          "f1": 0.98246,
+          "ref": 28,
+          "est": 29,
+          "tp": 28,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_27_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0115,
+      "events": 75,
+      "ref_counts": {
+        "kick": 28,
+        "snare": 17,
+        "hh": 29
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 29
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96552,
+          "recall": 1.0,
+          "f1": 0.98246,
+          "ref": 28,
+          "est": 29,
+          "tp": 28,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_28_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.375,
+      "processing_seconds": 0.0117,
+      "events": 54,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 34
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97059,
+          "recall": 0.91667,
+          "f1": 0.94286,
+          "ref": 36,
+          "est": 34,
+          "tp": 33,
+          "fp": 1,
+          "fn": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_29_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.861,
+      "processing_seconds": 0.013,
+      "events": 59,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 13,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.76923,
+          "recall": 1.0,
+          "f1": 0.86957,
+          "ref": 10,
+          "est": 13,
+          "tp": 10,
+          "fp": 3,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97222,
+          "recall": 0.97222,
+          "f1": 0.97222,
+          "ref": 36,
+          "est": 36,
+          "tp": 35,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_30_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0118,
+      "events": 56,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97222,
+          "recall": 0.97222,
+          "f1": 0.97222,
+          "ref": 36,
+          "est": 36,
+          "tp": 35,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_31_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.0122,
+      "events": 98,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.98214,
+          "recall": 1.0,
+          "f1": 0.99099,
+          "ref": 55,
+          "est": 56,
+          "tp": 55,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_32_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.0122,
+      "events": 98,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.98214,
+          "recall": 1.0,
+          "f1": 0.99099,
+          "ref": 55,
+          "est": 56,
+          "tp": 55,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_33_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.0118,
+      "events": 98,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.98214,
+          "recall": 1.0,
+          "f1": 0.99099,
+          "ref": 55,
+          "est": 56,
+          "tp": 55,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_34_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.0119,
+      "events": 85,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 17,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 36,
+          "est": 36,
+          "tp": 36,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_35_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.0103,
+      "events": 85,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 17,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 36,
+          "est": 36,
+          "tp": 36,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_36_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.0,
+      "processing_seconds": 0.0105,
+      "events": 85,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 35
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 18,
+          "est": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97222,
+          "recall": 1.0,
+          "f1": 0.98592,
+          "ref": 35,
+          "est": 36,
+          "tp": 35,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_37_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 15.019,
+      "processing_seconds": 0.0136,
+      "events": 55,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 23
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 19,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.63158,
+          "recall": 1.0,
+          "f1": 0.77419,
+          "ref": 12,
+          "est": 19,
+          "tp": 12,
+          "fp": 7,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95833,
+          "recall": 1.0,
+          "f1": 0.97872,
+          "ref": 23,
+          "est": 24,
+          "tp": 23,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_38_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0112,
+      "events": 48,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 23
+      },
+      "est_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95833,
+          "recall": 1.0,
+          "f1": 0.97872,
+          "ref": 23,
+          "est": 24,
+          "tp": 23,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_39_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 15.604,
+      "processing_seconds": 0.0124,
+      "events": 53,
+      "ref_counts": {
+        "kick": 12,
+        "snare": 12,
+        "hh": 23
+      },
+      "est_counts": {
+        "kick": 17,
+        "snare": 12,
+        "hh": 24
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.70588,
+          "recall": 1.0,
+          "f1": 0.82759,
+          "ref": 12,
+          "est": 17,
+          "tp": 12,
+          "fp": 5,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95833,
+          "recall": 1.0,
+          "f1": 0.97872,
+          "ref": 23,
+          "est": 24,
+          "tp": 23,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_40_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 16.384,
+      "processing_seconds": 0.0138,
+      "events": 87,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 49
+      },
+      "est_counts": {
+        "kick": 21,
+        "snare": 19,
+        "hh": 47
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.95238,
+          "recall": 1.0,
+          "f1": 0.97561,
+          "ref": 20,
+          "est": 21,
+          "tp": 20,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.95918,
+          "f1": 0.97917,
+          "ref": 49,
+          "est": 47,
+          "tp": 47,
+          "fp": 0,
+          "fn": 2
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_41_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.861,
+      "processing_seconds": 0.0118,
+      "events": 88,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 47
+      },
+      "est_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 49
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.93878,
+          "recall": 0.97872,
+          "f1": 0.95833,
+          "ref": 47,
+          "est": 49,
+          "tp": 46,
+          "fp": 3,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_42_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 17.09,
+      "processing_seconds": 0.0145,
+      "events": 84,
+      "ref_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 47
+      },
+      "est_counts": {
+        "kick": 20,
+        "snare": 19,
+        "hh": 45
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 20,
+          "est": 20,
+          "tp": 20,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 19,
+          "est": 19,
+          "tp": 19,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97778,
+          "recall": 0.93617,
+          "f1": 0.95652,
+          "ref": 47,
+          "est": 45,
+          "tp": 44,
+          "fp": 1,
+          "fn": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_43_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0114,
+      "events": 54,
+      "ref_counts": {
+        "kick": 21,
+        "snare": 12,
+        "hh": 20
+      },
+      "est_counts": {
+        "kick": 21,
+        "snare": 12,
+        "hh": 21
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 21,
+          "est": 21,
+          "tp": 21,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 12,
+          "est": 12,
+          "tp": 12,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.95238,
+          "recall": 1.0,
+          "f1": 0.97561,
+          "ref": 20,
+          "est": 21,
+          "tp": 20,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_44_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.118,
+      "processing_seconds": 0.0121,
+      "events": 75,
+      "ref_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 28
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 29
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.96552,
+          "recall": 1.0,
+          "f1": 0.98246,
+          "ref": 28,
+          "est": 29,
+          "tp": 28,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_45_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.571,
+      "processing_seconds": 0.0119,
+      "events": 75,
+      "ref_counts": {
+        "kick": 28,
+        "snare": 17,
+        "hh": 29
+      },
+      "est_counts": {
+        "kick": 29,
+        "snare": 17,
+        "hh": 29
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96552,
+          "recall": 1.0,
+          "f1": 0.98246,
+          "ref": 28,
+          "est": 29,
+          "tp": 28,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 17,
+          "est": 17,
+          "tp": 17,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 29,
+          "est": 29,
+          "tp": 29,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_46_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 15.604,
+      "processing_seconds": 0.0121,
+      "events": 58,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 12,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.83333,
+          "recall": 1.0,
+          "f1": 0.90909,
+          "ref": 10,
+          "est": 12,
+          "tp": 10,
+          "fp": 2,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97222,
+          "recall": 0.97222,
+          "f1": 0.97222,
+          "ref": 36,
+          "est": 36,
+          "tp": 35,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_47_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.375,
+      "processing_seconds": 0.0101,
+      "events": 54,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 37
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 34
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.91892,
+          "f1": 0.95775,
+          "ref": 37,
+          "est": 34,
+          "tp": 34,
+          "fp": 0,
+          "fn": 3
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_48_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 14.861,
+      "processing_seconds": 0.0121,
+      "events": 56,
+      "ref_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 10,
+        "snare": 10,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97222,
+          "recall": 0.97222,
+          "f1": 0.97222,
+          "ref": 36,
+          "est": 36,
+          "tp": 35,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_49_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.01,
+      "events": 98,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.98214,
+          "recall": 1.0,
+          "f1": 0.99099,
+          "ref": 55,
+          "est": 56,
+          "tp": 55,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_50_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.011,
+      "events": 97,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 0.98214,
+          "f1": 0.99099,
+          "ref": 56,
+          "est": 55,
+          "tp": 55,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_51_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 12.923,
+      "processing_seconds": 0.0117,
+      "events": 98,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 55
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 11,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 11,
+          "est": 11,
+          "tp": 11,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.98214,
+          "recall": 1.0,
+          "f1": 0.99099,
+          "ref": 55,
+          "est": 56,
+          "tp": 55,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_52_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.333,
+      "processing_seconds": 0.0109,
+      "events": 86,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 17,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 32,
+        "snare": 18,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 0.96875,
+          "recall": 1.0,
+          "f1": 0.98413,
+          "ref": 31,
+          "est": 32,
+          "tp": 31,
+          "fp": 1,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 36,
+          "est": 36,
+          "tp": 36,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_53_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.333,
+      "processing_seconds": 0.0117,
+      "events": 85,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 35
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 18,
+          "est": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.97222,
+          "recall": 1.0,
+          "f1": 0.98592,
+          "ref": 35,
+          "est": 36,
+          "tp": 35,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_54_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 13.333,
+      "processing_seconds": 0.0113,
+      "events": 85,
+      "ref_counts": {
+        "kick": 31,
+        "snare": 17,
+        "hh": 36
+      },
+      "est_counts": {
+        "kick": 31,
+        "snare": 18,
+        "hh": 36
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 31,
+          "est": 31,
+          "tp": 31,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.94444,
+          "recall": 1.0,
+          "f1": 0.97143,
+          "ref": 17,
+          "est": 18,
+          "tp": 17,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 36,
+          "est": 36,
+          "tp": 36,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_55_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 8.0,
+      "processing_seconds": 0.0088,
+      "events": 57,
+      "ref_counts": {
+        "kick": 13,
+        "snare": 10,
+        "hh": 34
+      },
+      "est_counts": {
+        "kick": 13,
+        "snare": 11,
+        "hh": 33
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 13,
+          "est": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.90909,
+          "recall": 1.0,
+          "f1": 0.95238,
+          "ref": 10,
+          "est": 11,
+          "tp": 10,
+          "fp": 1,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.9697,
+          "recall": 0.94118,
+          "f1": 0.95522,
+          "ref": 34,
+          "est": 33,
+          "tp": 32,
+          "fp": 1,
+          "fn": 2
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_56_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 8.0,
+      "processing_seconds": 0.0075,
+      "events": 54,
+      "ref_counts": {
+        "kick": 13,
+        "snare": 10,
+        "hh": 26
+      },
+      "est_counts": {
+        "kick": 13,
+        "snare": 10,
+        "hh": 31
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 13,
+          "est": 13,
+          "tp": 13,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 10,
+          "est": 10,
+          "tp": 10,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.83871,
+          "recall": 1.0,
+          "f1": 0.91228,
+          "ref": 26,
+          "est": 31,
+          "tp": 26,
+          "fp": 5,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_57_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 9.6,
+      "processing_seconds": 0.0103,
+      "events": 64,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 14,
+        "hh": 28
+      },
+      "est_counts": {
+        "kick": 18,
+        "snare": 14,
+        "hh": 32
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 18,
+          "est": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 14,
+          "est": 14,
+          "tp": 14,
+          "fp": 0,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.875,
+          "recall": 1.0,
+          "f1": 0.93333,
+          "ref": 28,
+          "est": 32,
+          "tp": 28,
+          "fp": 4,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_58_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 9.6,
+      "processing_seconds": 0.0089,
+      "events": 65,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 14,
+        "hh": 28
+      },
+      "est_counts": {
+        "kick": 18,
+        "snare": 16,
+        "hh": 31
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 18,
+          "est": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 0.875,
+          "recall": 1.0,
+          "f1": 0.93333,
+          "ref": 14,
+          "est": 16,
+          "tp": 14,
+          "fp": 2,
+          "fn": 0
+        },
+        "hh": {
+          "precision": 0.90323,
+          "recall": 1.0,
+          "f1": 0.94915,
+          "ref": 28,
+          "est": 31,
+          "tp": 28,
+          "fp": 3,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_59_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 9.6,
+      "processing_seconds": 0.0097,
+      "events": 76,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 9,
+        "hh": 56
+      },
+      "est_counts": {
+        "kick": 18,
+        "snare": 2,
+        "hh": 56
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 18,
+          "est": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 0.22222,
+          "f1": 0.36364,
+          "ref": 9,
+          "est": 2,
+          "tp": 2,
+          "fp": 0,
+          "fn": 7
+        },
+        "hh": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 56,
+          "est": 56,
+          "tp": 56,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "error": null
+    },
+    {
+      "file": "WaveDrum02_60_MIX",
+      "family": "WaveDrum",
+      "audio_seconds": 9.6,
+      "processing_seconds": 0.0097,
+      "events": 85,
+      "ref_counts": {
+        "kick": 18,
+        "snare": 9,
+        "hh": 59
+      },
+      "est_counts": {
+        "kick": 18,
+        "snare": 8,
+        "hh": 59
+      },
+      "scores": {
+        "kick": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "ref": 18,
+          "est": 18,
+          "tp": 18,
+          "fp": 0,
+          "fn": 0
+        },
+        "snare": {
+          "precision": 1.0,
+          "recall": 0.88889,
+          "f1": 0.94118,
+          "ref": 9,
+          "est": 8,
+          "tp": 8,
+          "fp": 0,
+          "fn": 1
+        },
+        "hh": {
+          "precision": 0.9661,
+          "recall": 0.9661,
+          "f1": 0.9661,
+          "ref": 59,
+          "est": 59,
+          "tp": 57,
+          "fp": 2,
+          "fn": 2
+        }
+      },
+      "error": null
+    }
+  ]
+}

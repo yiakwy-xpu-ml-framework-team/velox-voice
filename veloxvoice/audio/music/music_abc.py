@@ -15,7 +15,7 @@ from typing import Iterable, Sequence
 import numpy as np
 import pretty_midi
 
-from veloxvoice.audio.music_exports import atomic_write_text
+from .music_exports import atomic_write_text
 
 
 SUBBEAT_DIVISION = 4

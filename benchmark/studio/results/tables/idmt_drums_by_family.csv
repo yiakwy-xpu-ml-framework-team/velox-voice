@@ -1,0 +1,4 @@
+family,files,micro_f1,macro_f1,kick_precision,kick_recall,kick_f1,kick_tp,kick_fp,kick_fn,snare_precision,snare_recall,snare_f1,snare_tp,snare_fp,snare_fn,hh_precision,hh_recall,hh_f1,hh_tp,hh_fp,hh_fn
+WaveDrum,70,0.97201,0.96978,0.97904,1.0,0.98941,1588,34,0,0.91039,0.99122,0.94909,1016,100,9,0.97915,0.9627,0.97086,2865,61,111
+RealDrum,13,0.97205,0.97341,0.9513,0.9966,0.97342,293,15,1,0.95896,0.99612,0.97719,257,11,1,0.94228,0.99858,0.96961,702,43,1
+TechnoDrum,11,0.9428,0.9445,0.99273,0.94464,0.96809,273,2,16,0.89778,0.96651,0.93088,202,23,7,0.93625,0.93285,0.93455,514,35,37

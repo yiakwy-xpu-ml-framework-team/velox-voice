@@ -292,7 +292,7 @@ async function musicTranscribeHandler() {
   // hence a larger factor than the SheetSage2-only lane.
   const decodeStart = performance.now();
   const estimated = Math.max(1.2, (musicAudioDuration || 60) *
-    (engine === 'piano' ? 0.11 : 0.02));
+    (engine === 'piano_bytedance' ? 0.14 : engine === 'studio' ? 0.2 : engine === 'guitar' ? 0.05 : 0.02));
   const decodeTicker = setInterval(() => {
     const elapsed = (performance.now() - decodeStart) / 1000;
     const pct = Math.min(95, 100 * elapsed / estimated);
@@ -315,7 +315,7 @@ async function musicTranscribeHandler() {
     const p = d.processing || {};
     const session = d.session || (d.output_dir || '').split('/').pop();
     const wall = ((performance.now() - startedAt) / 1000).toFixed(2);
-    const pianoMode = d.staff_mode === 'a' || d.staff_mode === 'b';
+    const pianoMode = d.staff_mode === 'a' || d.staff_mode === 'b' || d.staff_mode === 'piano_bytedance';
     $m('musicDecodeLabel').textContent = pianoMode
       ? tr('music.status.pianoDone') : tr('music.status.transcribed');
     $m('musicDecodeStatus').textContent =
@@ -447,8 +447,10 @@ function buildDownloads(d) {
     midi += '<a href="' + v + '">MIDI ' + k + '</a>';
   if (d.session) {
     const abcFile = d.staff_mode === 'a' ? 'piano_A_staff.abc'
-                  : d.staff_mode === 'sheet' ? 'sheet_staff.abc'
-                  : 'score.abc';
+                  : d.staff_mode === 'piano_bytedance' ? 'piano_bytedance_staff.abc'
+                  : d.staff_mode === 'studio' ? 'studio_staff.abc'
+                  : d.staff_mode === 'guitar' ? 'guitar_staff.abc'
+                  : 'sheet_staff.abc';
     midi += '<a href="/v1/audio/music/score/' + d.session + '/' + abcFile +
       '" download="' + abcFile + '">ABC</a>';
   }
@@ -703,6 +705,8 @@ function musicSetPlayer(session, audioUrl) {
 // iframe so it owns its <audio> element, and posts its playhead time back to
 // this page so the lyrics timeline below stays locked to the same clock.
 let embeddedStaffTime = 0;
+let studioMutedTracks = new Set();
+const STUDIO_MUTE_TRACKS = ['piano', 'guitar', 'bass', 'drums'];
 window.addEventListener('message', event => {
   const message = event.data;
   if (!message || typeof message !== 'object') return;
@@ -715,8 +719,81 @@ window.addEventListener('message', event => {
       frame.style.height = Math.max(
         360, Math.min(900, Number(message.height) || 0)) + 'px';
     }
+  } else if (message.type === 'velox-staff-mute-state') {
+    const muted = Array.isArray(message.muted) ? message.muted : [];
+    studioMutedTracks = new Set(muted.map(String).filter(
+      key => STUDIO_MUTE_TRACKS.includes(key)));
+    updateStudioMuteButtons(
+      Array.isArray(message.stems) ? message.stems.map(String) : null);
   }
 });
+
+function updateStudioMuteButtons(availableStems) {
+  const buttons = document.querySelectorAll('#scoreTitle .studio-mute-btn');
+  for (const button of buttons) {
+    const key = button.dataset.track;
+    const muted = studioMutedTracks.has(key);
+    button.classList.toggle('muted', muted);
+    button.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    if (Array.isArray(availableStems)) {
+      const available = availableStems.includes(key);
+      button.disabled = !available;
+      button.title = available
+        ? tr('music.muteTrackHint', {name: button.textContent})
+        : tr('music.stemUnavailable');
+    }
+  }
+}
+
+function toggleStudioMute(track) {
+  if (!STUDIO_MUTE_TRACKS.includes(track)) return;
+  if (studioMutedTracks.has(track)) studioMutedTracks.delete(track);
+  else studioMutedTracks.add(track);
+  updateStudioMuteButtons(null);
+  const frame = document.getElementById('staffFrame');
+  if (frame && frame.contentWindow) {
+    frame.contentWindow.postMessage({
+      type: 'velox-staff-mute',
+      track,
+      muted: studioMutedTracks.has(track),
+    }, '*');
+  }
+}
+
+function setScoreTitleForMode(mode) {
+  const title = $m('scoreTitle');
+  if (!title) return;
+  title.classList.remove('studio-title');
+  title.innerHTML = '';
+  if (mode === 'studio') {
+    title.classList.add('studio-title');
+    const main = document.createElement('span');
+    main.className = 'title-main';
+    main.textContent = tr('music.staffTitleStudio');
+    title.appendChild(main);
+    const group = document.createElement('span');
+    group.className = 'studio-mute-group';
+    studioMutedTracks = new Set();
+    for (const key of STUDIO_MUTE_TRACKS) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'studio-mute-btn';
+      button.dataset.track = key;
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = tr('staff.track.' + key);
+      button.title = tr('music.muteTrackHint', {name: button.textContent});
+      button.onclick = () => toggleStudioMute(key);
+      group.appendChild(button);
+    }
+    title.appendChild(group);
+    return;
+  }
+  const titleKey = mode === 'sheet' ? 'music.staffTitleSheet'
+    : mode === 'guitar' ? 'music.staffTitleGuitar'
+    : mode === 'piano_bytedance' ? 'music.staffTitlePianoBytedance'
+    : 'music.staffTitlePianoAB';
+  title.textContent = tr(titleKey);
+}
 
 function embedStaff(session, mode) {
   const viewer = $m('scoreViewer');
@@ -732,6 +809,7 @@ function embedStaff(session, mode) {
   $m('scoreNav').style.display = 'none';
   $m('songPlayer').style.display = 'none';
   const audio = $m('songAudio'); if (audio) audio.pause();
+  studioMutedTracks = new Set();
   const lang = window.VeloxI18n ? window.VeloxI18n.lang : 'zh';
   const src = '/piano-staff?session=' + encodeURIComponent(session) +
     '&mode=' + encodeURIComponent(mode) + '&embed=1&lang=' +
@@ -739,12 +817,7 @@ function embedStaff(session, mode) {
   viewer.innerHTML = '<iframe id="staffFrame" title="' +
     escapeHtml(tr('music.staffFrameTitle')) + '" ' +
     'src="' + src + '"></iframe>';
-  const title = $m('scoreTitle');
-  if (title) {
-    title.textContent = mode === 'sheet'
-      ? '\u{1F3B5} SheetSage2'
-      : '\u{1F3B5} Piano A/B';
-  }
+  setScoreTitleForMode(mode);
 }
 
 // called once the (lazily rendered) score pages are available
@@ -774,8 +847,11 @@ async function loadSession(session) {
     setCurrentSession(session);
     const engineSelect = $m('musicEngine');
     if (engineSelect) {
-      engineSelect.value = info.staff_mode === 'a' || info.staff_mode === 'b'
-        ? 'piano' : 'sheetsage';
+      engineSelect.value = info.staff_mode === 'a' || info.staff_mode === 'b' || info.staff_mode === 'piano_bytedance'
+        ? 'piano_bytedance'
+        : info.staff_mode === 'studio' ? 'studio'
+        : info.staff_mode === 'guitar' ? 'guitar'
+        : 'sheetsage';
     }
     $m('scoreCard').style.display = 'block';
     $m('musicTiming').style.display = 'block';
@@ -834,8 +910,10 @@ function renderRecentSessions(sessions) {
   const visible = recentExpanded ? filtered : filtered.slice(0, 10);
   list.innerHTML = visible.map(session => {
     const badges = [];
-    if (session.engine === 'piano') badges.push('Piano A/B');
-    else badges.push('SheetSage2');
+    if (session.engine === 'piano_bytedance') badges.push('Piano (Bytedance PianoTranscription)');
+    else if (session.engine === 'studio') badges.push('Studio');
+    else if (session.engine === 'guitar') badges.push('Guitar (SheetSage 2)');
+    else badges.push('Piano (SheetSage 2)');
     if (session.has_vocal) badges.push(tr('music.recent.vocal'));
     if (session.has_stems) badges.push(tr('music.recent.stems'));
     if (session.has_timed_lyrics) {
@@ -1452,8 +1530,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div class="engine-row">
         <label for="musicEngine" data-i18n="music.engine">转谱引擎</label>
         <select id="musicEngine">
-          <option value="piano">Piano A/B</option>
-          <option value="sheetsage" selected>SheetSage2</option>
+          <option value="sheetsage" selected>Piano (SheetSage 2)</option>
+          <option value="guitar">Guitar (SheetSage 2 + Tab)</option>
+          <option value="studio">Studio (Piano / Guitar / Bass / Drum)</option>
+          <option value="piano_bytedance">Piano (Bytedance PianoTranscription)</option>
         </select>
       </div>
       <div class="session-id" id="sessionIdRow" style="display:none">
@@ -1488,7 +1568,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       </div>
     </div>
     <div class="card" id="scoreCard" style="display:none">
-      <h3 id="scoreTitle" style="font-size:16px;margin-bottom:8px" data-i18n="music.leadSheet">&#127925; Lead Sheet &mdash; Vocal + Instrumental</h3>
+      <h3 id="scoreTitle" style="font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap" data-i18n="music.leadSheet">&#127925; Lead Sheet &mdash; Vocal + Instrumental</h3>
       <div id="songPlayer" style="display:none;align-items:center;gap:10px;margin-top:8px">
         <button type="button" id="songPlayBtn" style="width:40px;height:40px;border-radius:50%;border:none;background:#10a37f;color:#fff;font-size:16px;cursor:pointer;flex:none">&#9654;</button>
         <audio id="songAudio" controls preload="auto" style="flex:1;height:36px"></audio>
@@ -1619,6 +1699,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       padding: 0; border: 1px solid #dbe2ea; background: #fff; text-align: left; }
     #musicPanel .score-viewer.staff-embed iframe { display: block; width: 100%;
       height: 560px; border: 0; background: #fff; }
+    #scoreTitle .title-main { font-size:16px; font-weight:700; }
+    #scoreTitle .studio-mute-group { display:inline-flex; align-items:center; gap:5px;
+      flex-wrap:wrap; }
+    #scoreTitle .studio-mute-btn { background:#e0f2fe; color:#075985;
+      border:1px solid #7dd3fc; border-radius:999px; padding:2px 10px;
+      font-size:12px; font-weight:700; line-height:1.5; cursor:pointer; }
+    #scoreTitle .studio-mute-btn:hover { border-color:#0ea5e9; }
+    #scoreTitle .studio-mute-btn.muted { background:#f1f5f9; color:#94a3b8;
+      border-color:#cbd5e1; text-decoration:line-through; }
+    #scoreTitle .studio-mute-btn:disabled { opacity:.45; cursor:not-allowed; }
     #musicPanel .score-viewer svg [data-on="1"],
     #musicPanel .score-viewer svg [data-on="1"] * {
       fill: #38bdf8 !important; stroke: #0284c7 !important;

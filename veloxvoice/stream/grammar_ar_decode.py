@@ -13,7 +13,7 @@ This module is the MODEL-LEVEL AR forward that connects ``sheetsage.py``
 (the encoder + decoder weights) and ``mert.py`` with the shared conformer
 kernels. 
 
-The exports (ABC/MIDI, ~13% of e2e) live in ``veloxvoice/audio/music_exports.py``.
+The exports (ABC/MIDI, ~13% of e2e) live in ``veloxvoice/audio/music/music_exports.py``.
 """
 
 from __future__ import annotations

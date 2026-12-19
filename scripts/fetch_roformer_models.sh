@@ -5,15 +5,18 @@
 # MIT-licensed Kimberley Jensen Mel-Band RoFormer (vocals) used by
 # tools/music/separate_roformer.py and /v1/audio/music/stems.
 #
-# Default cache: ~/.cache/veloxvoice/separators
-# Override:      VELOX_ROFORMER_MODEL_DIR=/path/to/separators
+# Default: <repo>/data/model/music/separators
+# Override: VELOX_ROFORMER_MODEL_DIR=/path/to/separators
+#           VELOX_MUSIC_MODEL_ROOT=/path/to/music-root
 #
 # Network note: huggingface.co and github.com are not directly reachable on
 # every DGX host in this lab, so downloads prefer hf-mirror.com and a GitHub
 # release proxy.  Both artifacts are SHA-256 verified.
 set -euo pipefail
 
-DEST="${VELOX_ROFORMER_MODEL_DIR:-$HOME/.cache/veloxvoice/separators}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MODEL_ROOT="${VELOX_MUSIC_MODEL_ROOT:-$ROOT/data/model/music}"
+DEST="${VELOX_ROFORMER_MODEL_DIR:-$MODEL_ROOT/separators}"
 HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 CHECKPOINT="vocals_mel_band_roformer.ckpt"
 CONFIG="vocals_mel_band_roformer.yaml"

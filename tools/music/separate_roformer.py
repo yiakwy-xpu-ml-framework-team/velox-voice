@@ -19,9 +19,9 @@ Outputs, matching the generic ``/v1/audio/music/stems`` layout::
     out_dir/stems/mel_band_roformer/stems.model
 
 The weights are *not* in git.  Provision them with
-``scripts/fetch_roformer_models.sh`` (default cache:
-``~/.cache/veloxvoice/separators``).  Set ``VELOX_ROFORMER_MODEL_DIR`` to
-use another directory.
+``scripts/fetch_roformer_models.sh`` (default:
+``<repo>/data/model/music/separators``).  Set ``VELOX_ROFORMER_MODEL_DIR``
+or ``VELOX_MUSIC_MODEL_ROOT`` to use another directory.
 
 .. _python-audio-separator: https://github.com/nomadkaraoke/python-audio-separator
 """
@@ -31,14 +31,37 @@ import logging
 import os
 import shutil
 import subprocess
+import sys
 import time
 from pathlib import Path
 from uuid import uuid4
 
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_MODEL_ROOT = Path(
+    os.environ.get("VELOX_MUSIC_MODEL_ROOT")
+    or _REPO_ROOT / "data" / "model" / "music"
+).expanduser()
 DEFAULT_MODEL_DIR = Path(
     os.environ.get("VELOX_ROFORMER_MODEL_DIR")
-    or Path.home() / ".cache" / "veloxvoice" / "separators"
-)
+    or _MODEL_ROOT / "separators"
+).expanduser()
+
+
+def _resolve_device(device: str | None) -> str:
+    try:
+        if str(_REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(_REPO_ROOT))
+        from veloxvoice.runtime.device import resolve_torch_device
+        return resolve_torch_device(device, allow_mps=False)
+    except Exception:
+        requested = str(device or "auto").strip().lower()
+        if requested in ("", "auto", "cuda") or requested.startswith("cuda"):
+            try:
+                import torch
+                return "cuda" if torch.cuda.is_available() else "cpu"
+            except Exception:
+                return "cpu"
+        return requested
 
 # The MIT checkpoint is intentionally the only default.  The ``becruily``
 # Mel-Band fine-tune had slightly less bleed in our 30 s test, but its HF
@@ -164,7 +187,7 @@ def _classify_output(path: Path) -> str | None:
 
 
 def separate_stems(audio: str | Path, out_dir: str | Path,
-                   device: str = "cuda", model: str = "mel_band_roformer",
+                   device: str = "auto", model: str = "mel_band_roformer",
                    force: bool = False) -> dict:
     """Run a RoFormer checkpoint and return the 2-stem result.
 
@@ -176,6 +199,7 @@ def separate_stems(audio: str | Path, out_dir: str | Path,
         raise ValueError(
             f"unsupported RoFormer model {model!r}; choose "
             f"{', '.join(ROFORMER_MODELS)}")
+    device = _resolve_device(device)
     audio, out_dir = Path(audio), Path(out_dir)
     if not audio.is_file():
         raise FileNotFoundError(f"audio not found: {audio}")
@@ -274,7 +298,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("audio")
     ap.add_argument("-o", "--out-dir", default=None)
-    ap.add_argument("-d", "--device", default="cuda")
+    ap.add_argument("-d", "--device", default="auto")
     ap.add_argument("-n", "--model", default="mel_band_roformer",
                     choices=STEM_MODELS)
     ap.add_argument("--force", action="store_true")

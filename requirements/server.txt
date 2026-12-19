@@ -1,0 +1,8 @@
+# FastAPI / WebSocket server for the VeloxVoice client and REST/SSE API.
+# Install after requirements/requirements-<device>.txt:
+#   pip install -r requirements/server.txt
+# ffmpeg is also required as a system binary for audio decoding/conversion.
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+websockets>=12

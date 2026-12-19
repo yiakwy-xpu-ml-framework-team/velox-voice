@@ -10,7 +10,7 @@ curl -s http://127.0.0.1:8000/healthz
 # {"ok":true,"device":"cuda","asr":false,"music":true}
 
 curl -s -o /dev/null -w '%{http_code}\n' \
-  http://192.168.18.85:8000/client?tab=music
+  http://$YOUR_GPU_IP:8000/client?tab=music
 ```
 
 If the second call works on the host but not from a laptop, use the LAN/Tailscale
@@ -27,12 +27,19 @@ curl -sS -X POST -F "upload_id=$ID" -F "engine=sheetsage" \
   http://127.0.0.1:8000/v1/audio/music/transcriptions | tee /tmp/sheet.json
 curl -sS -X POST -F "upload_id=$ID" -F "engine=piano" \
   http://127.0.0.1:8000/v1/audio/music/transcriptions | tee /tmp/piano.json
+for ENG in guitar studio piano_bytedance; do
+  curl -sS -X POST -F "upload_id=$ID" -F "engine=$ENG" \
+    http://127.0.0.1:8000/v1/audio/music/transcriptions | tee /tmp/$ENG.json
+done
 ```
 
 Expected:
-- `staff_url` present, `staff_mode` `sheet` or `a`.
-- `processing.wall_time_seconds` real; SheetSage2 ~1 s, Piano A/B ~6-17 s.
-- `abc` starts `X:1` with `V: RH`, `V: LH`, `V: Bass` (no `V: Vocal`).
+- `staff_url` present; `staff_mode` = `sheet` (sheetsage/piano), `guitar`, `studio`, or `piano_bytedance`.
+- `processing.wall_time_seconds` real; SheetSage2 ~1 s, Studio includes htdemucs_6s + lanes.
+- `sheetsage`/`piano`: `abc` starts `X:1` with `V: RH`, `V: LH`, `V: Bass` (no `V: Vocal` for instrumental).
+- `guitar`: `guitar_tab_url` and `studio` summary; 6-line TAB default.
+- `studio`: `studio` payload (`tracks_url`, `drums_url`, `drum_stems`, `sources`, `stems`, `bpm/meter/key/bars`), lanes + 5-line drums.
+- `piano_bytedance`: comparison baseline; `comparison_url`, `validated_notes_url`, `bytedance_first: true`.
 
 ## 3. Staff payload
 
@@ -48,13 +55,29 @@ curl -sS "http://127.0.0.1:8000/piano-staff/data?session=$ID&mode=a" \
   `time`, `bar`, `note`, `chord`, `role`, `source`.
 - `duration` is the real audio duration, not 60 hardcoded.
 
+## 3b. New engine payload checks
+
+```bash
+curl -sS "http://127.0.0.1:8000/piano-staff/data?session=$ID&mode=guitar" | \
+  python3 -c 'import json,sys;d=json.load(sys.stdin);print(d.get("tab",{}).get("notes",[])[:1])'
+curl -sS "http://127.0.0.1:8000/piano-staff/data?session=$ID&mode=studio" | \
+  python3 -c 'import json,sys;d=json.load(sys.stdin);print(sorted((d.get("lanes") or {}).keys()), bool(d.get("drums")), bool(d.get("stems")), len(d.get("chords") or []))'
+```
+
+- `mode=guitar`: `tab` payload present; 6 lines, string/fret fields.
+- `mode=studio`: `lanes` has `vocal/piano_r/piano_l/guitar/electronic/bass`;
+  `drums` = `studio_drums.json`; `stems` = `htdemucs_6s` URLs; `chords` present.
+- `mode=studio&guitar=staff` keeps Guitar in ABC; `guitar=tab` excludes it.
+- `piano_bytedance`: comparison files exist; not part of VeloxStudio main path.
+
 ## 4. Browser checks (Playwright)
 
 Load `/piano-staff?session=<id>&mode=sheet&embed=1` and assert:
-- cdb: 4 staves, voice names `Vocal / RH / LH / Bass`, ~64 Bass detail rows
-- 5d5: 3 staves, no `Vocal` voice (instrumental)
-- fresh vocal upload `6331453c7f01`: 4 parts; fresh instrumental
-  `a14efbef6910`: 3 parts (dynamic detection)
+- fresh vocal upload: 4 staves, voice names `Vocal / RH / LH / Bass`, non-empty
+  Bass detail rows
+- fresh instrumental upload: 3 staves, no `Vocal` voice (dynamic detection)
+- session IDs/artifacts are local runtime data (not shipped in git); create
+  your own fresh uploads instead of relying on fixed IDs
 - at load, noteheads are black (`rgb(0,0,0)`) and no `.playing`/`.past`
   classes exist
 - while **playing** around 30 s: only notes within 14 px of the playhead
@@ -75,6 +98,13 @@ Load `/piano-staff?session=<id>&mode=sheet&embed=1` and assert:
   tabs, engine/session labels, recent sessions, staff buttons, legends,
   Bass headers and note-info text. The iframe `src` must carry `lang=`.
   `localStorage.velox_lang` must persist the choice.
+- Studio (`mode=studio&embed=1`): fixed left track-label buttons, no Solo bar,
+  6-line Guitar TAB + 5-line Drums + chords + current→next harmony chip, 4
+  mute buttons sync stems via iframe postMessage, cursor speed constant
+  (`xAtTime` linear 2-anchor map); Guitar TAB/ABC toggle works; 5 drum sub-lane
+  buttons dim/audition.
+- Guitar (`mode=guitar&embed=1`): 6-line TAB default; ABC/TAB toggle; same
+  playhead/x-highlight/click-audition as sheet.
 - `.abcjs-staff-wrapper` count == 1 (one long row)
 - playhead line center == arrow center
 - `window.__veloxStaff.xAtTime(note.q_start)` ≈ notehead x (p90/p99 0 or < a few px)
@@ -102,10 +132,10 @@ curl -s http://127.0.0.1:8000/v1/audio/music/lyrics/$ID
 Expected on a music-only server:
 
 ```json
-{"status":"done","stems_only":true,"model":"htdemucs_ft",
+{"status":"done","stems_only":true,"model":"htdemucs_6s",
  "vocals_url":"/v1/audio/music/score/<id>/vocals.wav",
  "instrumental_url":"/v1/audio/music/score/<id>/instrumental.wav",
- "separation_seconds":14.3,"lines":[...preserved if any...]}
+ "separation_seconds":5.9,"lines":[...preserved if any...]}
 ```
 
 Play both URLs; a 120 s track is ~31 MB per 24-bit stem and should reach
@@ -115,45 +145,45 @@ stem — verify SheetSage2's `Vocal` note count first.
 Regression after the `/stems` refactor:
 
 ```bash
-curl -s http://127.0.0.1:8000/v1/audio/music/lyrics/c4f5fc9cc530 \
+curl -s http://127.0.0.1:8000/v1/audio/music/lyrics/<id> \
   | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["status"],d["source"],len(d["lines"]))'
-# done lrclib 50  (the older job must not wipe the timed timeline)
+# done lrclib/lrc N  (the older job must not wipe the timed timeline)
 
-curl -s -X POST -F "session=c4f5fc9cc530" \
+curl -s -X POST -F "session=<id>" \
   http://127.0.0.1:8000/v1/audio/music/lyrics
 # {"status":"ready","source":"lrclib"} — do not relaunch/lose lines
 ```
 
 ## 5b. Generic stem jobs (`/v1/audio/music/stems`)
 
-Use a short session first (`a14efbef6910` is 30 s), then 120 s, then 343 s.
+Use a short fresh session first (~30 s), then ~120 s, then longer audio.
 
 ```bash
-curl -s -X POST -F "session=a14efbef6910" -F "model=htdemucs_6s" \
+curl -s -X POST -F "session=<id>" -F "model=htdemucs_6s" \
   http://127.0.0.1:8000/v1/audio/music/stems
 # {"status":"started",...}
 
-curl -s "http://127.0.0.1:8000/v1/audio/music/stems/a14efbef6910?model=htdemucs_6s"
+curl -s "http://127.0.0.1:8000/v1/audio/music/stems/<id>?model=htdemucs_6s"
 # poll until done; expect sources drums,bass,other,vocals,guitar,piano,instrumental
 ```
 
-Expected on GB10 (validated 2026-11-27):
+Reference timings measured on GB10 (hardware-dependent, use your own session):
 
-| Session | Model | Audio | separation_seconds |
-| --- | --- | --- | --- |
-| `a14efbef6910` | `htdemucs_6s` | 30 s | 2.36 |
-| `a14efbef6910` | `htdemucs_ft` | 30 s | 6.23 |
-| `a14efbef6910` | `mel_band_roformer` | 30 s | 3.17–3.85 |
-| `cdb74bb4867c` | `htdemucs_6s` | 120 s | 5.9 |
-| `cdb74bb4867c` | `mel_band_roformer` | 120 s | 7.72 |
-| `c4f5fc9cc530` | `htdemucs_6s` | 343.6 s | 15.28 |
-| `c4f5fc9cc530` | `mel_band_roformer` | 343.6 s | 20.34 |
+| Model | Audio | Reference separation_seconds |
+| --- | --- | --- |
+| `htdemucs_6s` | 30 s | ~2.36 |
+| `htdemucs_ft` | 30 s | ~6.23 |
+| `mel_band_roformer` | 30 s | ~3.2–3.9 |
+| `htdemucs_6s` | 120 s | ~5.9 |
+| `mel_band_roformer` | 120 s | ~7.7 |
+| `htdemucs_6s` | 343.6 s | ~15.3 |
+| `mel_band_roformer` | 343.6 s | ~20.3 |
 
 The Mel-Band job needs the optional checkpoint:
 
 ```bash
 bash scripts/fetch_roformer_models.sh
-# ~/.cache/veloxvoice/separators/{vocals_mel_band_roformer.ckpt,.yaml}
+# data/model/music/separators/{vocals_mel_band_roformer.ckpt,.yaml}
 ```
 
 First load can be slow if `download_checks.json` is absent; the fetch script
@@ -194,31 +224,27 @@ curl -s http://127.0.0.1:8000/v1/audio/music/sessions | python3 -m json.tool
 
 - Restart the server, then reopen the same `/client?tab=music&session=<id>`:
   the staff, stems, and lyrics must still load.
-- Upload `test_data/music/Through the Shifting Light.mp3` again; the response
-  must be `reused: true` and `session` `5d5c35abdd63` (the canonical 60 s
-  instrumental A/B session), not a new id.
+- Upload the same audio twice; the second response must be `reused: true` and
+  return the same session ID as the first upload (no fixed ID is bundled).
 - In the UI, the Session row shows/copies the id, the recent list filters by
   title/id, and clicking an item updates the URL session parameter.
 - `GET /v1/audio/music/sessions` must report `lyrics_source` (`lrclib`,
   `lrc`, ...) and `has_stems`; it is the fastest way to confirm the lyrics are
   not being misrepresented as ASR.
 - `GET /v1/audio/music/session/<id>` must include the per-model `stems` map
-  (`htdemucs_ft`, `htdemucs_6s`, and/or `mel_band_roformer`) for clients that
-  only reopen sessions.
+  (`htdemucs_6s`, `fusion_4stem`, `mel_band_roformer`, and/or `htdemucs_ft`)
+  for clients that only reopen sessions.
 
 ## 7. Regression sessions
 
-- `5d5c35abdd63`: 60 s instrumental, piano A/B, 3 staves/73 bars, no vocals
-  in the source (canonical pure-music session; Demucs vocal stem is
-  legitimately near-silent).
-- `cdb74bb4867c`: 120 s Bohemian, SheetSage2 **Vocal + RH/LH/Bass**,
-  Bass details, **LRCLIB** timed lyrics, Demucs stems (reference for
-  vocal + accompaniment + lyrics + stems together).
-- `a617ffe6070d`: 120 s test upload with stems + a manually attached `.lrc`
-  (source `lrc`, not ASR); also a vocal song.
-- `6331453c7f01`: 30 s fresh vocal upload, 4 parts (Vocal/RH/LH/Bass).
-- `a14efbef6910`: 30 s fresh instrumental upload, 3 parts (no Vocal).
-- `c4f5fc9cc530`: full 343 s Bohemian; restored **50-line LRCLIB** timeline
-  (source `lrclib`, not ASR) and cached `htdemucs_6s` + `mel_band_roformer`
-  stems. Use it for the long-audio `/stems` test and for "separation must not
-  wipe lyrics" regressions.
+No session IDs, cached stems, or intermediate artifacts are shipped in the
+GitHub tree (`output/music_sessions/` is runtime data). Create your own fresh
+sessions:
+
+- Vocal upload: 4 parts (`Vocal/RH/LH/Bass`), Bass details, optional timed
+  lyrics (`lrclib` or `.lrc`).
+- Instrumental upload: 3 parts (`RH/LH/Bass`), no `Vocal`; vocal stem may be
+  near-silent.
+- Short / medium / long fresh uploads for `/stems` timing and the
+  "separation must not wipe timed lyrics" check (attach LRCLIB or `.lrc` before
+  rerunning separation).

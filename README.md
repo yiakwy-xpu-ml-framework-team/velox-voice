@@ -327,10 +327,29 @@ is per-device and referenced with `-r`:
 
 ```bash
 pip install -r requirements/requirements-cuda.txt   # DGX Spark / H800 (torch cu130 wheels)
-pip install -e '.[server]'                          # FastAPI/WebSocket ASR service (also needs ffmpeg)
+pip install -r requirements/server.txt              # FastAPI/WebSocket server (also needs ffmpeg)
+pip install -r requirements/vocal-separation.txt    # optional/default Studio stems + Demucs
 
 # NOTE (yiakwy) : pending to update
 pip install -r requirements/requirements-mlx.txt    # Apple Silicon
+```
+
+### Music model weights
+
+All music-lane weights default to `data/model/music/` (gitignored; override
+with `VELOX_MUSIC_MODEL_ROOT`). See
+[data/model/music/README.md](data/model/music/README.md) for the manifest:
+download sources (SheetSage2, MERT-v2-FullSong, Demucs, Mel-Band RoFormer,
+ByteDance piano) and how the self-trained drum TCN (`drum_onset_tcn.pt`) was
+trained with `tools/music/train_drum_tcn.py`. The drum TCN inference wrapper
+(`tools/music/drum_model.py`) is a reference eager backend pending promotion to
+the optimized multi-backend model tree; see
+`.opencode/skills/veloxvoice-music/references/model-placement.md`.
+
+```bash
+python scripts/check_music_models.py          # check + auto-download core weights
+python scripts/check_music_models.py --all    # also optional backends
+VENV_PY=/path/to/venv/bin/python bash scripts/run_music_server.sh  # runs check before start
 ```
 
 ## Accuracy (WER/CER, 100 samples per set — tools/bench_accuracy.py)

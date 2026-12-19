@@ -1,0 +1,2239 @@
+{
+  "dataset": "MUSDB18-HQ test split",
+  "tracks": 50,
+  "stems": [
+    "drums",
+    "bass",
+    "other",
+    "vocals"
+  ],
+  "protocol": {
+    "separator": "htdemucs_6s (production studio_engine adapter)",
+    "other_estimate": "other + guitar + piano",
+    "bsseval": "museval BSSEval v4, win=1.0s hop=1.0s, no permutation, framewise_filters=False, eval_sr=22050 Hz stereo (resampled from 44.1 kHz; pilot track SDR delta < 0.02 dB)",
+    "si_sdr": "full-track scale-invariant SDR (native 44.1 kHz stereo)",
+    "speed": "Demucs model load included per track (separate_vocals CLI path); RTF = audio seconds / separation seconds",
+    "hardware": "NVIDIA GB10 (CUDA), 20 CPU cores",
+    "note": "MUSDB18-HQ ground truth has 4 stems only; 6-stem guitar/piano are folded into other.",
+    "evaluation_workers": 6
+  },
+  "processing_time": {
+    "separation_wall_seconds": 565.112,
+    "evaluation_wall_seconds": 275.897,
+    "audio_seconds_total": 12470.98,
+    "separation_seconds_sum": 565.09,
+    "separation_seconds_mean": 11.302,
+    "separation_seconds_median": 10.572,
+    "rtf_median": 23.439,
+    "total_audio_to_separation_ratio": 22.069,
+    "per_track": [
+      {
+        "track": "BKS - Bulldozer",
+        "audio_seconds": 337.04,
+        "separation_seconds": 15.767,
+        "cached": false
+      },
+      {
+        "track": "Angels In Amplifiers - I'm Alright",
+        "audio_seconds": 179.59,
+        "separation_seconds": 8.348,
+        "cached": false
+      },
+      {
+        "track": "Secretariat - Borderline",
+        "audio_seconds": 286.85,
+        "separation_seconds": 11.528,
+        "cached": false
+      },
+      {
+        "track": "Girls Under Glass - We Feel Alright",
+        "audio_seconds": 317.28,
+        "separation_seconds": 13.008,
+        "cached": false
+      },
+      {
+        "track": "The Mountaineering Club - Mallory",
+        "audio_seconds": 244.46,
+        "separation_seconds": 9.131,
+        "cached": false
+      },
+      {
+        "track": "Skelpolu - Resurrection",
+        "audio_seconds": 395.66,
+        "separation_seconds": 16.218,
+        "cached": false
+      },
+      {
+        "track": "James Elder & Mark M Thompson - The English Actor",
+        "audio_seconds": 205.47,
+        "separation_seconds": 7.492,
+        "cached": false
+      },
+      {
+        "track": "Motor Tapes - Shore",
+        "audio_seconds": 246.72,
+        "separation_seconds": 9.891,
+        "cached": false
+      },
+      {
+        "track": "Al James - Schoolboy Facination",
+        "audio_seconds": 200.53,
+        "separation_seconds": 9.046,
+        "cached": false
+      },
+      {
+        "track": "Zeno - Signs",
+        "audio_seconds": 234.38,
+        "separation_seconds": 9.075,
+        "cached": false
+      },
+      {
+        "track": "Triviul feat. The Fiend - Widow",
+        "audio_seconds": 235.11,
+        "separation_seconds": 10.819,
+        "cached": false
+      },
+      {
+        "track": "Georgia Wonder - Siren",
+        "audio_seconds": 430.38,
+        "separation_seconds": 24.587,
+        "cached": false
+      },
+      {
+        "track": "Cristina Vane - So Easy",
+        "audio_seconds": 254.13,
+        "separation_seconds": 10.213,
+        "cached": false
+      },
+      {
+        "track": "BKS - Too Much",
+        "audio_seconds": 220.12,
+        "separation_seconds": 8.077,
+        "cached": false
+      },
+      {
+        "track": "Tom McKenzie - Directions",
+        "audio_seconds": 175.85,
+        "separation_seconds": 7.357,
+        "cached": false
+      },
+      {
+        "track": "Signe Jakobsen - What Have You Done To Me",
+        "audio_seconds": 177.4,
+        "separation_seconds": 8.364,
+        "cached": false
+      },
+      {
+        "track": "The Easton Ellises (Baumi) - SDRNR",
+        "audio_seconds": 234.68,
+        "separation_seconds": 7.821,
+        "cached": false
+      },
+      {
+        "track": "Moosmusic - Big Dummy Shake",
+        "audio_seconds": 198.86,
+        "separation_seconds": 8.479,
+        "cached": false
+      },
+      {
+        "track": "Juliet's Rescue - Heartbeats",
+        "audio_seconds": 267.65,
+        "separation_seconds": 11.036,
+        "cached": false
+      },
+      {
+        "track": "Arise - Run Run Run",
+        "audio_seconds": 219.39,
+        "separation_seconds": 9.095,
+        "cached": false
+      },
+      {
+        "track": "Little Chicago's Finest - My Own",
+        "audio_seconds": 281.61,
+        "separation_seconds": 9.657,
+        "cached": false
+      },
+      {
+        "track": "AM Contra - Heart Peripheral",
+        "audio_seconds": 210.11,
+        "separation_seconds": 7.493,
+        "cached": false
+      },
+      {
+        "track": "M.E.R.C. Music - Knockout",
+        "audio_seconds": 270.0,
+        "separation_seconds": 12.341,
+        "cached": false
+      },
+      {
+        "track": "The Doppler Shift - Atrophy",
+        "audio_seconds": 331.44,
+        "separation_seconds": 24.273,
+        "cached": false
+      },
+      {
+        "track": "Forkupines - Semantics",
+        "audio_seconds": 273.58,
+        "separation_seconds": 12.658,
+        "cached": false
+      },
+      {
+        "track": "Speak Softly - Like Horses",
+        "audio_seconds": 312.67,
+        "separation_seconds": 11.378,
+        "cached": false
+      },
+      {
+        "track": "Nerve 9 - Pray For The Rain",
+        "audio_seconds": 343.71,
+        "separation_seconds": 15.287,
+        "cached": false
+      },
+      {
+        "track": "The Sunshine Garcia Band - For I Am The Moon",
+        "audio_seconds": 320.3,
+        "separation_seconds": 21.568,
+        "cached": false
+      },
+      {
+        "track": "PR - Oh No",
+        "audio_seconds": 76.19,
+        "separation_seconds": 3.512,
+        "cached": false
+      },
+      {
+        "track": "Speak Softly - Broken Man",
+        "audio_seconds": 253.16,
+        "separation_seconds": 10.896,
+        "cached": false
+      },
+      {
+        "track": "Hollow Ground - Ill Fate",
+        "audio_seconds": 141.67,
+        "separation_seconds": 6.785,
+        "cached": false
+      },
+      {
+        "track": "Punkdisco - Oral Hygiene",
+        "audio_seconds": 221.6,
+        "separation_seconds": 10.642,
+        "cached": false
+      },
+      {
+        "track": "Secretariat - Over The Top",
+        "audio_seconds": 251.1,
+        "separation_seconds": 10.773,
+        "cached": false
+      },
+      {
+        "track": "Side Effects Project - Sing With Me",
+        "audio_seconds": 243.68,
+        "separation_seconds": 10.502,
+        "cached": false
+      },
+      {
+        "track": "Bobby Nobody - Stitch Up",
+        "audio_seconds": 221.25,
+        "separation_seconds": 9.543,
+        "cached": false
+      },
+      {
+        "track": "Louis Cressy Band - Good Time",
+        "audio_seconds": 292.82,
+        "separation_seconds": 16.486,
+        "cached": false
+      },
+      {
+        "track": "Ben Carrigan - We'll Talk About It All Tonight",
+        "audio_seconds": 254.91,
+        "separation_seconds": 10.101,
+        "cached": false
+      },
+      {
+        "track": "Lyndsey Ollard - Catching Up",
+        "audio_seconds": 227.43,
+        "separation_seconds": 9.454,
+        "cached": false
+      },
+      {
+        "track": "PR - Happy Daze",
+        "audio_seconds": 162.7,
+        "separation_seconds": 5.965,
+        "cached": false
+      },
+      {
+        "track": "Buitraker - Revo X",
+        "audio_seconds": 275.83,
+        "separation_seconds": 11.775,
+        "cached": false
+      },
+      {
+        "track": "Carlos Gonzalez - A Place For Us",
+        "audio_seconds": 250.22,
+        "separation_seconds": 10.952,
+        "cached": false
+      },
+      {
+        "track": "Raft Monk - Tiring",
+        "audio_seconds": 212.25,
+        "separation_seconds": 14.739,
+        "cached": false
+      },
+      {
+        "track": "Enda Reilly - Cur An Long Ag Seol",
+        "audio_seconds": 187.0,
+        "separation_seconds": 12.15,
+        "cached": false
+      },
+      {
+        "track": "The Easton Ellises - Falcon 69",
+        "audio_seconds": 246.99,
+        "separation_seconds": 9.012,
+        "cached": false
+      },
+      {
+        "track": "The Long Wait - Dark Horses",
+        "audio_seconds": 305.72,
+        "separation_seconds": 12.492,
+        "cached": false
+      },
+      {
+        "track": "Sambasevam Shanmugam - Kaathaadi",
+        "audio_seconds": 317.88,
+        "separation_seconds": 12.968,
+        "cached": false
+      },
+      {
+        "track": "Detsky Sad - Walkie Talkie",
+        "audio_seconds": 190.48,
+        "separation_seconds": 15.972,
+        "cached": false
+      },
+      {
+        "track": "Timboz - Pony",
+        "audio_seconds": 253.05,
+        "separation_seconds": 11.506,
+        "cached": false
+      },
+      {
+        "track": "Mu - Too Bright",
+        "audio_seconds": 272.17,
+        "separation_seconds": 10.114,
+        "cached": false
+      },
+      {
+        "track": "We Fell From The Sky - Not You",
+        "audio_seconds": 207.9,
+        "separation_seconds": 8.746,
+        "cached": false
+      }
+    ]
+  },
+  "bsseval": {
+    "sdr": {
+      "drums": {
+        "median": 9.4101,
+        "mean": 9.7484
+      },
+      "bass": {
+        "median": 9.1161,
+        "mean": 8.0554
+      },
+      "other": {
+        "median": 5.7171,
+        "mean": 5.2042
+      },
+      "vocals": {
+        "median": 8.7088,
+        "mean": 7.7331
+      },
+      "overall_median": 7.632,
+      "overall_mean": 7.6853,
+      "track_macro_median": 8.3099,
+      "track_macro_mean": 7.6853,
+      "mean_of_stem_medians": 8.238
+    },
+    "isr": {
+      "drums": {
+        "median": 15.586,
+        "mean": 15.8044
+      },
+      "bass": {
+        "median": 7.4671,
+        "mean": 5.8762
+      },
+      "other": {
+        "median": 10.6029,
+        "mean": 10.4358
+      },
+      "vocals": {
+        "median": 15.8346,
+        "mean": 15.2206
+      },
+      "overall_median": 13.1937,
+      "overall_mean": 11.8342
+    },
+    "sir": {
+      "drums": {
+        "median": 15.1251,
+        "mean": 11.9916
+      },
+      "bass": {
+        "median": 14.5031,
+        "mean": 14.5349
+      },
+      "other": {
+        "median": 6.4785,
+        "mean": 4.1904
+      },
+      "vocals": {
+        "median": 13.2059,
+        "mean": 11.5226
+      },
+      "overall_median": 11.6366,
+      "overall_mean": 10.5599
+    },
+    "sar": {
+      "drums": {
+        "median": 8.0412,
+        "mean": 7.9332
+      },
+      "bass": {
+        "median": 4.6597,
+        "mean": 6.2404
+      },
+      "other": {
+        "median": 4.0758,
+        "mean": 4.143
+      },
+      "vocals": {
+        "median": 6.962,
+        "mean": 6.8808
+      },
+      "overall_median": 6.1869,
+      "overall_mean": 6.2993
+    }
+  },
+  "si_sdr": {
+    "drums": {
+      "mean": 9.0027,
+      "median": 9.0016
+    },
+    "bass": {
+      "mean": 6.5886,
+      "median": 7.483
+    },
+    "other": {
+      "mean": 3.6985,
+      "median": 4.9757
+    },
+    "vocals": {
+      "mean": 8.1834,
+      "median": 8.8526
+    },
+    "overall_mean": 6.8683,
+    "overall_median": 7.3375
+  },
+  "per_track": [
+    {
+      "track": "AM Contra - Heart Peripheral",
+      "si_sdr": {
+        "drums": 7.775,
+        "bass": -2.9016,
+        "other": -8.8612,
+        "vocals": 11.2701
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 7.8517,
+          "bass": -9.631,
+          "other": 0.415,
+          "vocals": 10.5748
+        },
+        "isr": {
+          "drums": 15.4426,
+          "bass": 7.605,
+          "other": 0.834,
+          "vocals": 18.7496
+        },
+        "sir": {
+          "drums": 14.3131,
+          "bass": -4.8312,
+          "other": 8.001,
+          "vocals": 17.9203
+        },
+        "sar": {
+          "drums": 9.0365,
+          "bass": 8.4566,
+          "other": 0.4178,
+          "vocals": 11.8087
+        }
+      },
+      "eval_seconds": 26.921
+    },
+    {
+      "track": "Al James - Schoolboy Facination",
+      "si_sdr": {
+        "drums": 5.8601,
+        "bass": 9.9386,
+        "other": 1.0137,
+        "vocals": 7.2348
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 6.7398,
+          "bass": 12.0255,
+          "other": 4.3867,
+          "vocals": 9.0362
+        },
+        "isr": {
+          "drums": 11.9402,
+          "bass": 8.3791,
+          "other": 7.3147,
+          "vocals": 14.554
+        },
+        "sir": {
+          "drums": 5.8396,
+          "bass": 18.3191,
+          "other": 1.6045,
+          "vocals": 11.5614
+        },
+        "sar": {
+          "drums": 4.5716,
+          "bass": 6.9759,
+          "other": 2.5203,
+          "vocals": 8.1698
+        }
+      },
+      "eval_seconds": 31.94
+    },
+    {
+      "track": "Angels In Amplifiers - I'm Alright",
+      "si_sdr": {
+        "drums": 6.4421,
+        "bass": 10.1463,
+        "other": 6.3055,
+        "vocals": 10.6677
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 7.3696,
+          "bass": 10.8289,
+          "other": 7.0202,
+          "vocals": 9.8668
+        },
+        "isr": {
+          "drums": 10.0228,
+          "bass": 4.6971,
+          "other": 12.5307,
+          "vocals": 17.7277
+        },
+        "sir": {
+          "drums": 9.724,
+          "bass": 19.359,
+          "other": 4.3384,
+          "vocals": 10.7111
+        },
+        "sar": {
+          "drums": 7.2836,
+          "bass": 4.728,
+          "other": 4.5904,
+          "vocals": 7.5533
+        }
+      },
+      "eval_seconds": 26.694
+    },
+    {
+      "track": "Arise - Run Run Run",
+      "si_sdr": {
+        "drums": 7.5572,
+        "bass": 0.7033,
+        "other": -7.0352,
+        "vocals": 11.5334
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.2396,
+          "bass": 0.278,
+          "other": 0.7917,
+          "vocals": 10.4441
+        },
+        "isr": {
+          "drums": 19.4444,
+          "bass": -21.7303,
+          "other": 0.9929,
+          "vocals": 20.3483
+        },
+        "sir": {
+          "drums": -15.9859,
+          "bass": 0.1568,
+          "other": -19.8276,
+          "vocals": -8.5314
+        },
+        "sar": {
+          "drums": 0.0951,
+          "bass": 0.6576,
+          "other": 0.0288,
+          "vocals": 0.5289
+        }
+      },
+      "eval_seconds": 26.751
+    },
+    {
+      "track": "BKS - Bulldozer",
+      "si_sdr": {
+        "drums": 11.1995,
+        "bass": 8.4483,
+        "other": 4.5144,
+        "vocals": 8.2143
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 12.0598,
+          "bass": 9.0919,
+          "other": 5.9189,
+          "vocals": 4.7434
+        },
+        "isr": {
+          "drums": 19.0475,
+          "bass": -14.3058,
+          "other": 9.9454,
+          "vocals": 11.7232
+        },
+        "sir": {
+          "drums": -2.3308,
+          "bass": 20.9342,
+          "other": -10.2696,
+          "vocals": -4.2239
+        },
+        "sar": {
+          "drums": 1.9708,
+          "bass": 0.1626,
+          "other": 0.3335,
+          "vocals": 1.2813
+        }
+      },
+      "eval_seconds": 52.723
+    },
+    {
+      "track": "BKS - Too Much",
+      "si_sdr": {
+        "drums": 9.4768,
+        "bass": 12.0829,
+        "other": 5.2894,
+        "vocals": 12.0149
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.5102,
+          "bass": 13.4105,
+          "other": 5.7891,
+          "vocals": 11.9185
+        },
+        "isr": {
+          "drums": 16.9396,
+          "bass": -6.7763,
+          "other": 10.4311,
+          "vocals": 21.3609
+        },
+        "sir": {
+          "drums": -8.6622,
+          "bass": 10.0557,
+          "other": -9.2774,
+          "vocals": 5.7431
+        },
+        "sar": {
+          "drums": 0.4543,
+          "bass": 0.756,
+          "other": 0.3555,
+          "vocals": 5.944
+        }
+      },
+      "eval_seconds": 28.053
+    },
+    {
+      "track": "Ben Carrigan - We'll Talk About It All Tonight",
+      "si_sdr": {
+        "drums": 9.3583,
+        "bass": 12.7763,
+        "other": 5.0136,
+        "vocals": 4.5755
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.9701,
+          "bass": 12.8169,
+          "other": 5.6514,
+          "vocals": 4.5474
+        },
+        "isr": {
+          "drums": 16.3891,
+          "bass": 22.7502,
+          "other": 12.4509,
+          "vocals": 9.6686
+        },
+        "sir": {
+          "drums": 20.125,
+          "bass": 24.3174,
+          "other": 9.8675,
+          "vocals": 15.169
+        },
+        "sar": {
+          "drums": 10.8003,
+          "bass": 12.7597,
+          "other": 6.8689,
+          "vocals": 4.8724
+        }
+      },
+      "eval_seconds": 25.056
+    },
+    {
+      "track": "Bobby Nobody - Stitch Up",
+      "si_sdr": {
+        "drums": 6.0694,
+        "bass": 7.4615,
+        "other": 5.0046,
+        "vocals": 9.8816
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 7.1833,
+          "bass": 11.3202,
+          "other": 5.6574,
+          "vocals": 10.0153
+        },
+        "isr": {
+          "drums": 11.5855,
+          "bass": 15.6922,
+          "other": 10.7619,
+          "vocals": 19.6197
+        },
+        "sir": {
+          "drums": 17.4648,
+          "bass": 13.9681,
+          "other": 11.2084,
+          "vocals": 20.1267
+        },
+        "sar": {
+          "drums": 7.217,
+          "bass": 10.1539,
+          "other": 5.7862,
+          "vocals": 10.2997
+        }
+      },
+      "eval_seconds": 30.201
+    },
+    {
+      "track": "Buitraker - Revo X",
+      "si_sdr": {
+        "drums": 13.6104,
+        "bass": 10.3004,
+        "other": 5.4993,
+        "vocals": 4.7607
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 13.9063,
+          "bass": 11.2593,
+          "other": 6.0566,
+          "vocals": 6.422
+        },
+        "isr": {
+          "drums": 20.0996,
+          "bass": 2.2417,
+          "other": 10.3066,
+          "vocals": 12.4319
+        },
+        "sir": {
+          "drums": 8.6414,
+          "bass": 11.9169,
+          "other": 0.0863,
+          "vocals": 1.1079
+        },
+        "sar": {
+          "drums": 8.1979,
+          "bass": 4.3269,
+          "other": 2.4335,
+          "vocals": 2.6372
+        }
+      },
+      "eval_seconds": 38.513
+    },
+    {
+      "track": "Carlos Gonzalez - A Place For Us",
+      "si_sdr": {
+        "drums": 6.241,
+        "bass": 0.9975,
+        "other": 5.3533,
+        "vocals": 7.4486
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 5.8963,
+          "bass": -0.1397,
+          "other": 5.7768,
+          "vocals": 7.4005
+        },
+        "isr": {
+          "drums": 12.2187,
+          "bass": 5.8594,
+          "other": 12.6372,
+          "vocals": 14.3997
+        },
+        "sir": {
+          "drums": 14.2262,
+          "bass": 7.064,
+          "other": 12.1917,
+          "vocals": 15.0488
+        },
+        "sar": {
+          "drums": 6.4127,
+          "bass": 0.4313,
+          "other": 5.9537,
+          "vocals": 7.6933
+        }
+      },
+      "eval_seconds": 37.38
+    },
+    {
+      "track": "Cristina Vane - So Easy",
+      "si_sdr": {
+        "drums": 13.1722,
+        "bass": 5.0728,
+        "other": 3.8534,
+        "vocals": 11.0517
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 13.3189,
+          "bass": 6.35,
+          "other": 4.8472,
+          "vocals": 11.6458
+        },
+        "isr": {
+          "drums": 20.4045,
+          "bass": -12.6631,
+          "other": 10.5659,
+          "vocals": 20.1892
+        },
+        "sir": {
+          "drums": 9.0015,
+          "bass": 22.917,
+          "other": -11.6343,
+          "vocals": 3.8153
+        },
+        "sar": {
+          "drums": 8.5004,
+          "bass": 0.1035,
+          "other": 0.2232,
+          "vocals": 4.8204
+        }
+      },
+      "eval_seconds": 29.135
+    },
+    {
+      "track": "Detsky Sad - Walkie Talkie",
+      "si_sdr": {
+        "drums": 3.9533,
+        "bass": -1.3195,
+        "other": 1.3229,
+        "vocals": 2.1573
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.7504,
+          "bass": 4.6671,
+          "other": 1.8241,
+          "vocals": 9.7689
+        },
+        "isr": {
+          "drums": 9.2814,
+          "bass": 5.5323,
+          "other": 10.4991,
+          "vocals": 22.0728
+        },
+        "sir": {
+          "drums": 20.494,
+          "bass": 11.3738,
+          "other": 3.142,
+          "vocals": 13.8332
+        },
+        "sar": {
+          "drums": 7.4552,
+          "bass": 1.2068,
+          "other": 2.4678,
+          "vocals": 8.5509
+        }
+      },
+      "eval_seconds": 24.299
+    },
+    {
+      "track": "Enda Reilly - Cur An Long Ag Seol",
+      "si_sdr": {
+        "drums": 12.22,
+        "bass": 9.8479,
+        "other": 8.5895,
+        "vocals": 11.6008
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 15.5858,
+          "bass": 10.6795,
+          "other": 9.597,
+          "vocals": 11.4504
+        },
+        "isr": {
+          "drums": 20.3701,
+          "bass": 17.3248,
+          "other": 16.9033,
+          "vocals": -1.0601
+        },
+        "sir": {
+          "drums": 7.2193,
+          "bass": 3.0714,
+          "other": -1.3802,
+          "vocals": 14.1065
+        },
+        "sar": {
+          "drums": 7.2549,
+          "bass": 3.9706,
+          "other": 2.0948,
+          "vocals": 1.7419
+        }
+      },
+      "eval_seconds": 18.429
+    },
+    {
+      "track": "Forkupines - Semantics",
+      "si_sdr": {
+        "drums": 11.8892,
+        "bass": 5.8842,
+        "other": 5.1924,
+        "vocals": 7.8096
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 11.4481,
+          "bass": 7.4212,
+          "other": 5.4746,
+          "vocals": 7.4944
+        },
+        "isr": {
+          "drums": 18.8267,
+          "bass": 7.3292,
+          "other": 11.9479,
+          "vocals": 14.8946
+        },
+        "sir": {
+          "drums": 18.1175,
+          "bass": 14.975,
+          "other": 8.5141,
+          "vocals": 20.7381
+        },
+        "sar": {
+          "drums": 13.1632,
+          "bass": 5.7275,
+          "other": 5.7617,
+          "vocals": 7.7614
+        }
+      },
+      "eval_seconds": 31.611
+    },
+    {
+      "track": "Georgia Wonder - Siren",
+      "si_sdr": {
+        "drums": 9.8703,
+        "bass": 11.5613,
+        "other": 4.9468,
+        "vocals": 4.9937
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 10.2596,
+          "bass": 10.6307,
+          "other": 5.4043,
+          "vocals": 7.2903
+        },
+        "isr": {
+          "drums": 16.011,
+          "bass": 10.8113,
+          "other": 9.6995,
+          "vocals": 13.2445
+        },
+        "sir": {
+          "drums": 15.3321,
+          "bass": 18.0378,
+          "other": 7.62,
+          "vocals": 11.7119
+        },
+        "sar": {
+          "drums": 10.2588,
+          "bass": 9.0601,
+          "other": 4.8726,
+          "vocals": 6.3173
+        }
+      },
+      "eval_seconds": 58.832
+    },
+    {
+      "track": "Girls Under Glass - We Feel Alright",
+      "si_sdr": {
+        "drums": 8.5777,
+        "bass": 4.0473,
+        "other": 4.5798,
+        "vocals": 5.1251
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.3101,
+          "bass": 5.7874,
+          "other": 5.3845,
+          "vocals": 5.417
+        },
+        "isr": {
+          "drums": 14.8053,
+          "bass": 10.8532,
+          "other": 10.4798,
+          "vocals": 10.9106
+        },
+        "sir": {
+          "drums": 18.4085,
+          "bass": 9.3549,
+          "other": 9.2724,
+          "vocals": 18.4448
+        },
+        "sar": {
+          "drums": 10.6352,
+          "bass": 6.9276,
+          "other": 7.5976,
+          "vocals": 5.5988
+        }
+      },
+      "eval_seconds": 49.773
+    },
+    {
+      "track": "Hollow Ground - Ill Fate",
+      "si_sdr": {
+        "drums": 3.5801,
+        "bass": -9.0665,
+        "other": 1.4121,
+        "vocals": 6.6032
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 5.3535,
+          "bass": 1.313,
+          "other": 4.4013,
+          "vocals": 7.0433
+        },
+        "isr": {
+          "drums": 8.3708,
+          "bass": 2.609,
+          "other": 9.3625,
+          "vocals": 15.7899
+        },
+        "sir": {
+          "drums": 14.497,
+          "bass": -0.2518,
+          "other": 3.0481,
+          "vocals": 14.3861
+        },
+        "sar": {
+          "drums": 5.6408,
+          "bass": 0.9004,
+          "other": 7.285,
+          "vocals": 8.0554
+        }
+      },
+      "eval_seconds": 16.878
+    },
+    {
+      "track": "James Elder & Mark M Thompson - The English Actor",
+      "si_sdr": {
+        "drums": 9.2055,
+        "bass": 6.4486,
+        "other": 6.3197,
+        "vocals": 7.4062
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 7.5533,
+          "bass": 7.5492,
+          "other": 7.7108,
+          "vocals": 7.7595
+        },
+        "isr": {
+          "drums": 15.2965,
+          "bass": -4.3725,
+          "other": 14.9286,
+          "vocals": 12.6337
+        },
+        "sir": {
+          "drums": -2.6704,
+          "bass": 7.1778,
+          "other": 1.0629,
+          "vocals": 0.6213
+        },
+        "sar": {
+          "drums": 1.6576,
+          "bass": 0.7961,
+          "other": 3.0454,
+          "vocals": 2.3885
+        }
+      },
+      "eval_seconds": 31.138
+    },
+    {
+      "track": "Juliet's Rescue - Heartbeats",
+      "si_sdr": {
+        "drums": 14.9764,
+        "bass": 0.204,
+        "other": 5.5372,
+        "vocals": 9.449
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 18.3109,
+          "bass": -0.0002,
+          "other": 5.8441,
+          "vocals": 9.3383
+        },
+        "isr": {
+          "drums": 22.4109,
+          "bass": 5.3451,
+          "other": 13.1746,
+          "vocals": 17.6068
+        },
+        "sir": {
+          "drums": 29.0132,
+          "bass": 4.2433,
+          "other": 11.1026,
+          "vocals": 20.7423
+        },
+        "sar": {
+          "drums": 18.9902,
+          "bass": 0.484,
+          "other": 7.2695,
+          "vocals": 9.7573
+        }
+      },
+      "eval_seconds": 30.768
+    },
+    {
+      "track": "Little Chicago's Finest - My Own",
+      "si_sdr": {
+        "drums": 4.7343,
+        "bass": 15.4783,
+        "other": 2.0381,
+        "vocals": 11.7943
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 6.3608,
+          "bass": 15.9821,
+          "other": 3.7855,
+          "vocals": 12.8256
+        },
+        "isr": {
+          "drums": 13.2444,
+          "bass": 20.6931,
+          "other": 8.8089,
+          "vocals": 22.129
+        },
+        "sir": {
+          "drums": 19.15,
+          "bass": 28.6004,
+          "other": 9.6119,
+          "vocals": 21.3932
+        },
+        "sar": {
+          "drums": 3.9118,
+          "bass": 15.8951,
+          "other": 2.7781,
+          "vocals": 13.1915
+        }
+      },
+      "eval_seconds": 30.375
+    },
+    {
+      "track": "Louis Cressy Band - Good Time",
+      "si_sdr": {
+        "drums": 8.5153,
+        "bass": 7.5044,
+        "other": 7.7505,
+        "vocals": 9.3068
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.523,
+          "bass": 9.8516,
+          "other": 8.0406,
+          "vocals": 10.3754
+        },
+        "isr": {
+          "drums": 14.4231,
+          "bass": -4.7872,
+          "other": 13.4884,
+          "vocals": 19.3563
+        },
+        "sir": {
+          "drums": 10.111,
+          "bass": 17.8193,
+          "other": 2.2787,
+          "vocals": 9.511
+        },
+        "sar": {
+          "drums": 7.4932,
+          "bass": 0.9135,
+          "other": 3.5692,
+          "vocals": 6.6368
+        }
+      },
+      "eval_seconds": 26.071
+    },
+    {
+      "track": "Lyndsey Ollard - Catching Up",
+      "si_sdr": {
+        "drums": 7.2566,
+        "bass": 11.276,
+        "other": 6.7156,
+        "vocals": 14.7752
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 7.0584,
+          "bass": 10.7642,
+          "other": 7.9863,
+          "vocals": 13.0636
+        },
+        "isr": {
+          "drums": 13.3259,
+          "bass": 10.1941,
+          "other": 15.5478,
+          "vocals": 19.6009
+        },
+        "sir": {
+          "drums": 8.5227,
+          "bass": 17.0076,
+          "other": 10.0256,
+          "vocals": 20.4366
+        },
+        "sar": {
+          "drums": 5.6662,
+          "bass": 8.1815,
+          "other": 6.6808,
+          "vocals": 12.5079
+        }
+      },
+      "eval_seconds": 33.25
+    },
+    {
+      "track": "M.E.R.C. Music - Knockout",
+      "si_sdr": {
+        "drums": 10.3087,
+        "bass": 11.1826,
+        "other": 4.1013,
+        "vocals": 10.1981
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 11.0472,
+          "bass": 13.7334,
+          "other": 5.4021,
+          "vocals": 10.334
+        },
+        "isr": {
+          "drums": 17.5703,
+          "bass": -6.3872,
+          "other": 8.5554,
+          "vocals": 20.4011
+        },
+        "sir": {
+          "drums": -8.0155,
+          "bass": 7.6653,
+          "other": -11.5788,
+          "vocals": 2.9426
+        },
+        "sar": {
+          "drums": 0.5615,
+          "bass": 0.7792,
+          "other": 0.1982,
+          "vocals": 4.2243
+        }
+      },
+      "eval_seconds": 26.227
+    },
+    {
+      "track": "Moosmusic - Big Dummy Shake",
+      "si_sdr": {
+        "drums": 11.7763,
+        "bass": 8.2482,
+        "other": 6.3107,
+        "vocals": 10.7209
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 12.533,
+          "bass": 9.0305,
+          "other": 6.5992,
+          "vocals": 10.8332
+        },
+        "isr": {
+          "drums": 17.7679,
+          "bass": 14.4407,
+          "other": 11.423,
+          "vocals": 20.3443
+        },
+        "sir": {
+          "drums": 23.4125,
+          "bass": 15.7559,
+          "other": 12.3862,
+          "vocals": 19.6777
+        },
+        "sar": {
+          "drums": 13.3434,
+          "bass": 9.332,
+          "other": 7.15,
+          "vocals": 11.0478
+        }
+      },
+      "eval_seconds": 27.278
+    },
+    {
+      "track": "Motor Tapes - Shore",
+      "si_sdr": {
+        "drums": 8.3617,
+        "bass": 11.5207,
+        "other": 9.5509,
+        "vocals": 9.342
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 8.8592,
+          "bass": 11.2754,
+          "other": 10.4976,
+          "vocals": 6.0317
+        },
+        "isr": {
+          "drums": 13.5555,
+          "bass": 15.5207,
+          "other": 17.6103,
+          "vocals": 15.153
+        },
+        "sir": {
+          "drums": 19.8768,
+          "bass": 19.8913,
+          "other": 17.764,
+          "vocals": 15.3565
+        },
+        "sar": {
+          "drums": 9.772,
+          "bass": 10.8339,
+          "other": 10.7434,
+          "vocals": 6.3594
+        }
+      },
+      "eval_seconds": 34.509
+    },
+    {
+      "track": "Mu - Too Bright",
+      "si_sdr": {
+        "drums": 14.4483,
+        "bass": 3.8651,
+        "other": 3.9385,
+        "vocals": 9.5336
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 15.5602,
+          "bass": 11.42,
+          "other": 6.1146,
+          "vocals": 10.8258
+        },
+        "isr": {
+          "drums": 23.9831,
+          "bass": -2.0326,
+          "other": 9.4963,
+          "vocals": 20.9043
+        },
+        "sir": {
+          "drums": 5.0182,
+          "bass": 7.5905,
+          "other": -5.5922,
+          "vocals": 3.981
+        },
+        "sar": {
+          "drums": 5.8459,
+          "bass": 1.5119,
+          "other": 0.7596,
+          "vocals": 5.1347
+        }
+      },
+      "eval_seconds": 26.039
+    },
+    {
+      "track": "Nerve 9 - Pray For The Rain",
+      "si_sdr": {
+        "drums": 12.2083,
+        "bass": 6.3888,
+        "other": 6.295,
+        "vocals": 7.8671
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 12.3488,
+          "bass": 7.8998,
+          "other": 7.0043,
+          "vocals": 7.0434
+        },
+        "isr": {
+          "drums": 17.4785,
+          "bass": -2.9812,
+          "other": 11.7659,
+          "vocals": 13.2128
+        },
+        "sir": {
+          "drums": 2.6657,
+          "bass": 6.2951,
+          "other": -5.1599,
+          "vocals": 5.517
+        },
+        "sar": {
+          "drums": 4.0596,
+          "bass": 1.135,
+          "other": 0.984,
+          "vocals": 5.0664
+        }
+      },
+      "eval_seconds": 36.082
+    },
+    {
+      "track": "PR - Happy Daze",
+      "si_sdr": {
+        "drums": 11.4256,
+        "bass": -1.1522,
+        "other": -5.7093,
+        "vocals": 0.9001
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 14.4106,
+          "bass": -0.0006,
+          "other": 0.259,
+          "vocals": -27.5284
+        },
+        "isr": {
+          "drums": 28.9982,
+          "bass": 0.5088,
+          "other": 0.8625,
+          "vocals": -16.3008
+        },
+        "sir": {
+          "drums": 14.9181,
+          "bass": 12.6983,
+          "other": 4.4842,
+          "vocals": -8.2772
+        },
+        "sar": {
+          "drums": 20.5978,
+          "bass": 0.0268,
+          "other": -0.0257,
+          "vocals": -0.4212
+        }
+      },
+      "eval_seconds": 21.588
+    },
+    {
+      "track": "PR - Oh No",
+      "si_sdr": {
+        "drums": 9.3265,
+        "bass": -9.9065,
+        "other": -6.7313,
+        "vocals": 2.2946
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 6.5808,
+          "bass": 0.0066,
+          "other": -1.0731,
+          "vocals": -0.0125
+        },
+        "isr": {
+          "drums": 8.3343,
+          "bass": 0.4772,
+          "other": 5.7926,
+          "vocals": 3.7766
+        },
+        "sir": {
+          "drums": 17.2537,
+          "bass": 14.6121,
+          "other": -3.7409,
+          "vocals": -6.5073
+        },
+        "sar": {
+          "drums": 10.2795,
+          "bass": -0.0246,
+          "other": 6.0921,
+          "vocals": 0.0495
+        }
+      },
+      "eval_seconds": 10.96
+    },
+    {
+      "track": "Punkdisco - Oral Hygiene",
+      "si_sdr": {
+        "drums": 4.4028,
+        "bass": 3.4967,
+        "other": 0.7324,
+        "vocals": 7.2688
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 6.0052,
+          "bass": 4.392,
+          "other": 1.0683,
+          "vocals": 7.0311
+        },
+        "isr": {
+          "drums": 19.3456,
+          "bass": 7.2136,
+          "other": 6.3189,
+          "vocals": 18.5652
+        },
+        "sir": {
+          "drums": 7.2205,
+          "bass": 22.0944,
+          "other": 5.0938,
+          "vocals": 13.5875
+        },
+        "sar": {
+          "drums": 9.3898,
+          "bass": 4.5915,
+          "other": -0.0069,
+          "vocals": 8.1152
+        }
+      },
+      "eval_seconds": 28.748
+    },
+    {
+      "track": "Raft Monk - Tiring",
+      "si_sdr": {
+        "drums": 8.043,
+        "bass": 7.7687,
+        "other": 3.6006,
+        "vocals": 4.6027
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 8.6734,
+          "bass": 9.1402,
+          "other": 4.9675,
+          "vocals": 5.7693
+        },
+        "isr": {
+          "drums": 15.602,
+          "bass": -10.2452,
+          "other": 8.4147,
+          "vocals": 10.7463
+        },
+        "sir": {
+          "drums": -9.0293,
+          "bass": 6.0869,
+          "other": -9.6752,
+          "vocals": -4.6954
+        },
+        "sar": {
+          "drums": 0.488,
+          "bass": 0.6816,
+          "other": 0.3591,
+          "vocals": 1.0735
+        }
+      },
+      "eval_seconds": 32.18
+    },
+    {
+      "track": "Sambasevam Shanmugam - Kaathaadi",
+      "si_sdr": {
+        "drums": 6.3423,
+        "bass": 10.2289,
+        "other": 8.2991,
+        "vocals": 14.2905
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.193,
+          "bass": 12.4576,
+          "other": 5.9547,
+          "vocals": 14.4876
+        },
+        "isr": {
+          "drums": 13.3739,
+          "bass": 15.5002,
+          "other": 17.1888,
+          "vocals": 25.8324
+        },
+        "sir": {
+          "drums": 27.5894,
+          "bass": 20.8981,
+          "other": 10.9735,
+          "vocals": 26.9445
+        },
+        "sar": {
+          "drums": 7.8845,
+          "bass": 14.1674,
+          "other": 6.0975,
+          "vocals": 14.8351
+        }
+      },
+      "eval_seconds": 25.929
+    },
+    {
+      "track": "Secretariat - Borderline",
+      "si_sdr": {
+        "drums": 6.2431,
+        "bass": 4.4091,
+        "other": 8.5986,
+        "vocals": 8.5536
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 6.4521,
+          "bass": 6.1021,
+          "other": 8.2083,
+          "vocals": 7.492
+        },
+        "isr": {
+          "drums": 11.1267,
+          "bass": 8.3229,
+          "other": 17.5166,
+          "vocals": 15.8794
+        },
+        "sir": {
+          "drums": 19.0415,
+          "bass": 15.4092,
+          "other": 11.7918,
+          "vocals": 19.5724
+        },
+        "sar": {
+          "drums": 6.8927,
+          "bass": 6.836,
+          "other": 9.7365,
+          "vocals": 7.7179
+        }
+      },
+      "eval_seconds": 47.009
+    },
+    {
+      "track": "Secretariat - Over The Top",
+      "si_sdr": {
+        "drums": 8.2415,
+        "bass": 10.4409,
+        "other": 6.9566,
+        "vocals": 9.9197
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 8.2217,
+          "bass": 10.7739,
+          "other": 6.5627,
+          "vocals": 9.0864
+        },
+        "isr": {
+          "drums": 13.98,
+          "bass": 14.2886,
+          "other": 14.2174,
+          "vocals": 18.1803
+        },
+        "sir": {
+          "drums": 18.0418,
+          "bass": 22.9224,
+          "other": 12.7135,
+          "vocals": 24.1795
+        },
+        "sar": {
+          "drums": 9.0245,
+          "bass": 12.5662,
+          "other": 7.4798,
+          "vocals": 9.4925
+        }
+      },
+      "eval_seconds": 31.55
+    },
+    {
+      "track": "Side Effects Project - Sing With Me",
+      "si_sdr": {
+        "drums": 15.5617,
+        "bass": 13.882,
+        "other": -1.2175,
+        "vocals": 12.1814
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 15.8586,
+          "bass": 14.124,
+          "other": 1.1925,
+          "vocals": 13.0269
+        },
+        "isr": {
+          "drums": 23.8533,
+          "bass": 14.9865,
+          "other": 3.8328,
+          "vocals": 22.2482
+        },
+        "sir": {
+          "drums": 24.3297,
+          "bass": 25.3128,
+          "other": -1.5327,
+          "vocals": 18.3756
+        },
+        "sar": {
+          "drums": 16.6331,
+          "bass": 13.0962,
+          "other": 0.0747,
+          "vocals": 14.9328
+        }
+      },
+      "eval_seconds": 30.119
+    },
+    {
+      "track": "Signe Jakobsen - What Have You Done To Me",
+      "si_sdr": {
+        "drums": 5.2054,
+        "bass": 1.149,
+        "other": 3.9089,
+        "vocals": 10.8117
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 5.3979,
+          "bass": 1.5558,
+          "other": 5.8608,
+          "vocals": 10.817
+        },
+        "isr": {
+          "drums": 10.208,
+          "bass": -13.3699,
+          "other": 7.9363,
+          "vocals": 18.8788
+        },
+        "sir": {
+          "drums": -7.0917,
+          "bass": 2.504,
+          "other": -1.2363,
+          "vocals": 13.4163
+        },
+        "sar": {
+          "drums": 0.5917,
+          "bass": 0.8358,
+          "other": 1.4448,
+          "vocals": 9.3441
+        }
+      },
+      "eval_seconds": 18.22
+    },
+    {
+      "track": "Skelpolu - Resurrection",
+      "si_sdr": {
+        "drums": 11.3591,
+        "bass": 14.5352,
+        "other": 3.828,
+        "vocals": -1.675
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 11.3343,
+          "bass": 12.9865,
+          "other": 3.0851,
+          "vocals": 1.9595
+        },
+        "isr": {
+          "drums": 19.8543,
+          "bass": 17.5152,
+          "other": 9.3355,
+          "vocals": 5.0504
+        },
+        "sir": {
+          "drums": 19.6446,
+          "bass": 18.7518,
+          "other": 5.3369,
+          "vocals": 9.3906
+        },
+        "sar": {
+          "drums": 12.5757,
+          "bass": 13.6072,
+          "other": 5.1956,
+          "vocals": 1.2225
+        }
+      },
+      "eval_seconds": 76.927
+    },
+    {
+      "track": "Speak Softly - Broken Man",
+      "si_sdr": {
+        "drums": 9.0998,
+        "bass": 17.6605,
+        "other": 8.0103,
+        "vocals": 5.9774
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 8.7488,
+          "bass": 17.7166,
+          "other": 8.9227,
+          "vocals": 5.3847
+        },
+        "isr": {
+          "drums": 11.0328,
+          "bass": 22.1591,
+          "other": 14.2432,
+          "vocals": 11.1091
+        },
+        "sir": {
+          "drums": 26.0013,
+          "bass": 28.8608,
+          "other": 14.8043,
+          "vocals": 12.8861
+        },
+        "sar": {
+          "drums": 11.8903,
+          "bass": 18.2801,
+          "other": 10.6647,
+          "vocals": 7.2873
+        }
+      },
+      "eval_seconds": 29.044
+    },
+    {
+      "track": "Speak Softly - Like Horses",
+      "si_sdr": {
+        "drums": 7.0999,
+        "bass": 22.038,
+        "other": 5.7027,
+        "vocals": 8.2843
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 6.9193,
+          "bass": 21.7833,
+          "other": 7.3485,
+          "vocals": 7.8666
+        },
+        "isr": {
+          "drums": 11.1091,
+          "bass": 23.1675,
+          "other": 11.1333,
+          "vocals": 17.7575
+        },
+        "sir": {
+          "drums": 16.6531,
+          "bass": 36.6746,
+          "other": 16.1776,
+          "vocals": 12.9955
+        },
+        "sar": {
+          "drums": 8.2287,
+          "bass": 21.4293,
+          "other": 8.5575,
+          "vocals": 9.3789
+        }
+      },
+      "eval_seconds": 29.078
+    },
+    {
+      "track": "The Doppler Shift - Atrophy",
+      "si_sdr": {
+        "drums": 5.9046,
+        "bass": -4.8801,
+        "other": 3.9169,
+        "vocals": 9.1516
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 6.1332,
+          "bass": -2.2144,
+          "other": 6.5492,
+          "vocals": 7.2236
+        },
+        "isr": {
+          "drums": 9.2123,
+          "bass": -10.5577,
+          "other": 11.2904,
+          "vocals": 13.4418
+        },
+        "sir": {
+          "drums": -1.5179,
+          "bass": 2.9024,
+          "other": -2.1145,
+          "vocals": 5.4134
+        },
+        "sar": {
+          "drums": 2.5103,
+          "bass": 0.2892,
+          "other": 1.9394,
+          "vocals": 5.7411
+        }
+      },
+      "eval_seconds": 34.242
+    },
+    {
+      "track": "The Easton Ellises (Baumi) - SDRNR",
+      "si_sdr": {
+        "drums": 9.9194,
+        "bass": 7.0119,
+        "other": -1.642,
+        "vocals": 5.151
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 10.5447,
+          "bass": 6.0774,
+          "other": 2.1392,
+          "vocals": 4.4679
+        },
+        "isr": {
+          "drums": 18.3945,
+          "bass": 11.1229,
+          "other": 3.7495,
+          "vocals": 13.8092
+        },
+        "sir": {
+          "drums": 17.2722,
+          "bass": 14.3942,
+          "other": 11.4374,
+          "vocals": 9.414
+        },
+        "sar": {
+          "drums": 12.2804,
+          "bass": 8.2765,
+          "other": 0.64,
+          "vocals": 5.6682
+        }
+      },
+      "eval_seconds": 27.668
+    },
+    {
+      "track": "The Easton Ellises - Falcon 69",
+      "si_sdr": {
+        "drums": 9.4982,
+        "bass": 6.8355,
+        "other": 2.2246,
+        "vocals": 4.144
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 10.1322,
+          "bass": 8.92,
+          "other": 4.3407,
+          "vocals": 5.3839
+        },
+        "isr": {
+          "drums": 16.5625,
+          "bass": 14.6328,
+          "other": 7.924,
+          "vocals": 11.1289
+        },
+        "sir": {
+          "drums": 20.3984,
+          "bass": 13.0184,
+          "other": 8.6584,
+          "vocals": 12.1959
+        },
+        "sar": {
+          "drums": 10.7499,
+          "bass": 9.5311,
+          "other": 5.1379,
+          "vocals": 5.4931
+        }
+      },
+      "eval_seconds": 34.622
+    },
+    {
+      "track": "The Long Wait - Dark Horses",
+      "si_sdr": {
+        "drums": 8.2864,
+        "bass": 7.6343,
+        "other": 5.8973,
+        "vocals": 9.1566
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 8.6979,
+          "bass": 9.9288,
+          "other": 7.1971,
+          "vocals": 9.0487
+        },
+        "isr": {
+          "drums": 15.57,
+          "bass": 13.6063,
+          "other": 13.7015,
+          "vocals": 18.7833
+        },
+        "sir": {
+          "drums": 19.1267,
+          "bass": 19.223,
+          "other": 12.8462,
+          "vocals": 18.4051
+        },
+        "sar": {
+          "drums": 9.3309,
+          "bass": 10.4093,
+          "other": 7.6406,
+          "vocals": 9.5935
+        }
+      },
+      "eval_seconds": 33.441
+    },
+    {
+      "track": "The Mountaineering Club - Mallory",
+      "si_sdr": {
+        "drums": 11.188,
+        "bass": 11.2836,
+        "other": 6.3084,
+        "vocals": 11.9911
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 10.9558,
+          "bass": 11.9563,
+          "other": 5.4992,
+          "vocals": 11.3771
+        },
+        "isr": {
+          "drums": 17.5579,
+          "bass": 16.5099,
+          "other": 12.9319,
+          "vocals": 22.4109
+        },
+        "sir": {
+          "drums": 22.5505,
+          "bass": 21.7028,
+          "other": 10.7695,
+          "vocals": 26.5331
+        },
+        "sar": {
+          "drums": 11.6153,
+          "bass": 13.7868,
+          "other": 6.4899,
+          "vocals": 12.0287
+        }
+      },
+      "eval_seconds": 44.674
+    },
+    {
+      "track": "The Sunshine Garcia Band - For I Am The Moon",
+      "si_sdr": {
+        "drums": 8.9035,
+        "bass": 8.3352,
+        "other": 0.8996,
+        "vocals": 10.3769
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.9721,
+          "bass": 10.6514,
+          "other": 2.9169,
+          "vocals": 11.4735
+        },
+        "isr": {
+          "drums": 14.8643,
+          "bass": 16.2909,
+          "other": 10.6399,
+          "vocals": 19.4756
+        },
+        "sir": {
+          "drums": 19.9482,
+          "bass": 18.8236,
+          "other": 9.4049,
+          "vocals": 20.7758
+        },
+        "sar": {
+          "drums": 10.3975,
+          "bass": 10.6721,
+          "other": 2.3445,
+          "vocals": 11.7535
+        }
+      },
+      "eval_seconds": 33.825
+    },
+    {
+      "track": "Timboz - Pony",
+      "si_sdr": {
+        "drums": 2.7111,
+        "bass": -0.331,
+        "other": 7.7761,
+        "vocals": 3.6313
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 4.7417,
+          "bass": 2.9081,
+          "other": 8.4907,
+          "vocals": 4.4391
+        },
+        "isr": {
+          "drums": 9.0098,
+          "bass": 7.2846,
+          "other": 12.9267,
+          "vocals": 9.426
+        },
+        "sir": {
+          "drums": 9.873,
+          "bass": 6.0912,
+          "other": 13.2765,
+          "vocals": 11.0244
+        },
+        "sar": {
+          "drums": 4.8538,
+          "bass": 3.4664,
+          "other": 10.3173,
+          "vocals": 4.6066
+        }
+      },
+      "eval_seconds": 28.863
+    },
+    {
+      "track": "Tom McKenzie - Directions",
+      "si_sdr": {
+        "drums": 15.046,
+        "bass": 1.129,
+        "other": -0.6907,
+        "vocals": 10.6434
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 15.1456,
+          "bass": 3.5116,
+          "other": 0.2099,
+          "vocals": 9.1439
+        },
+        "isr": {
+          "drums": 20.9622,
+          "bass": -9.6226,
+          "other": 10.3652,
+          "vocals": 14.3912
+        },
+        "sir": {
+          "drums": 2.7695,
+          "bass": 12.46,
+          "other": -15.4429,
+          "vocals": -5.4303
+        },
+        "sar": {
+          "drums": 4.4443,
+          "bass": 0.0462,
+          "other": 0.1866,
+          "vocals": 0.9826
+        }
+      },
+      "eval_seconds": 15.361
+    },
+    {
+      "track": "Triviul feat. The Fiend - Widow",
+      "si_sdr": {
+        "drums": 7.1949,
+        "bass": 15.3156,
+        "other": 0.5697,
+        "vocals": 9.8402
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 7.9252,
+          "bass": 15.0377,
+          "other": 2.6869,
+          "vocals": 10.3344
+        },
+        "isr": {
+          "drums": 14.9026,
+          "bass": 18.4866,
+          "other": 5.388,
+          "vocals": 20.6128
+        },
+        "sir": {
+          "drums": 17.4235,
+          "bass": 36.6177,
+          "other": 10.6908,
+          "vocals": 15.3472
+        },
+        "sar": {
+          "drums": 8.4301,
+          "bass": 17.1265,
+          "other": 2.0116,
+          "vocals": 11.4561
+        }
+      },
+      "eval_seconds": 34.346
+    },
+    {
+      "track": "We Fell From The Sky - Not You",
+      "si_sdr": {
+        "drums": 10.945,
+        "bass": 2.3304,
+        "other": 7.1884,
+        "vocals": 5.7881
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 11.575,
+          "bass": 4.7237,
+          "other": 7.4089,
+          "vocals": 6.4906
+        },
+        "isr": {
+          "drums": 18.9927,
+          "bass": -5.0115,
+          "other": 12.0192,
+          "vocals": 12.3696
+        },
+        "sir": {
+          "drums": 5.8055,
+          "bass": 11.7701,
+          "other": 4.157,
+          "vocals": 10.3655
+        },
+        "sar": {
+          "drums": 6.2764,
+          "bass": 0.5993,
+          "other": 4.5823,
+          "vocals": 5.2087
+        }
+      },
+      "eval_seconds": 23.371
+    },
+    {
+      "track": "Zeno - Signs",
+      "si_sdr": {
+        "drums": 9.5433,
+        "bass": 2.1179,
+        "other": 5.9446,
+        "vocals": 8.551
+      },
+      "bsseval": {
+        "sdr": {
+          "drums": 9.8933,
+          "bass": 4.6174,
+          "other": 7.0309,
+          "vocals": 8.3814
+        },
+        "isr": {
+          "drums": 17.1158,
+          "bass": 8.7001,
+          "other": 11.5978,
+          "vocals": 15.4925
+        },
+        "sir": {
+          "drums": 17.8465,
+          "bass": 10.1329,
+          "other": 12.2376,
+          "vocals": 18.3709
+        },
+        "sar": {
+          "drums": 11.0448,
+          "bass": 4.5572,
+          "other": 7.4188,
+          "vocals": 8.5306
+        }
+      },
+      "eval_seconds": 34.899
+    }
+  ]
+}

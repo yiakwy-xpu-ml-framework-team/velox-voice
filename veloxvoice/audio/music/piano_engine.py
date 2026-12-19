@@ -12,10 +12,14 @@ few static JSON/ABC files.
 from __future__ import annotations
 
 import bisect
+import contextlib
 import functools
+import io
 import json
 import math
+import os
 import re
+import threading
 from pathlib import Path
 
 import librosa
@@ -24,9 +28,18 @@ import numpy as np
 import soundfile as sf
 
 SR = 48000
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[3]
 SAMPLE_DIR = REPO_ROOT / "render_assets" / "soundfonts" / "acoustic_grand_piano-mp3"
-CHECKPOINT = Path("/home/yiakwy/workspace/Github/models/piano_transcription/note_pedal.pth")
+_MODEL_ROOT = Path(
+    os.environ.get("VELOX_MUSIC_MODEL_ROOT")
+    or REPO_ROOT / "data" / "model" / "music"
+).expanduser()
+_DEFAULT_PIANO_CHECKPOINT = (
+    _MODEL_ROOT / "piano_transcription" / "note_pedal.pth"
+)
+CHECKPOINT = Path(
+    os.environ.get("VELOX_PIANO_CHECKPOINT") or _DEFAULT_PIANO_CHECKPOINT
+).expanduser()
 SAMPLE_NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 # Order matters: it is also the top-to-bottom staff order in the score.
@@ -57,13 +70,17 @@ DERIVED_AUDIO_NAMES = {
     "vocals.wav", "instrumental.wav", "no_vocals.wav",
     "piano_A_synth.wav", "piano_B.wav",
     "piano_mix.wav", "piano_vocal.wav", "piano_instrumental.wav",
+    "studio_drum_kick.wav", "studio_drum_snare.wav",
+    "studio_drum_closed_hat.wav", "studio_drum_open_hat.wav",
+    "studio_drum_crash.wav",
 }
 
 
 def is_original_audio(path: Path) -> bool:
     return (path.is_file() and
             path.suffix.lower() in AUDIO_SUFFIXES and
-            path.name not in DERIVED_AUDIO_NAMES)
+            path.name not in DERIVED_AUDIO_NAMES and
+            not path.name.startswith("studio_drum_"))
 
 
 # ---------------------------------------------------------------------------
@@ -499,27 +516,77 @@ def render_notes(rh, lh, out_path: Path, duration=60.0):
 # ---------------------------------------------------------------------------
 # A: ByteDance piano transcription
 # ---------------------------------------------------------------------------
-def transcribe_a(audio_path: str):
+_BYTEDANCE_MODEL = None
+_BYTEDANCE_LOCK = threading.Lock()
+
+
+def _bytedance_model():
+    """Load and cache the ByteDance CRNN once per process."""
+    global _BYTEDANCE_MODEL
+    if _BYTEDANCE_MODEL is not None:
+        return _BYTEDANCE_MODEL
+    import torch
     from piano_transcription_inference import PianoTranscription
 
+    try:
+        from veloxvoice.runtime.device import resolve_torch_device
+        device = resolve_torch_device(
+            os.environ.get("VELOX_PIANO_DEVICE") or "auto", allow_mps=False)
+    except Exception:
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    _BYTEDANCE_MODEL = PianoTranscription(
+        checkpoint_path=str(CHECKPOINT), device=device,
+    )
+    return _BYTEDANCE_MODEL
+
+
+def transcribe_a(audio_path: str, *, batch_size: int | None = None):
+    """ByteDance high-resolution polyphonic piano transcription.
+
+    Model is cached across calls and 10 s segments run batched (default 16)
+    instead of one-by-one, which cuts a 4-minute piano stem from ~20 s to
+    ~5-6 s on the GB10 while keeping identical post-processing thresholds.
+    """
+    import torch
+    from piano_transcription_inference.pytorch_utils import forward
+    from piano_transcription_inference.utilities import RegressionPostProcessor
+
     audio, _ = librosa.load(audio_path, sr=16000, mono=True)
-    transcription = PianoTranscription(checkpoint_path=str(CHECKPOINT),
-                                       device="cuda")
-    result = transcription.transcribe(audio, None)
+    audio = np.asarray(audio, dtype=np.float32)
+    with _BYTEDANCE_LOCK:
+        transcription = _bytedance_model()
+        device = next(transcription.model.parameters()).device
+        segment_samples = int(transcription.segment_samples)
+        audio_len = int(audio.shape[0])
+        padded = audio[None, :]
+        pad_len = int(np.ceil(audio_len / segment_samples)) * segment_samples - audio_len
+        if pad_len > 0:
+            padded = np.concatenate((padded, np.zeros((1, pad_len), dtype=padded.dtype)), axis=1)
+        segments = transcription.enframe(padded, segment_samples)
+        bs = int(batch_size or os.environ.get("VELOX_PIANO_BATCH", "16") or 16)
+        if str(device).startswith("cpu"):
+            bs = min(bs, 4)
+        with torch.no_grad(), contextlib.redirect_stdout(io.StringIO()):
+            output_dict = forward(transcription.model, segments, batch_size=max(1, bs))
+        for key in list(output_dict.keys()):
+            output_dict[key] = transcription.deframe(output_dict[key])[0:audio_len]
+        post_processor = RegressionPostProcessor(
+            transcription.frames_per_second,
+            classes_num=transcription.classes_num,
+            onset_threshold=transcription.onset_threshold,
+            offset_threshold=transcription.offset_threshod,
+            frame_threshold=transcription.frame_threshold,
+            pedal_offset_threshold=transcription.pedal_offset_threshold,
+        )
+        note_events, _pedal_events = post_processor.output_dict_to_midi_events(output_dict)
     notes = []
-    for note in result["est_note_events"]:
+    for note in note_events:
         notes.append({
             "pitch": int(note["midi_note"]),
             "start": round(float(note["onset_time"]), 4),
             "end": round(float(note["offset_time"]), 4),
             "velocity": int(note["velocity"]),
         })
-    del transcription
-    try:
-        import torch
-        torch.cuda.empty_cache()
-    except Exception:
-        pass
     return notes
 
 

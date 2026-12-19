@@ -79,6 +79,13 @@
 | music.page | 第 {page} / {total} 页 |
 | music.measure | 第 {page} / {total} 小节 |
 | music.staffFrameTitle | 滚动五线谱 |
+| music.staffTitleSheet | 🎵 钢琴（SheetSage 2） |
+| music.staffTitlePianoAB | 🎵 Piano A/B |
+| music.staffTitleGuitar | 🎸 吉他（SheetSage 2 + Tab） |
+| music.staffTitleStudio | 🎹 Studio |
+| music.muteTrackHint | 点击静音/取消静音 {name} 分轨 |
+| music.stemUnavailable | 分轨文件不可用，无法静音 |
+| music.staffTitlePianoBytedance | 🎹 钢琴（ByteDance + SheetSage 2） |
 | music.download.pianoMix | 🎹 钢琴混音 |
 | music.download.pianoVocal | 🎹 钢琴人声 |
 | music.download.pianoInstrumental | 🎹 钢琴伴奏 |
@@ -198,3 +205,65 @@
 | staff.error.audioFailed | 音频加载失败：{error} |
 | staff.error.staffFailed | 谱面加载失败：{error} |
 | staff.error.abcFailed | ABC 渲染失败 |
+| staff.guitarAbc | ABC |
+| staff.guitarTab | TAB |
+| staff.guitarTitle | 吉他 — SheetSage2 + Tab |
+| staff.guitarSub | 六线吉他谱（定弦 {tuning}）；整首谱面为一条长行。 |
+| staff.guitarLegend | 吉他：SheetSage2 Ins 旋律 + 生成吉他伴奏；TAB 为六线吉他谱，ABC 为标准五线谱。 |
+| staff.guitarModeTab | 吉他 · TAB（六线谱） |
+| staff.guitarModeAbc | 吉他 · ABC（五线谱） |
+| staff.metricGuitar | 吉他（SheetSage 2 + Tab） |
+| staff.metricGuitarCount | {notes} 个音符 · 定弦 {tuning} |
+| staff.metricGuitarDesc | SheetSage2 Ins 旋律 + 生成吉他伴奏，映射到 6 根弦。 |
+| staff.lane.guitar | 吉他 · 旋律 + 伴奏 |
+| staff.lane.electronic | 电子乐 · {count} 个音符（other 轨） |
+| staff.lane.guitarTab | 吉他 · 六线谱 |
+| staff.studioGuitarTab | 吉他 · 六线谱 |
+| staff.auditionDrum | {drum} · {time} |
+| staff.drumsTitle | 鼓组 · {name} |
+| staff.lane.drums | 鼓组 · {count} 次击打（五线打击乐） |
+| staff.metricDrums | 鼓 {notes} 次 |
+| staff.studioTitle | Studio — 钢琴 / 吉他 / 贝斯 / 鼓 |
+| staff.studioModeInfo | Studio · {voices} |
+| staff.studioSub | 基于分离轨道生成的 Studio 多轨（分离不可用时使用编曲回退）。 |
+| staff.studioLegend | 轨道：Vocal / RH 钢琴 / 吉他 / LH 钢琴 / 贝斯 / 鼓事件。 |
+| staff.progress.title | 多轨谱面生成中 |
+| staff.progress.download | 下载 |
+| staff.progress.draw | 绘制 |
+| staff.progress.post | 后处理 |
+| staff.progress.downloading | 正在下载谱面数据… |
+| staff.progress.downloadingPct | 正在下载谱面数据… {loaded} / {total} |
+| staff.progress.parsing | 正在解析谱面数据… |
+| staff.progress.abc | 正在绘制五线谱… |
+| staff.progress.split | 正在拆分音轨布局… |
+| staff.progress.anchors | 正在对齐播放时间轴… |
+| staff.progress.guitar | 正在绘制吉他六线谱… |
+| staff.progress.drums | 正在绘制鼓谱… |
+| staff.progress.metadata | 正在填充音符元数据… |
+| staff.progress.layout | 正在排列轨道标签… |
+| staff.progress.ready | 谱面已就绪 |
+| staff.track.vocal | 人声 |
+| staff.track.piano | 钢琴 |
+| staff.track.pianoMeta | {count} 个音符 |
+| staff.track.guitar | 吉他 |
+| staff.track.guitarMeta | 拨弦 · {count} 个音符 · 六线谱 |
+| staff.track.bass | 贝斯 |
+| staff.track.bassMeta | 拨弦 · {count} 个音符 |
+| staff.track.drums | 鼓组 |
+| staff.track.drumsMeta | {count} 次击打 · 五线谱 |
+| staff.track.electronic | 电子乐 |
+| staff.track.notes | {count} 个音符 |
+| staff.track.aria | {name} 音轨 |
+| staff.track.groupAria | 音轨按钮 |
+| staff.track.drumLaneAria | 鼓组细分：{name} |
+| staff.drum.kick | 底鼓 |
+| staff.drum.snare | 军鼓 |
+| staff.drum.openHat | 开镲 |
+| staff.drum.closedHat | 闭镲 |
+| staff.drum.crash | 吊镲 |
+| staff.harmony.currentNext | 和弦 {current} → 下一个 {next} |
+| staff.harmony.current | 和弦 {current} |
+| staff.harmony.next | 下一个和弦 {next} |
+| staff.pbdTitle | 钢琴 — ByteDance + SheetSage2 校验 |
+| staff.pbdSub | ByteDance 音符 + 踏板 CRNN，经 SheetSage2 旋律证据校验。 |
+| staff.pbdLegend | 来自 ByteDance CRNN 与 SheetSage2 对比校验后的音符。 |

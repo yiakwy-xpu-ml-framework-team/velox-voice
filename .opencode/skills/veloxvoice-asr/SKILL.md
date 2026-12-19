@@ -14,11 +14,10 @@ VeloxVoice is ASR-first but the demo can run music-only. ASR and music share
 Both lanes:
 
 ```bash
+# Music weights default to <repo>/data/model/music (see
+# data/model/music/README.md and veloxvoice-music SKILL.md).
 MODEL_DIR=/path/to/asr_checkpoint \
-MUSIC_MODEL_DIR=/home/yiakwy/workspace/Github/models/SheetSage2 \
-BASE_MODEL_DIR=/home/yiakwy/workspace/Github/models/MERT-v2-FullSong \
-/home/yiakwy/venvs/sglang-h3/bin/python -m uvicorn \
-  launch_music_server:app --host 0.0.0.0 --port 8000
+VENV_PY="$VENV_PY" bash scripts/run_music_server.sh
 ```
 
 Music-only (current demo): omit `MODEL_DIR` (or set it empty).

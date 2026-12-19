@@ -9,13 +9,15 @@ the VeloxVoice demo. It is intentionally separate from the JIT model tree.
 | --- | --- |
 | `tools/music/separate_vocals.py` | Demucs 2-stem / 6-stem separation adapter |
 | `tools/music/separate_roformer.py` | Mel-Band RoFormer 2-stem vocal adapter |
+| `tools/music/drum_model.py` | Reference drum TCN inference wrapper (not yet optimized; see data/model/music/README.md) |
+| `tools/music/train_drum_tcn.py` | Drum TCN training script |
 | `tools/music/SEPARATION_BENCH.md` | measured comparison and model decision |
 | `requirements/vocal-separation.txt` | optional Demucs dependency pin |
 | `requirements/audio-separator.txt` | optional RoFormer runtime pins |
 | `veloxvoice/models/` | first-party **model code** (not third-party weights) |
 | `veloxvoice/kernels/csrc/dgx/` | first-party CUDA/C++ kernels for DGX Spark GB10 |
-| `~/.cache/torch/hub/checkpoints` | Demucs weights, outside git |
-| `~/.cache/veloxvoice/separators` | RoFormer weights, outside git |
+| `data/model/music/torch/hub/checkpoints` | Demucs weights (`TORCH_HOME` default), outside git |
+| `data/model/music/separators` | Mel-Band RoFormer weights, outside git |
 
 **Rule:** a third-party separator stays a tool in `tools/music` until we own an
 optimized implementation. Do not copy Demucs, Mel-Band RoFormer or BS-RoFormer
@@ -24,7 +26,7 @@ make the demo run.
 
 ## Vocal separation
 
-Default: Demucs v4 fine-tuned `htdemucs_ft` (fast baseline, not SOTA).
+Default: `htdemucs_6s` (`VELOX_DEMUCS_MODEL` default; VeloxStudio 6-stem). `htdemucs_ft` is optional legacy 2-stem fallback.
 
 ```bash
 python tools/music/separate_vocals.py song.mp3 -o /tmp/stems -d cuda
@@ -117,8 +119,9 @@ python tools/music/separate_vocals.py song.mp3 \
   -o output/music_sessions/<session> --stems -n htdemucs_6s -d cuda
 ```
 
-First `htdemucs_6s` run downloads
-`~/.cache/torch/hub/checkpoints/5c90dfd2-34c22ccb.th` (~52 MB). On a GB10 the
+The pre-start check (`scripts/check_music_models.py`) fetches
+`data/model/music/torch/hub/checkpoints/5c90dfd2-34c22ccb.th` (~52 MB); see
+`data/model/music/README.md`. On a GB10 the
 validated wall/`separation_seconds` numbers are 2.36 s for 30 s audio,
 5.9 s for 120 s, and 15.28 s for 343.6 s (6-stem). Budget disk: 24-bit
 44.1 kHz stems are ~87 MB each for a 343 s song (7 stems ≈ 610 MB).
@@ -129,7 +132,7 @@ Provision the MIT checkpoint once (871 MB + 944 B config, outside git):
 
 ```bash
 bash scripts/fetch_roformer_models.sh
-# default: ~/.cache/veloxvoice/separators
+# default: data/model/music/separators
 # override: VELOX_ROFORMER_MODEL_DIR=/path/to/separators
 ```
 
@@ -172,9 +175,8 @@ RoFormer, MIT). It is the measured winner in
 bleed (on par with Demucs in the 60 s instrumental test), and much faster
 than BS-RoFormer or Inworld Voice Isolator.
 
-Demucs `htdemucs_ft` remains the zero-extra-download fallback and the legacy
-lyrics lane. `htdemucs_6s` remains the only 6-stem option for
-Piano/Guitar/Bass. For maximum vocal purity in a future upgrade, BS-RoFormer
+`htdemucs_6s` is the default for VeloxStudio 6-stem (Piano/Guitar/Bass lanes).
+`htdemucs_ft` remains an optional zero-extra-download 2-stem fallback. For maximum vocal purity in a future upgrade, BS-RoFormer
 (2025.07 / 124-band) and Mel-Band RoFormer ensembles are the candidates, but
 checkpoint licenses vary; the Kim checkpoint is MIT.
 

@@ -79,6 +79,13 @@
 | music.page | Page {page} / {total} |
 | music.measure | Measure {page} / {total} |
 | music.staffFrameTitle | Scrolling staff |
+| music.staffTitleSheet | 🎵 Piano (SheetSage 2) |
+| music.staffTitlePianoAB | 🎵 Piano A/B |
+| music.staffTitleGuitar | 🎸 Guitar (SheetSage 2 + Tab) |
+| music.staffTitleStudio | 🎹 Studio |
+| music.muteTrackHint | Click to mute/unmute the {name} stem |
+| music.stemUnavailable | Stems unavailable; cannot mute |
+| music.staffTitlePianoBytedance | 🎹 Piano (ByteDance + SheetSage 2) |
 | music.download.pianoMix | 🎹 Piano Mix |
 | music.download.pianoVocal | 🎹 Piano Vocal |
 | music.download.pianoInstrumental | 🎹 Piano Instrumental |
@@ -198,3 +205,65 @@
 | staff.error.audioFailed | Audio load failed: {error} |
 | staff.error.staffFailed | Staff view failed: {error} |
 | staff.error.abcFailed | ABC render failed |
+| staff.guitarAbc | ABC |
+| staff.guitarTab | TAB |
+| staff.guitarTitle | Guitar — SheetSage2 + Tab |
+| staff.guitarSub | 6-line guitar tablature (tuning {tuning}); one continuous row. |
+| staff.guitarLegend | Guitar: SheetSage2 Ins melody + generated guitar accompaniment; TAB is the 6-line guitar tab, ABC is standard notation. |
+| staff.guitarModeTab | Guitar · TAB (6-line tablature) |
+| staff.guitarModeAbc | Guitar · ABC (standard notation) |
+| staff.metricGuitar | Guitar (SheetSage 2 + Tab) |
+| staff.metricGuitarCount | {notes} notes · tuning {tuning} |
+| staff.metricGuitarDesc | SheetSage2 Ins melody + generated guitar accompaniment mapped to 6 strings. |
+| staff.lane.guitar | Guitar · melody + accompaniment |
+| staff.lane.electronic | Electronic · {count} notes (synth/other stem) |
+| staff.lane.guitarTab | Guitar · 6-line TAB |
+| staff.studioGuitarTab | Guitar · 6-line TAB |
+| staff.auditionDrum | {drum} · {time} |
+| staff.drumsTitle | Drums · {name} |
+| staff.lane.drums | Drums · {count} hits (5-line studio kit) |
+| staff.metricDrums | Drums {notes} |
+| staff.studioTitle | Studio — Piano / Guitar / Bass / Drum |
+| staff.studioModeInfo | Studio · {voices} |
+| staff.studioSub | Studio lanes from separated stems (fallback arrangement when stems are unavailable). |
+| staff.studioLegend | Lanes: Vocal / RH piano / Guitar / LH piano / Bass / drum events. |
+| staff.progress.title | Building multi-track score |
+| staff.progress.download | Download |
+| staff.progress.draw | Draw |
+| staff.progress.post | Post |
+| staff.progress.downloading | Downloading score data… |
+| staff.progress.downloadingPct | Downloading score data… {loaded} / {total} |
+| staff.progress.parsing | Parsing score data… |
+| staff.progress.abc | Rendering staff notation… |
+| staff.progress.split | Splitting track rows… |
+| staff.progress.anchors | Aligning playback timeline… |
+| staff.progress.guitar | Rendering guitar TAB… |
+| staff.progress.drums | Rendering drum notation… |
+| staff.progress.metadata | Filling note metadata… |
+| staff.progress.layout | Laying out track labels… |
+| staff.progress.ready | Score ready |
+| staff.track.vocal | Vocal |
+| staff.track.piano | Piano |
+| staff.track.pianoMeta | {count} notes |
+| staff.track.guitar | Guitar |
+| staff.track.guitarMeta | Plucked · {count} notes · 6-line TAB |
+| staff.track.bass | Bass |
+| staff.track.bassMeta | Plucked · {count} notes |
+| staff.track.drums | Drums |
+| staff.track.drumsMeta | {count} hits · 5-line staff |
+| staff.track.electronic | Electronic |
+| staff.track.notes | {count} notes |
+| staff.track.aria | {name} track |
+| staff.track.groupAria | Track buttons |
+| staff.track.drumLaneAria | Drum lane: {name} |
+| staff.drum.kick | Kick |
+| staff.drum.snare | Snare |
+| staff.drum.openHat | Open Hat |
+| staff.drum.closedHat | Closed Hat |
+| staff.drum.crash | Crash |
+| staff.harmony.currentNext | Harmony {current} → next {next} |
+| staff.harmony.current | Harmony {current} |
+| staff.harmony.next | Next chord {next} |
+| staff.pbdTitle | Piano — ByteDance + SheetSage2 validation |
+| staff.pbdSub | ByteDance note+pedal CRNN validated against SheetSage2 melody. |
+| staff.pbdLegend | Validated notes from ByteDance CRNN and SheetSage2 comparison. |

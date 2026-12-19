@@ -8,7 +8,7 @@ import mir_eval.chord
 import numpy as np
 import pretty_midi
 
-from veloxvoice.audio.music_exports import atomic_write_text
+from .music_exports import atomic_write_text
 
 
 def chord_pitches(label):

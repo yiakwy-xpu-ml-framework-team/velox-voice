@@ -59,8 +59,8 @@ def main():
         constrained_prompt_generate, batched_constrained_generate,
         decode_generated_tokens, event_time_map, sliding_window_plan,
         stitched_window_events, FULL_TASK_PROMPTS)
-    from veloxvoice.audio.music_exports import export_result
-    from veloxvoice.audio.music_tokenizer import SheetSage2Tokenizer
+    from veloxvoice.audio.music.music_exports import export_result
+    from veloxvoice.audio.music.music_tokenizer import SheetSage2Tokenizer
 
     cfg = SheetSage2Config.from_json(Path(args.model_dir) / "config.json")
     t0 = time.perf_counter()
@@ -235,13 +235,11 @@ def main():
         print(f"  ABC:      {out_dir / 'score.abc'}")
 
         if args.render and out_dir and out_dir.exists():
-            from veloxvoice.audio.music_rendering import render_outputs
-            from veloxvoice.audio.music_midi import export_playback
+            from veloxvoice.audio.music.music_rendering import render_outputs
+            from veloxvoice.audio.music.music_midi import export_playback
 
             export_playback(out_dir, None, duration)
             render_assets = Path(__file__).resolve().parents[1] / "render_assets"
-            if not render_assets.exists():
-                render_assets = Path("/raid/yiakwy/SheetSage2/render_assets")
             if render_assets.exists():
                 try:
                     render_outputs(
