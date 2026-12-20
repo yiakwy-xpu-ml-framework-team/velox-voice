@@ -555,11 +555,17 @@ def create_app(
             "(music_model_dir + base_model_dir)"
         )
 
-    async def _do_music_transcribe(audio_path: str, out_dir: Path):
+    async def _do_music_transcribe(audio_path: str, out_dir: Path,
+                                   audio_source=None):
         from veloxvoice.models.sheetsage.v2 import api as sheetsage_api
 
+        # Keep audio I/O preparation off the event loop; pass the shared
+        # 24 kHz view as PCM to the unchanged SheetSage2 API.
+        target = audio_path
+        if audio_source is not None:
+            target = await asyncio.to_thread(audio_source.torch_mono, 24000)
         return await asyncio.to_thread(
-            sheetsage_api.transcribe, model_music, audio_path,
+            sheetsage_api.transcribe, model_music, target,
             output_dir=str(out_dir), serving=True)
 
     @app.on_event("startup")
@@ -882,7 +888,7 @@ def create_app(
 
     @app.get("/", include_in_schema=False, response_class=HTMLResponse)
     async def root() -> HTMLResponse:
-        return HTMLResponse(_CLIENT_HTML)
+        return HTMLResponse(_CLIENT_HTML, headers={"Cache-Control": "no-store"})
 
     # ── music recognition endpoints ──────────────────────────────────────────────
     # Sessions must survive a server restart (and a reboot), so do not use /tmp
@@ -901,18 +907,24 @@ def create_app(
     _music_index_path = _music_output_dir / "_index.json"
     _music_index_lock = threading.Lock()
     _lyrics_jobs: set[str] = set()
+    _stems_jobs: set[tuple[str, str]] = set()
+    _stem_models = ("htdemucs_ft", "htdemucs_6s", "mel_band_roformer", "fusion_4stem")
     _audio_suffixes = (".mp3", ".wav", ".flac", ".ogg", ".m4a")
     _derived_audio_names = {
         "vocals.wav", "instrumental.wav", "no_vocals.wav",
         "piano_A_synth.wav", "piano_B.wav",
         "piano_mix.wav", "piano_vocal.wav", "piano_instrumental.wav",
+        "studio_drum_kick.wav", "studio_drum_snare.wav",
+        "studio_drum_closed_hat.wav", "studio_drum_open_hat.wav",
+        "studio_drum_crash.wav",
     }
 
     def _original_audio_files(music_dir: Path) -> list[Path]:
         """Uploaded song only — never an exact generated stem/piano render."""
         return [f for f in music_dir.iterdir()
                 if f.is_file() and f.suffix.lower() in _audio_suffixes
-                and f.name not in _derived_audio_names]
+                and f.name not in _derived_audio_names
+                and not f.name.startswith("studio_drum_")]
 
     def _read_music_index() -> dict:
         if not _music_index_path.exists():
@@ -938,6 +950,120 @@ def create_app(
             return data if isinstance(data, dict) else {}
         except Exception:
             return {}
+
+    _STUDIO_MIDI_NAMES = {
+        "studio_mix": "studio_mix.mid",
+        "studio_piano": "studio_piano.mid",
+        "studio_guitar": "studio_guitar.mid",
+        "studio_bass": "studio_bass.mid",
+        "studio_drums": "studio_drums.mid",
+        "studio_vocal": "studio_vocal.mid",
+        "studio_electronic": "studio_electronic.mid",
+    }
+    _STAFF_ABC_NAMES = {
+        "a": "piano_A_staff.abc",
+        "b": "piano_B_staff.abc",
+        "sheet": "sheet_staff.abc",
+        "guitar": "guitar_staff.abc",
+        "studio": "studio_staff.abc",
+        "piano_bytedance": "piano_bytedance_staff.abc",
+    }
+    _STAFF_MODE_ENGINES = {
+        "a": "piano",
+        "b": "piano",
+        "sheet": "sheetsage",
+        "guitar": "guitar",
+        "studio": "studio",
+        "piano_bytedance": "piano_bytedance",
+    }
+
+    def _staff_artifact_stamp(music_dir: Path, mode: str) -> float | None:
+        """Return newest mtime of the artifacts for one staff mode."""
+        if mode == "a":
+            names = ("piano_A_staff.abc", "piano_A_notes.json")
+        elif mode == "b":
+            names = ("piano_B_staff.abc", "piano_B_notes.json")
+        elif mode == "sheet":
+            names = ("sheet_staff.abc", "sheet_staff_events.json")
+        elif mode == "guitar":
+            names = ("guitar_staff.abc", "guitar_events.json")
+        elif mode == "studio":
+            names = ("studio_staff.abc", "studio_staff_events.json")
+        elif mode == "piano_bytedance":
+            names = ("piano_bytedance_staff.abc",
+                     "piano_bytedance_staff_events.json")
+        else:
+            return None
+        stamps = []
+        for name in names:
+            path = music_dir / name
+            if path.is_file():
+                stamps.append(path.stat().st_mtime)
+        return max(stamps) if stamps else None
+
+    def _session_staff_mode(music_dir: Path, meta: dict | None = None) -> str:
+        """Pick the most recent usable staff mode for an existing session.
+
+        ``session_meta.json`` records the last engine explicitly; old sessions
+        without that marker fall back to the newest staff/notes artifact so a
+        session switched to Guitar mode stays Guitar on reload.
+        """
+        meta = meta if meta is not None else _session_meta(music_dir.name)
+        last = str(meta.get("last_staff_mode") or "").strip()
+        if last in _STAFF_ABC_NAMES:
+            if _staff_artifact_stamp(music_dir, last) is not None:
+                return last
+        stamped = []
+        for candidate in ("guitar", "studio", "piano_bytedance",
+                          "a", "b", "sheet"):
+            stamp = _staff_artifact_stamp(music_dir, candidate)
+            if stamp is not None:
+                stamped.append((stamp, candidate))
+        if stamped:
+            return max(stamped)[1]
+        if (music_dir / "piano_A_notes.json").exists():
+            return "a"
+        return "sheet"
+
+    def _write_session_engine(music_dir: Path, engine: str,
+                              staff_mode: str, staff_file: str) -> None:
+        meta = _session_meta(music_dir.name)
+        meta.update({
+            "last_engine": engine,
+            "last_staff_mode": staff_mode,
+            "last_staff_file": staff_file,
+        })
+        try:
+            (music_dir / "session_meta.json").write_text(
+                json.dumps(meta, ensure_ascii=False, indent=1),
+                encoding="utf-8")
+        except OSError:
+            pass
+
+    def _load_cached_music_result(music_dir: Path) -> dict | None:
+        """Reuse the SheetSage2 export when an existing session is re-run.
+
+        Guitar / studio / piano_bytedance all build on the same cached
+        playback.json + result.json.  Re-running the SheetSage2 model for an
+        already transcribed session added ~3.8 s on GB10 (the UI showed it as
+        a slow engine switch).
+        """
+        result_path = music_dir / "result.json"
+        playback_path = music_dir / "playback.json"
+        if not (result_path.is_file() and playback_path.is_file()):
+            return None
+        try:
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+            playback = json.loads(playback_path.read_text(encoding="utf-8"))
+        except Exception:
+            return None
+        if not isinstance(result, dict) or not isinstance(playback, dict):
+            return None
+        if not playback.get("tracks") and not result.get("num_events"):
+            return None
+        if "duration_seconds" not in result and "duration" not in playback:
+            return None
+        return result
 
     def _session_list_item(session_dir: Path) -> dict | None:
         session = session_dir.name
@@ -981,7 +1107,7 @@ def create_app(
         title = Path(filename).stem or session
         duration = (result.get("duration_seconds") or
                     playback.get("duration") or 0)
-        staff_mode = "a" if has_piano else "sheet"
+        staff_mode = _session_staff_mode(session_dir, meta)
         # Directory mtime is the copy/creation time and can be newer than the
         # artifacts.  Use the newest meaningful file for "updated_at".
         stamp_names = (
@@ -989,6 +1115,10 @@ def create_app(
             "score.abc", "sheet_staff_events.json",
             "piano_A_staff_events.json", "piano_B_staff_events.json",
             "piano_A_notes.json", "piano_B.wav",
+            "guitar_staff.abc", "guitar_events.json", "guitar_tab.json",
+            "studio_staff.abc", "studio_staff_events.json",
+            "piano_bytedance_staff.abc",
+            "piano_bytedance_staff_events.json",
             "vocals.wav", "instrumental.wav",
         )
         stamps = [(session_dir / name).stat().st_mtime
@@ -1006,7 +1136,7 @@ def create_app(
             "filename": filename,
             "duration_seconds": round(float(duration), 2) if duration else None,
             "num_events": result.get("num_events"),
-            "engine": "piano" if has_piano else "sheetsage",
+            "engine": _STAFF_MODE_ENGINES.get(staff_mode, "sheetsage"),
             "staff_mode": staff_mode,
             "has_piano": has_piano,
             "has_stems": has_stems,
@@ -1099,7 +1229,17 @@ def create_app(
     @app.post("/v1/audio/music/transcriptions")
     async def music_transcribe(upload_id: str = Form(...),
                                engine: str = Form("sheetsage")):
-        """Music audio to lead sheet (ABC + SVG score + MIDI) or piano staff."""
+        """Music audio transcription / studio lanes / piano comparison.
+
+        Supported engines:
+        * ``sheetsage`` – SheetSage2 lead sheet + staff.
+        * ``piano`` – alias of sheetsage (piano-oriented staff).
+        * ``guitar`` – SheetSage melody assigned to acoustic guitar + tab.
+        * ``studio`` – full studio_engine: RH piano / guitar / LH piano /
+          bass / studio drum lanes from separated stems.
+        * ``piano_bytedance`` – ByteDance CRNN piano transcription FIRST,
+          then code-validated comparison against SheetSage melody.
+        """
         music_dir = _music_output_dir / upload_id
         if not music_dir.exists():
             raise HTTPException(404, f"Upload {upload_id} not found")
@@ -1109,14 +1249,48 @@ def create_app(
             raise HTTPException(404, "No audio file in upload")
 
         audio_path = audio_files[0]
-        if engine not in ("sheetsage", "piano"):
-            raise HTTPException(400, "engine must be sheetsage or piano")
+        engine = str(engine or "sheetsage").strip().lower()
+        allowed = ("sheetsage", "piano", "guitar", "studio", "piano_bytedance")
+        if engine not in allowed:
+            raise HTTPException(400, f"engine must be one of {', '.join(allowed)}")
 
-        from veloxvoice.audio.piano_engine import (
-            build_sheet_staff, run_bundle, session_duration)
+        from veloxvoice.audio.music import studio_engine
+
+        # The simple SheetSage/guitar music routes keep the mainline loader
+        # path.  Only the demo Studio/Piano-ByteDance cascades need the lazy
+        # single-decode source shared across their downstream models.
+        audio_source = (studio_engine.AudioSource(audio_path)
+                        if engine in ("studio", "piano_bytedance") else None)
+        from veloxvoice.audio.music.piano_engine import (
+            build_sheet_staff, run_bundle, session_duration, transcribe_a)
+
+        studio_result = None
+        guitar_result = None
+        pbd_result = None
+        bytedance_notes = None
 
         _t0 = time.monotonic()
-        result = await _do_music_transcribe(str(audio_path), music_dir)
+        cached_result = _load_cached_music_result(music_dir)
+        if engine == "piano_bytedance":
+            # Requirement: ByteDance piano CRNN runs FIRST; comparison against
+            # SheetSage + code evidence happens afterwards.
+            try:
+                piano_pcm = await asyncio.to_thread(audio_source.mono, 16000)
+                bytedance_notes = await asyncio.to_thread(
+                    transcribe_a, str(audio_path), audio=piano_pcm,
+                    sample_rate=16000)
+            except Exception as exc:  # noqa: BLE001
+                raise HTTPException(
+                    500, f"ByteDance piano transcription failed: {type(exc).__name__}: {exc}")
+            print(f"[music-timing] piano_bytedance CRNN: "
+                  f"{(time.monotonic() - _t0) * 1000:.0f}ms")
+        if cached_result is not None:
+            result = cached_result
+            print(f"[music-timing] model: cached "
+                  f"({(time.monotonic() - _t0) * 1000:.0f}ms)")
+        else:
+            result = await _do_music_transcribe(
+                str(audio_path), music_dir, audio_source=audio_source)
         _t1 = time.monotonic()
         print(f"[music-timing] model: {(_t1-_t0)*1000:.0f}ms")
 
@@ -1128,24 +1302,62 @@ def create_app(
         metrics = None
         staff_mode = "sheet"
         view = "scroll_staff"
+        staff_file = "sheet_staff.abc"
+        num_events = result.get("num_events", 0)
         staff_started = time.monotonic()
 
-        if engine == "piano":
+        if engine == "piano_bytedance":
             _ta = time.monotonic()
-            metrics = await asyncio.to_thread(
-                run_bundle, str(audio_path), music_dir)
+            pbd_result = await asyncio.to_thread(
+                studio_engine.finish_piano_bytedance,
+                music_dir, bytedance_notes, audio_path=str(audio_path),
+                audio_source=audio_source)
             _tb = time.monotonic()
-            print(f"[music-timing] piano A/B bundle: {(_tb-_ta)*1000:.0f}ms")
-            staff_mode = "a"
+            print(f"[music-timing] piano_bytedance validate: {(_tb-_ta)*1000:.0f}ms")
+            staff_mode = "piano_bytedance"
             view = "piano_staff"
+            staff_file = "piano_bytedance_staff.abc"
+            abc_text = pbd_result.get("abc")
+            metrics = {"validated": {"notes": len(pbd_result.get("notes") or [])},
+                       "comparison": pbd_result.get("comparison") or {}}
+            num_events = len(pbd_result.get("notes") or [])
+        elif engine == "guitar":
+            _ta = time.monotonic()
+            guitar_result = await asyncio.to_thread(
+                studio_engine.build_guitar_bundle,
+                music_dir, str(audio_path), run_stems=False,
+                audio_source=audio_source)
+            _tb = time.monotonic()
+            print(f"[music-timing] guitar engine: {(_tb-_ta)*1000:.0f}ms")
+            staff_mode = "guitar"
+            view = "scroll_staff"
+            staff_file = "guitar_staff.abc"
+            abc_text = guitar_result.get("abc")
+            num_events = len((guitar_result.get("tracks") or {}).get("lanes", {}).get("guitar") or [])
+        elif engine == "studio":
+            _ta = time.monotonic()
+            studio_result = await asyncio.to_thread(
+                studio_engine.build_studio_bundle,
+                music_dir, str(audio_path), run_stems=True,
+                audio_source=audio_source)
+            _tb = time.monotonic()
+            print(f"[music-timing] studio engine: {(_tb-_ta)*1000:.0f}ms")
+            staff_mode = "studio"
+            view = "studio_staff"
+            staff_file = "studio_staff.abc"
+            abc_text = studio_result.get("abc")
+            lanes = (studio_result.get("tracks") or {}).get("lanes") or {}
+            num_events = sum(len(lanes.get(lane) or []) for lane in
+                             ("vocal", "piano_r", "piano_l", "guitar",
+                              "electronic", "bass"))
+            num_events += len((studio_result.get("drums") or {}).get("events") or [])
         else:
-            # Build the one-row three-track staff now, so the iframe opens
-            # instantly and the transcribe wall time includes the real work.
+            # sheetsage / piano (alias): keep the original three-track staff.
             await asyncio.to_thread(build_sheet_staff, music_dir)
+            staff_file = "sheet_staff.abc"
 
-        abc_file = music_dir / (
-            "piano_A_staff.abc" if engine == "piano" else "sheet_staff.abc")
-        if abc_file.exists():
+        abc_file = music_dir / staff_file
+        if abc_text is None and abc_file.exists():
             abc_text = abc_file.read_text(encoding="utf-8", errors="replace")
         staff_elapsed = time.monotonic() - staff_started
 
@@ -1173,8 +1385,7 @@ def create_app(
             "svg_pages": svg_pages,
             "pages_pending": not svg_pages,
             "pages_list_url": _base + "/pages",
-            "num_events": (metrics.get("A", {}).get("notes")
-                           if metrics else result.get("num_events", 0)),
+            "num_events": num_events,
             "duration_seconds": duration_s,
             "output_dir": str(music_dir),
             "session": music_dir.name,
@@ -1186,6 +1397,11 @@ def create_app(
                 "vocal": _base + "/melody_vocal.mid",
                 "instrumental": _base + "/melody_instrumental.mid",
                 "chords": _base + "/chords.mid",
+                **{
+                    key: _base + "/" + name
+                    for key, name in _STUDIO_MIDI_NAMES.items()
+                    if (music_dir / name).is_file()
+                },
             },
             "piano_wav": _base + "/piano/mix",
             "piano_wavs": {
@@ -1199,10 +1415,62 @@ def create_app(
                 "staff_elapsed_seconds": round(staff_elapsed, 3),
                 "num_tokens": len(result.get("tokens", [])[0]) if result.get("tokens") else 0,
                 "num_windows": len(result.get("tokens", [])),
+                "cached_transcription": cached_result is not None,
             },
         }
         if metrics is not None:
             payload["metrics"] = metrics
+        if pbd_result is not None:
+            payload["comparison"] = pbd_result.get("comparison") or {}
+            payload["comparison_url"] = _base + "/piano_bytedance_comparison.json"
+            payload["validated_notes_url"] = _base + "/piano_bytedance_notes.json"
+            payload["bytedance_first"] = True
+        if guitar_result is not None:
+            tab = guitar_result.get("tab") or {}
+            payload["guitar_tab_url"] = _base + "/guitar_tab.json"
+            payload["studio"] = {
+                "engine": "guitar",
+                "tracks_url": _base + "/guitar_tab.json",
+                "staff_url": _base + "/guitar_staff.abc",
+                "counts": {"guitar": len(tab.get("notes") or [])},
+                "sources": tab.get("sources") or {},
+            }
+        if studio_result is not None:
+            drums = studio_result.get("drums") or {}
+            stem_urls = {}
+            for lane, info in (drums.get("stems") or {}).items():
+                name = info.get("name") if isinstance(info, dict) else None
+                if name:
+                    stem_urls[lane] = _base + "/" + name
+            studio_tracks = studio_result.get("tracks") or {}
+            lanes = studio_tracks.get("lanes") or {}
+            counts = {lane: len(lanes.get(lane) or []) for lane in
+                      ("vocal", "piano_r", "piano_l", "guitar",
+                       "electronic", "bass")}
+            counts["drums"] = len(drums.get("events") or [])
+            counts["chords"] = len(studio_tracks.get("chords") or studio_result.get("chords") or [])
+            payload["studio"] = {
+                "engine": "studio",
+                "tracks_url": _base + "/studio_tracks.json",
+                "staff_url": _base + "/studio_staff.abc",
+                "drums_url": _base + "/studio_drums.json",
+                "drum_stems": stem_urls,
+                "drum_kit": drums.get("kit") or studio_result.get("meta", {}).get("drums", {}).get("kit"),
+                "sources": studio_result.get("sources") or {},
+                "classification": {k: v for k, v in (studio_result.get("classification") or {}).items()
+                                   if k != "details"},
+                "stems": studio_result.get("stems") or {},
+                "bpm": studio_tracks.get("bpm"),
+                "meter": studio_tracks.get("meter"),
+                "key": studio_tracks.get("key"),
+                "bars": studio_tracks.get("bars"),
+                "duration": studio_tracks.get("duration"),
+                "context": studio_tracks.get("context"),
+                "counts": counts,
+            }
+            payload["drum_kit"] = payload["studio"]["drum_kit"]
+            payload["drum_stems"] = stem_urls
+        _write_session_engine(music_dir, engine, staff_mode, staff_file)
         return JSONResponse(payload)
 
     def _ensure_playback_bundle(music_dir: Path) -> None:
@@ -1219,7 +1487,7 @@ def create_app(
                     encoding="utf-8")).get("duration_seconds")
             except Exception:
                 duration = None
-        from veloxvoice.audio.music_midi import export_playback
+        from veloxvoice.audio.music.music_midi import export_playback
 
         export_playback(music_dir, None, duration)
 
@@ -1232,6 +1500,12 @@ def create_app(
         music_dir = _music_output_dir / session
         if not music_dir.exists():
             raise HTTPException(404, f"Session {session} not found")
+        if (music_dir / "studio_tracks.json").is_file():
+            from veloxvoice.audio.music import studio_midi
+            try:
+                await asyncio.to_thread(studio_midi.ensure_studio_midis, music_dir)
+            except Exception:
+                pass
         audio_files = _original_audio_files(music_dir)
         if not audio_files:
             raise HTTPException(404, "No audio file in session")
@@ -1251,16 +1525,18 @@ def create_app(
                            ("chords", "chords.mid")):
             if (music_dir / name).exists():
                 midi[part] = f"{base}/{name}"
+        for key, name in _STUDIO_MIDI_NAMES.items():
+            if (music_dir / name).exists():
+                midi[key] = f"{base}/{name}"
         piano = {}
         for part in ("mix", "vocal", "instrumental"):
             if (music_dir / f"piano_{part}.wav").exists():
                 piano[part] = f"/v1/audio/music/score/{session}/piano/{part}"
-        staff_mode = "a" if (music_dir / "piano_A_notes.json").exists() else "sheet"
-        staff_abc = ("piano_A_staff.abc" if staff_mode == "a"
-                     else "sheet_staff.abc")
+        meta = _session_meta(session)
+        staff_mode = _session_staff_mode(music_dir, meta)
+        staff_abc = _STAFF_ABC_NAMES.get(staff_mode, "sheet_staff.abc")
         abc_name = (staff_abc if (music_dir / staff_abc).exists()
                     else "score.abc")
-        meta = _session_meta(session)
         lyrics = {}
         lyrics_path = music_dir / "lyrics.json"
         if lyrics_path.exists():
@@ -1268,6 +1544,11 @@ def create_app(
                 lyrics = json.loads(lyrics_path.read_text(encoding="utf-8"))
             except Exception:
                 lyrics = {}
+        stems = {}
+        for stem_model in _stem_models:
+            stem_payload = _read_stem_status(music_dir, stem_model)
+            if stem_payload:
+                stems[stem_model] = stem_payload
         return JSONResponse({
             "session": session,
             "title": Path(meta.get("original_filename") or audio.name).stem,
@@ -1282,10 +1563,14 @@ def create_app(
             "client_url": f"/client?tab=music&session={session}",
             "has_stems": ((music_dir / "vocals.wav").is_file() and
                           (music_dir / "instrumental.wav").is_file()),
+            "stems": stems,
             "has_timed_lyrics": bool(lyrics.get("lines")),
             "lyrics_source": lyrics.get("source"),
             "midi_files": midi,
             "piano_wavs": piano,
+            "guitar_tab_url": (f"{base}/guitar_tab.json"
+                               if (music_dir / "guitar_tab.json").exists()
+                               else None),
             "num_events": result.get("num_events"),
             "duration_seconds": result.get("duration_seconds"),
         })
@@ -1324,7 +1609,7 @@ def create_app(
             raise HTTPException(404, f"Session {session} not found")
 
         def _render():
-            from veloxvoice.audio.music_rendering import render_outputs
+            from veloxvoice.audio.music.music_rendering import render_outputs
 
             render_assets = Path(__file__).resolve().parents[2] / "render_assets"
             render_outputs(input_dir=music_dir, output_dir=music_dir,
@@ -1361,7 +1646,7 @@ def create_app(
                 raise HTTPException(404, "No transcription for this session")
             
             def _render():
-                from veloxvoice.audio.music_rendering import render_outputs
+                from veloxvoice.audio.music.music_rendering import render_outputs
 
                 render_assets = Path(__file__).resolve().parents[2] / "render_assets"
                 render_outputs(input_dir=music_dir, output_dir=music_dir,
@@ -1373,6 +1658,169 @@ def create_app(
         if not target.exists():
             raise HTTPException(404, f"No {part} notes in this transcription")
         return FileResponse(target, media_type="audio/wav")
+
+    def _stem_names(model: str) -> tuple[str, ...]:
+        if model == "htdemucs_6s":
+            return ("drums", "bass", "other", "vocals", "guitar",
+                    "piano", "instrumental")
+        if model == "fusion_4stem":
+            return ("drums", "bass", "other", "vocals")
+        return ("vocals", "instrumental")
+
+    def _stem_status_path(music_dir: Path, model: str) -> Path:
+        return music_dir / "stems" / f"{model}.json"
+
+    def _read_stem_status(music_dir: Path, model: str) -> dict:
+        path = _stem_status_path(music_dir, model)
+        if not path.is_file():
+            return {}
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            return {}
+
+    def _stems_complete(music_dir: Path, model: str, payload: dict) -> bool:
+        if payload.get("status") != "done":
+            return False
+        stem_dir = music_dir / "stems" / model
+        return all((stem_dir / f"{name}.wav").is_file()
+                   for name in _stem_names(model))
+
+    def _stems_job(session: str, audio_path: Path, model: str,
+                   force: bool) -> None:
+        music_dir = _music_output_dir / session
+        status_path = _stem_status_path(music_dir, model)
+        status_path.parent.mkdir(parents=True, exist_ok=True)
+        base = f"/v1/audio/music/score/{session}/stems/{model}"
+
+        def write(payload: dict) -> None:
+            status_path.write_text(
+                json.dumps(payload, ensure_ascii=False, indent=1),
+                encoding="utf-8")
+
+        t0 = time.monotonic()
+        try:
+            write({"status": "separating", "session": session,
+                   "model": model,
+                   "sources": list(_stem_names(model))})
+            separate_stems = _load_stems_fn()
+            result = separate_stems(audio_path, music_dir, device=device,
+                                    model=model, force=force)
+            duration = None
+            try:
+                result_file = music_dir / "result.json"
+                duration = float(json.loads(
+                    result_file.read_text(encoding="utf-8")
+                ).get("duration_seconds") or 0) or None
+            except Exception:
+                duration = None
+            payload = {
+                "status": "done",
+                "session": session,
+                "model": model,
+                "duration": round(duration, 3) if duration else None,
+                "sample_rate": result.get("sample_rate"),
+                "separation_seconds": result.get("separation_seconds"),
+                "cache_hit": bool(result.get("cache_hit")),
+                "sources": list(_stem_names(model)),
+                "stems": {
+                    name: f"{base}/{Path(path).name}"
+                    for name, path in result["stems"].items()
+                },
+            }
+            write(payload)
+        except ModuleNotFoundError as exc:
+            write({
+                "status": "unavailable",
+                "session": session,
+                "model": model,
+                "error": f"Stem separation is unavailable: {exc.name}",
+                "missing": exc.name,
+            })
+        except Exception as exc:  # noqa: BLE001 — surfaced to the client
+            if getattr(exc, "unavailable", False):
+                write({
+                    "status": "unavailable",
+                    "session": session,
+                    "model": model,
+                    "error": str(exc),
+                    "missing": getattr(exc, "missing", None),
+                })
+            else:
+                write({
+                    "status": "error",
+                    "session": session,
+                    "model": model,
+                    "error": f"{type(exc).__name__}: {exc}",
+                    "total_seconds": round(time.monotonic() - t0, 1),
+                })
+        finally:
+            _stems_jobs.discard((session, model))
+
+    @app.post("/v1/audio/music/stems")
+    async def music_stems_start(session: str = Form(...),
+                                model: str = Form("htdemucs_6s"),
+                                force: bool = Form(False)):
+        """Start (or reuse) an async Demucs/RoFormer stem job.
+
+        Models:
+        * ``htdemucs_ft``: vocals + instrumental (fast baseline)
+        * ``htdemucs_6s``: drums, bass, other, vocals, guitar, piano,
+          plus a summed instrumental
+        * ``mel_band_roformer``: vocals + instrumental (best singing-vocal
+          quality; MIT Mel-Band RoFormer checkpoint)
+        * ``fusion_4stem``: Mel-Band RoFormer vocals + htdemucs on the
+          instrumental (drums/bass/other/vocals; best 4-stem quality)
+        """
+        if model not in _stem_models:
+            raise HTTPException(
+                400, f"model must be one of {', '.join(_stem_models)}")
+        music_dir = _music_output_dir / session
+        audio_files = (_original_audio_files(music_dir)
+                       if music_dir.exists() else [])
+        if not audio_files:
+            raise HTTPException(404, f"Session {session} not found")
+
+        if not force:
+            payload = _read_stem_status(music_dir, model)
+            if _stems_complete(music_dir, model, payload):
+                payload = dict(payload)
+                payload["cache_hit"] = True
+                return JSONResponse(payload)
+
+        key = (session, model)
+        if key in _stems_jobs:
+            return JSONResponse({
+                "status": "running", "session": session, "model": model,
+            })
+        _stems_jobs.add(key)
+        threading.Thread(target=_stems_job,
+                         args=(session, audio_files[0], model, force),
+                         daemon=True).start()
+        return JSONResponse({
+            "status": "started", "session": session, "model": model,
+        })
+
+    @app.get("/v1/audio/music/stems/{session}")
+    async def music_stems_get(session: str,
+                              model: str = "htdemucs_6s"):
+        if model not in _stem_models:
+            raise HTTPException(
+                400, f"model must be one of {', '.join(_stem_models)}")
+        music_dir = _music_output_dir / session
+        if not music_dir.exists():
+            raise HTTPException(404, f"Session {session} not found")
+        payload = _read_stem_status(music_dir, model)
+        if not payload:
+            return JSONResponse({
+                "status": "idle", "session": session, "model": model,
+            })
+        if payload.get("status") == "done" and not _stems_complete(
+                music_dir, model, payload):
+            payload = dict(payload)
+            payload["status"] = "stale"
+            payload["error"] = "stem files are missing; restart the job"
+        return JSONResponse(payload)
 
     @app.post("/v1/audio/music/lyrics")
     async def music_lyrics_start(session: str = Form(...)):
@@ -1491,7 +1939,7 @@ def create_app(
             write({"status": "separating", **preserved})
             separate = _load_separate_fn()
             vocals, instrumental = separate(audio_path, session_dir,
-                                            device="cuda")
+                                            device=device)
             separation_s = time.monotonic() - t0
             model_file = session_dir / "vocals.model"
             model = (model_file.read_text(encoding="utf-8").strip()
@@ -1543,14 +1991,20 @@ def create_app(
         finally:
             _lyrics_jobs.discard(session)
 
-    def _load_separate_fn():
+    def _load_separate_module():
         import importlib.util
 
         tool = Path(__file__).resolve().parents[2] / "tools" / "music" / "separate_vocals.py"
         spec = importlib.util.spec_from_file_location("velox_separate_vocals", tool)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        return module.separate
+        return module
+
+    def _load_separate_fn():
+        return _load_separate_module().separate
+
+    def _load_stems_fn():
+        return _load_separate_module().separate_stems
 
     def _asr_vocals(vocals_path: Path) -> str:
         """Transcribe the vocal stem with the ASR (16 kHz mono PCM)."""
@@ -1581,7 +2035,7 @@ def create_app(
             render_assets = Path(__file__).parent / "render_assets"
 
         def _render():
-            from veloxvoice.audio.music_rendering import render_outputs
+            from veloxvoice.audio.music.music_rendering import render_outputs
             render_outputs(
                 input_dir=music_dir, output_dir=music_dir,
                 score="svg", audio=False,
@@ -1592,6 +2046,25 @@ def create_app(
         if svg_file.exists():
             return FileResponse(svg_file, media_type="image/svg+xml")
         raise HTTPException(404, f"Page {page_num} render failed")
+
+    @app.get("/v1/audio/music/score/{session}/stems/{model}/{filename}")
+    async def music_stem_file(session: str, model: str, filename: str):
+        """Serve one separated stem from a session."""
+        if model not in _stem_models:
+            raise HTTPException(404, "unknown stem model")
+        name = Path(filename).name
+        root = (_music_output_dir / session / "stems" / model).resolve()
+        path = (root / name).resolve()
+        if root not in path.parents or path == root or not path.is_file():
+            raise HTTPException(404, "Stem file not found")
+        media = {
+            ".wav": "audio/wav", ".mp3": "audio/mpeg",
+            ".flac": "audio/flac", ".ogg": "audio/ogg",
+            ".json": "application/json",
+        }
+        return FileResponse(
+            path, media_type=media.get(path.suffix.lower(),
+                                       "application/octet-stream"))
 
     @app.get("/v1/audio/music/score/{session}/{filename}")
     async def music_score_file(session: str, filename: str):
@@ -1621,24 +2094,176 @@ def create_app(
     @app.get("/piano-staff", include_in_schema=False, response_class=HTMLResponse)
     async def piano_staff() -> HTMLResponse:
         page = Path(__file__).parent / "templates" / "piano_staff.html"
-        return HTMLResponse(page.read_text(encoding="utf-8"))
+        return HTMLResponse(page.read_text(encoding="utf-8"),
+                            headers={"Cache-Control": "no-store"})
 
-    def _staff_payload(session: str, mode: str) -> dict:
-        from veloxvoice.audio.piano_engine import (
+    def _staff_payload(session: str, mode: str,
+                       guitar_view: str = "tab") -> dict:
+        from veloxvoice.audio.music.piano_engine import (
             build_sheet_staff, rebuild_piano_staff, session_duration)
 
         music_dir = _music_output_dir / session
         if not music_dir.exists():
             raise HTTPException(404, f"Session {session} not found")
-        if mode not in ("a", "b", "sheet"):
-            raise HTTPException(404, "mode must be a, b or sheet")
+        if mode not in ("a", "b", "sheet", "studio", "guitar", "piano_bytedance"):
+            raise HTTPException(404, "mode must be a, b, sheet, studio, guitar or piano_bytedance")
 
         duration = session_duration(music_dir)
         metrics = {}
-        if mode == "sheet":
+        audio_url = None
+        abc_text = None
+        tab_payload = None
+        drums_payload = None
+        studio_lanes = None
+        studio_stems = None
+        studio_chords = None
+        if mode in ("studio", "guitar", "piano_bytedance"):
+            meta_name = {
+                "guitar": "guitar_events.json",
+                "studio": "studio_staff_events.json",
+                "piano_bytedance": "piano_bytedance_staff_events.json",
+            }.get(mode, f"{mode}_staff_events.json")
+            meta_path = music_dir / meta_name
+            meta = {}
+            if meta_path.exists():
+                try:
+                    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+                except Exception:
+                    meta = {}
+            abc_path = music_dir / f"{mode}_staff.abc"
+            originals = _original_audio_files(music_dir)
+            if originals:
+                audio_url = f"/v1/audio/music/score/{session}/{originals[0].name}"
+            if mode == "guitar":
+                tab_path = music_dir / "guitar_tab.json"
+                if tab_path.exists():
+                    try:
+                        tab_payload = json.loads(
+                            tab_path.read_text(encoding="utf-8"))
+                    except Exception:
+                        tab_payload = None
+            elif mode == "studio":
+                drums_path = music_dir / "studio_drums.json"
+                if drums_path.exists():
+                    try:
+                        drums_payload = json.loads(
+                            drums_path.read_text(encoding="utf-8"))
+                    except Exception:
+                        drums_payload = None
+                if drums_payload is not None:
+                    # Do not expose host absolute paths in the staff payload.
+                    raw_stems = drums_payload.get("stems")
+                    if isinstance(raw_stems, dict):
+                        drums_payload["stems"] = {
+                            lane: ({"name": info.get("name"),
+                                    "peak": info.get("peak")}
+                                   if isinstance(info, dict) else info)
+                            for lane, info in raw_stems.items()
+                        }
+                tracks_path = music_dir / "studio_tracks.json"
+                tracks = {}
+                if tracks_path.exists():
+                    try:
+                        tracks = json.loads(
+                            tracks_path.read_text(encoding="utf-8"))
+                    except Exception:
+                        tracks = {}
+                studio_lanes = tracks.get("lanes") or {}
+                # Isolated stem URLs for Studio solo playback.
+                studio_stems = {}
+                for stem_name, alias in (
+                    ("vocals", "vocals"), ("guitar", "guitar"),
+                    ("bass", "bass"), ("piano", "piano"),
+                    ("drums", "drums"), ("other", "electronic"),
+                ):
+                    stem_path = (music_dir / "stems" / "htdemucs_6s"
+                                 / f"{stem_name}.wav")
+                    if stem_path.is_file():
+                        studio_stems[alias] = (
+                            f"/v1/audio/music/score/{session}/stems/"
+                            f"htdemucs_6s/{stem_name}.wav")
+                from veloxvoice.audio.music import studio_engine
+                from veloxvoice.audio.music import piano_engine as pe
+                context = {}
+                if tracks:
+                    try:
+                        context = tracks.get("context") or pe.score_context(music_dir)
+                    except Exception:
+                        context = {}
+                studio_duration = float(
+                    tracks.get("duration") or meta.get("duration") or duration)
+                bpm = float(
+                    context.get("tempo") or tracks.get("bpm") or
+                    meta.get("tempo") or 120)
+                meter = str(
+                    context.get("meter") or tracks.get("meter") or
+                    meta.get("meter") or "4/4")
+                try:
+                    meter_num, meter_den = [float(x) for x in meter.split("/")[:2]]
+                except Exception:
+                    meter_num, meter_den = 4.0, 4.0
+                bar_seconds = float(context.get("bar_seconds") or (
+                    60.0 / max(1.0, bpm) * meter_num * 4.0 /
+                    max(1.0, meter_den)))
+                # Older bundles mixed generated chord arpeggios into the
+                # guitar lane and kept every detected repeat/harmonic; clean on
+                # read so stored sessions get the same sparse sustained TAB as
+                # newly generated ones.
+                studio_lanes = dict(studio_lanes)
+                studio_lanes["guitar"] = studio_engine.clean_guitar_lane(
+                    studio_lanes.get("guitar") or [],
+                    stems_available=bool(studio_stems),
+                    bar_seconds=bar_seconds,
+                    repeat_tol=0.06,
+                    octave_tol=0.04,
+                    cluster_tol=0.0,
+                    max_notes_per_bar=7,
+                    min_onset_gap=0.10,
+                    max_notes_per_onset=2,
+                )
+                studio_chords = tracks.get("chords") or []
+                if not studio_chords:
+                    try:
+                        studio_chords = studio_engine.load_chord_segments(
+                            music_dir, tempo=bpm, meter=meter,
+                            duration=studio_duration,
+                        )
+                    except Exception:
+                        studio_chords = []
+                # Studio guitar track can be rendered as a 6-line TAB track
+                # (default) while the remaining lanes stay in the ABC staff.
+                # Always rebuild the ABC without Guitar for guitar=tab when
+                # studio_tracks.json exists, even if the cleaned guitar lane
+                # is empty, so stale stored ABCs cannot bring a duplicate or
+                # generated Guitar staff back.
+                if guitar_view == "tab" and tracks:
+                    abc_text, abc_meta = studio_engine.build_studio_staff_abc(
+                        {
+                            "Vocal": studio_lanes.get("vocal") or [],
+                            "RH": studio_lanes.get("piano_r") or [],
+                            "LH": studio_lanes.get("piano_l") or [],
+                            "Bass": studio_lanes.get("bass") or [],
+                            "Electronic": studio_lanes.get("electronic") or [],
+                        },
+                        context, studio_duration,
+                        title=meta.get("title") or "Studio - Piano / Guitar / Bass / Drum",
+                        measure_bounds=pe.load_measure_bounds(music_dir),
+                    )
+                    abc_meta.update({
+                        "title": meta.get("title") or abc_meta.get("title"),
+                        "engine": "studio",
+                        "drums": meta.get("drums"),
+                    })
+                    meta = abc_meta
+                    abc_text = abc_text
+                    abc_path = None
+                else:
+                    abc_text = None
+        elif mode == "sheet":
             meta = build_sheet_staff(music_dir)
             abc_path = music_dir / "sheet_staff.abc"
             audio_mode = "sheet"
+            abc_text = None
         else:
             if not (music_dir / "piano_A_notes.json").exists():
                 raise HTTPException(
@@ -1655,6 +2280,7 @@ def create_app(
                 meta = rebuild_piano_staff(music_dir, upper)
             abc_path = music_dir / f"piano_{upper}_staff.abc"
             audio_mode = mode
+            abc_text = None
             metrics_path = music_dir / "piano_metrics.json"
             if metrics_path.exists():
                 try:
@@ -1663,11 +2289,15 @@ def create_app(
                 except Exception:
                     metrics = {}
 
-        if not abc_path.exists():
-            raise HTTPException(404, f"Staff artifacts for mode {mode} not found")
-        return {
+        if abc_text is None:
+            if not abc_path or not abc_path.exists():
+                raise HTTPException(404, f"Staff artifacts for mode {mode} not found")
+            abc_text = abc_path.read_text(encoding="utf-8")
+        payload = {
             "session": session,
             "mode": mode,
+            "title": meta.get("title"),
+            "engine": meta.get("engine"),
             "duration": meta.get("duration", duration),
             "tempo": meta.get("tempo"),
             "meter": meta.get("meter"),
@@ -1676,61 +2306,31 @@ def create_app(
             "bar_seconds": meta.get("bar_seconds"),
             "measures": meta.get("measures", []),
             "bass_details": meta.get("bass_details", []),
-            "abc": abc_path.read_text(encoding="utf-8"),
+            "abc": abc_text,
             "parts": meta.get("parts", []),
-            "audio_url": f"/piano-view/audio/{audio_mode}?session={session}",
+            "audio_url": audio_url or f"/piano-view/audio/{audio_mode}?session={session}",
             "metrics": metrics,
         }
+        if tab_payload is not None:
+            payload["tab"] = tab_payload
+        if drums_payload is not None:
+            payload["drums"] = drums_payload
+        if studio_lanes is not None:
+            payload["lanes"] = studio_lanes
+        if studio_stems is not None:
+            payload["stems"] = studio_stems
+        if studio_chords is not None:
+            payload["chords"] = studio_chords
+        return payload
 
     @app.get("/piano-staff/data")
-    async def piano_staff_data(session: str = "e58dd3f11a2f", mode: str = "a"):
-        return JSONResponse(await asyncio.to_thread(_staff_payload, session, mode))
+    async def piano_staff_data(session: str = "e58dd3f11a2f",
+                               mode: str = "a",
+                               guitar: str = "tab"):
+        return JSONResponse(await asyncio.to_thread(
+            _staff_payload, session, mode, guitar))
 
-    @app.get("/piano-view", include_in_schema=False, response_class=HTMLResponse)
-    async def piano_view() -> HTMLResponse:
-        page = Path(__file__).parent / "templates" / "piano_view.html"
-        return HTMLResponse(page.read_text(encoding="utf-8"))
-
-    @app.get("/piano-view/data/{mode}")
-    async def piano_view_data(mode: str, session: str = "e58dd3f11a2f"):
-        music_dir = _music_output_dir / session
-        if not music_dir.exists():
-            raise HTTPException(404, f"Session {session} not found")
-        metrics_path = music_dir / "piano_metrics.json"
-        metrics = (json.loads(metrics_path.read_text(encoding="utf-8"))
-                   if metrics_path.exists() else {})
-        from veloxvoice.audio.piano_engine import session_duration
-        if mode == "a":
-            raw = json.loads((music_dir / "piano_A_notes.json").read_text(
-                encoding="utf-8"))
-            notes = [{
-                "pitch": int(n.get("midi_note", n.get("pitch"))),
-                "start": float(n.get("onset_time", n.get("start"))),
-                "end": float(n.get("offset_time", n.get("end"))),
-                "velocity": int(n.get("velocity", 70)),
-            } for n in raw]
-            notes.sort(key=lambda n: n["start"])
-            tracks = [
-                {"name": "RH", "notes": [n for n in notes if n["pitch"] >= 60]},
-                {"name": "LH", "notes": [n for n in notes if 48 <= n["pitch"] < 60]},
-                {"name": "Bass", "notes": [n for n in notes if n["pitch"] < 48]},
-            ]
-        elif mode == "b":
-            data = json.loads((music_dir / "piano_B_notes.json").read_text(
-                encoding="utf-8"))
-            tracks = data.get("tracks", [])
-            notes = [n for t in tracks for n in t.get("notes", [])]
-        else:
-            raise HTTPException(404, "mode must be a or b")
-        return JSONResponse({
-            "session": session,
-            "mode": mode,
-            "duration": session_duration(music_dir),
-            "tracks": tracks,
-            "audio_url": f"/piano-view/audio/{mode}?session={session}",
-            "metrics": metrics,
-        })
-
+    # Audio endpoint used by /piano-staff (legacy /piano-view path kept).
     @app.get("/piano-view/audio/{mode}")
     async def piano_view_audio(mode: str, session: str = "e58dd3f11a2f"):
         music_dir = _music_output_dir / session
@@ -1756,25 +2356,7 @@ def create_app(
             return FileResponse(audio, media_type=mime)
         raise HTTPException(404, "mode must be a, b or sheet")
 
-    @app.get("/score-demo", include_in_schema=False, response_class=HTMLResponse)
-    async def score_demo() -> HTMLResponse:
-        page = Path(__file__).parent / "templates" / "score_demo.html"
-        return HTMLResponse(page.read_text(encoding="utf-8"))
-
-    @app.get("/score-demo/data")
-    async def score_demo_data() -> JSONResponse:
-        base = Path(__file__).parent / "templates" / "score_demo"
-        return JSONResponse({
-            "abc": (base / "theme.abc").read_text(encoding="utf-8"),
-            "playback": json.loads((base / "playback.json").read_text(encoding="utf-8")),
-            "audio_url": "/score-demo/audio",
-        })
-
-    @app.get("/score-demo/audio")
-    async def score_demo_audio() -> FileResponse:
-        base = Path(__file__).parent / "templates" / "score_demo"
-        return FileResponse(base / "theme_loop.wav", media_type="audio/wav")
-
+    # ABCJS bundle used by /piano-staff (legacy /score-demo path kept).
     @app.get("/score-demo/abcjs.js")
     async def score_demo_abcjs() -> FileResponse:
         path = (Path(__file__).resolve().parents[2] / "render_assets"
@@ -1800,7 +2382,7 @@ def create_app(
 
     @app.get("/client", include_in_schema=False, response_class=HTMLResponse)
     async def client() -> HTMLResponse:
-        return HTMLResponse(_CLIENT_HTML)
+        return HTMLResponse(_CLIENT_HTML, headers={"Cache-Control": "no-store"})
 
     @app.get("/favicon.ico", include_in_schema=False)
     async def favicon() -> Response:

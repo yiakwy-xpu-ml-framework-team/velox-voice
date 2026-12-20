@@ -1,0 +1,3 @@
+style,clips,raw_precision,raw_recall,raw_f1,raw_mean_clip_f1,final_precision,final_recall,final_f1,final_mean_clip_f1
+comp,12,0.86183,0.73911,0.79577,0.7969,0.96777,0.54251,0.69527,0.70518
+solo,12,0.86396,0.88834,0.87598,0.88818,0.92044,0.82331,0.86917,0.88153

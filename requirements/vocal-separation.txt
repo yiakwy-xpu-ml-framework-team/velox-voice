@@ -1,9 +1,33 @@
-# Optional vocal / instrumental stems for the lyrics lane.
+# Optional vocal / instrumental / 6-stem separation for the music lane.
 #
-# Demucs v4 fine-tuned (htdemucs_ft) is the fast local baseline.  It writes
-# ordinary PCM WAV stems; tools/music/separate_vocals.py saves them with
-# soundfile because recent torchaudio versions route save() through
-# torchcodec (not installed here).
+# Default model: htdemucs_6s (VELOX_DEMUCS_MODEL defaults to it in
+# tools/music/separate_vocals.py and scripts/run_music_server.sh) — 6 stems
+# for VeloxStudio studio mode: drums, bass, other, vocals, guitar, piano
+# (+ instrumental = sum of the five non-vocal stems).
+#
+# Other backends are opt-in:
+#   htdemucs_ft        legacy fast 2-stem fallback (vocals + instrumental)
+#   mel_band_roformer  best singing-vocal 2-stem (audio-separator + MIT checkpoint)
+#   fusion_4stem       MUSDB 4-stem: Mel-Band RoFormer vocals + htdemucs on instrumental
+#
+# Model weights are not committed.  All music weights default under
+# <repo>/data/model/music (see data/model/music/README.md).  The launchers run
+# scripts/check_music_models.py, which checks and auto-downloads missing
+# weights.  Demucs checkpoints live in $TORCH_HOME/hub/checkpoints (default
+# <repo>/data/model/music/torch/hub/checkpoints):
+#   htdemucs_6s (default): 5c90dfd2-34c22ccb.th (~52 MB)
+#   htdemucs_ft (optional 2-stem fallback):
+#     f7e0c4bc-ba3fe64a.th, d12395a8-e57c48e6.th,
+#     92cfc3b6-ef3bcb9c.th, 04573f0d-f3cf25b2.th (~84 MB each)
+#   htdemucs (fusion_4stem instrument stage): 955717e8-8726e21a.th (~84 MB)
+# Prefetch: python scripts/check_music_models.py            (core: htdemucs_6s)
+#           python scripts/check_music_models.py --all      (all optional)
+#
+# For the high-quality Mel-Band RoFormer 2-stem backend, install the separate
+# optional runtime:
+#   pip install --no-deps audio-separator==0.48.0
+#   pip install -r requirements/audio-separator.txt
+# and provision the MIT checkpoint with scripts/fetch_roformer_models.sh.
 #
 # Pin 4.0.1: demucs 4.1.x pulls `sphn`, whose aarch64 sdist build needs a
 # Rust toolchain and can hang.  4.0.1 uses torchaudio and is sufficient.

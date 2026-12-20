@@ -189,6 +189,8 @@ work_dirs/
 *.csv
 
 !logo.png
+!benchmark/accuracy/asr/accuracy_benchmark.png
+!benchmark/accuracy/studio/accuracy_benchmark.png
 
 # Prerequisites
 *.d
@@ -232,4 +234,15 @@ compile_commands.json
 
 # Persistent music demo sessions (uploaded audio, stems, generated scores)
 output/music_sessions/
+
+# Runtime outputs and logs
+output/
+logs/
+
+# Music model weights: default root data/model/music (see its README)
+data/model/music/*
+!data/model/music/README.md
+
+# Keep benchmark test-data CSV exports despite the global *.csv ignore
+!benchmark/accuracy/studio/results/tables/*.csv
 

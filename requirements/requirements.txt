@@ -5,3 +5,9 @@
 # This file pulls in everything that does not depend on the device.
 
 -r common.txt
+
+# Optional music source separation (default VELOX_DEMUCS_MODEL=htdemucs_6s;
+# htdemucs_ft fallback and fusion_4stem also available): install
+#   pip install -r requirements/vocal-separation.txt
+# Weight download instructions (auto-download + prefetch command) are in
+# requirements/vocal-separation.txt.

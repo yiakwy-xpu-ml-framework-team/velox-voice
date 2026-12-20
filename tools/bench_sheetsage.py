@@ -56,11 +56,15 @@ def main():
     from veloxvoice.models.sheetsage.v2.config import SheetSage2Config
     from veloxvoice.models.sheetsage.v2.audio_loader import load_audio, SAMPLE_RATE
     from veloxvoice.stream.grammar_ar_decode import (
-        constrained_prompt_generate, batched_constrained_generate,
-        decode_generated_tokens, event_time_map, sliding_window_plan,
-        stitched_window_events, FULL_TASK_PROMPTS)
-    from veloxvoice.audio.music_exports import export_result
-    from veloxvoice.audio.music_tokenizer import SheetSage2Tokenizer
+        constrained_prompt_generate, 
+        batched_constrained_generate,
+        decode_generated_tokens, 
+        event_time_map, 
+        sliding_window_plan,
+        stitched_window_events, 
+        FULL_TASK_PROMPTS)
+    from veloxvoice.audio.music.music_exports import export_result
+    from veloxvoice.audio.music.music_tokenizer import SheetSage2Tokenizer
 
     cfg = SheetSage2Config.from_json(Path(args.model_dir) / "config.json")
     t0 = time.perf_counter()
@@ -196,12 +200,15 @@ def main():
                             memory=mem_list[wi])
                     decoded, _ = decode_generated_tokens(
                         model.tokenizer, tokens, "window", window_index=wi)
+                    
                     tl = event_time_map(decoded, window["end"] - window["start"])
+
                     accepted = stitched_window_events(
                         decoded, tl, window["start"], window["accept_start"],
                         window["accept_end"], duration, wi,
                         global_subbeat_base=global_subbeat_base)
                     stitched.extend(accepted)
+
                     global_subbeat_base += max(
                         (int(e["subbeat"]) for e in decoded["events"]),
                         default=0) + 1
@@ -235,13 +242,11 @@ def main():
         print(f"  ABC:      {out_dir / 'score.abc'}")
 
         if args.render and out_dir and out_dir.exists():
-            from veloxvoice.audio.music_rendering import render_outputs
-            from veloxvoice.audio.music_midi import export_playback
+            from veloxvoice.audio.music.music_rendering import render_outputs
+            from veloxvoice.audio.music.music_midi import export_playback
 
             export_playback(out_dir, None, duration)
             render_assets = Path(__file__).resolve().parents[1] / "render_assets"
-            if not render_assets.exists():
-                render_assets = Path("/raid/yiakwy/SheetSage2/render_assets")
             if render_assets.exists():
                 try:
                     render_outputs(

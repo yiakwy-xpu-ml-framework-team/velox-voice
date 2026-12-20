@@ -182,7 +182,7 @@ def render_memory(*, midi=None, abc=None, audio=False, score=(), parts=("mix",),
 
 def _render(tracks, seconds, abc_text, *, audio, formats, requested,
             destination=None, assets_dir=None):
-    assets = Path(assets_dir) if assets_dir else Path(__file__).with_name("render_assets")
+    assets = Path(assets_dir) if assets_dir else Path(__file__).resolve().parents[3] / "render_assets"
     assets = assets.resolve()
     asset_files = _verify_assets(assets, audio=audio)
     try:

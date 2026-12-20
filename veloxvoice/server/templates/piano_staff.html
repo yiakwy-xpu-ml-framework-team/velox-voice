@@ -30,9 +30,120 @@
   #modeInfo { color:#64748b; font-size:12px; margin-left:6px; }
   .shell { position:relative; overflow:hidden; height:430px; background:#fff;
     border:1px solid #dbe2ea; border-radius:12px;
-    box-shadow:0 8px 30px rgba(15,23,42,.06); }
-  #track { position:absolute; top:0; left:0; will-change: transform; }
+    box-shadow:0 8px 30px rgba(15,23,42,.06);
+    --staff-gutter: 0px; }
+  .shell.has-tracks { --staff-gutter: 132px; }
+  body.embed .shell.has-tracks { --staff-gutter: 104px; }
+  #track { position:absolute; top:0; left:var(--staff-gutter, 0px);
+    will-change: transform; }
   #track svg { display:block; }
+  #track.studio-track { padding:10px 0; }
+  #track.studio-track > svg + svg { margin-top:10px; }
+  #track > svg + svg { margin-top: 8px; }
+  #trackLabels { position:absolute; left:0; top:0; bottom:0;
+    width:var(--staff-gutter, 0px); z-index:5; display:none;
+    background:linear-gradient(180deg,#f8fafc,#f1f5f9);
+    border-right:1px solid #dbe2ea; overflow:hidden; pointer-events:auto; }
+  .shell.has-tracks #trackLabels { display:block; }
+  .track-label { position:absolute; left:8px; right:8px; box-sizing:border-box;
+    display:flex; flex-direction:column; padding:0;
+    border-radius:10px; background:#fff; border:1px solid #e2e8f0;
+    border-left:4px solid var(--track-color,#0ea5e9);
+    box-shadow:0 1px 5px rgba(15,23,42,.06); overflow:hidden;
+    transition:box-shadow .15s ease, border-color .15s ease;
+    --track-color:#0ea5e9; --track-glow:rgba(14,165,233,.45); }
+  .track-label[data-track="piano"] { --track-color:#0ea5e9;
+    --track-glow:rgba(14,165,233,.45); }
+  .track-label[data-track="vocal"] { --track-color:#22c55e;
+    --track-glow:rgba(34,197,94,.45); }
+  .track-label[data-track="guitar"] { --track-color:#38bdf8;
+    --track-glow:rgba(56,189,248,.45); }
+  .track-label[data-track="bass"] { --track-color:#f59e0b;
+    --track-glow:rgba(245,158,11,.45); }
+  .track-label[data-track="drums"] { --track-color:#f97316;
+    --track-glow:rgba(249,115,22,.45); }
+  .track-label[data-track="electronic"] { --track-color:#a855f7;
+    --track-glow:rgba(168,85,247,.45); }
+  .track-label.active { border-color:var(--track-color);
+    box-shadow:0 0 0 2px var(--track-color), 0 3px 10px var(--track-glow); }
+  .track-label-btn { display:flex; flex-direction:column; justify-content:center;
+    align-items:flex-start; gap:3px; flex:1 1 auto; min-height:0; width:100%;
+    padding:8px 7px 8px 9px; border:0; border-radius:8px; background:transparent;
+    color:inherit; font:inherit; text-align:left; cursor:pointer; }
+  .track-label-btn:hover { background:#f8fafc; }
+  .track-label-btn:focus-visible,
+  .drum-lane-btn:focus-visible { outline:2px solid #0ea5e9; outline-offset:-2px; }
+  .track-label.has-drum-lanes .track-label-btn { flex:0 0 auto;
+    justify-content:flex-start; padding-bottom:2px; }
+  .track-label-dot { flex:0 0 auto; width:8px; height:8px; border-radius:50%;
+    background:var(--track-color); box-shadow:0 0 8px var(--track-glow); }
+  .track-label-name { display:flex; align-items:center; gap:5px;
+    max-width:100%; font-size:12.5px; font-weight:800; color:#0f172a;
+    line-height:1.25; white-space:nowrap; }
+  .track-label-name-text { overflow:hidden; text-overflow:ellipsis; }
+  .track-label-meta { font-size:10.5px; color:#64748b; line-height:1.3;
+    word-break:break-word; }
+  .drum-lanes { display:flex; flex-direction:column; gap:2px; width:100%;
+    box-sizing:border-box; padding:0 6px 7px 8px; }
+  .drum-lane-btn { display:flex; align-items:center; justify-content:space-between;
+    gap:4px; width:100%; padding:1px 5px; border-radius:5px;
+    border:1px solid #e2e8f0; background:#f8fafc; color:#475569;
+    font:600 9.5px/1.35 system-ui,sans-serif; cursor:pointer; text-align:left;
+    white-space:nowrap; overflow:hidden; }
+  .drum-lane-btn:hover { border-color:#fb923c; color:#9a3412; }
+  .drum-lane-btn[aria-pressed="true"] { background:#fff7ed;
+    border-color:#f97316; color:#c2410c; box-shadow:0 0 0 1px rgba(249,115,22,.22); }
+  .drum-lane-name { overflow:hidden; text-overflow:ellipsis; }
+  .drum-lane-count { flex:0 0 auto; color:#94a3b8; font-variant-numeric:tabular-nums; }
+  .drum-lane-btn[aria-pressed="true"] .drum-lane-count { color:#ea580c; }
+  .studio-row.track-focus { outline:2px solid #0ea5e9; outline-offset:-2px; }
+  .studio-row[data-track="vocal"].track-focus { outline-color:#22c55e; }
+  .studio-row[data-track="guitar"].track-focus { outline-color:#38bdf8; }
+  .studio-row[data-track="bass"].track-focus { outline-color:#f59e0b; }
+  .studio-row[data-track="drums"].track-focus { outline-color:#f97316; }
+  .studio-row[data-track="electronic"].track-focus { outline-color:#a855f7; }
+  .drum-svg .drum-note { transition:opacity .15s ease; }
+  .drum-svg .drum-note.lane-dimmed { opacity:.13 !important; }
+  .drum-svg .drum-note.lane-dimmed .drum-head { filter:none !important; }
+  /* Full-pipeline progress overlay (download / draw / post-process). */
+  .staff-progress { position:absolute; inset:0; z-index:20; display:none;
+    align-items:center; justify-content:center; padding:24px;
+    background:rgba(248,250,252,.92); backdrop-filter:blur(2px); }
+  .staff-progress.show { display:flex; }
+  .staff-progress-card { width:min(460px,100%); background:#fff;
+    border:1px solid #dbe2ea; border-radius:14px; padding:18px 20px;
+    box-shadow:0 12px 36px rgba(15,23,42,.12); }
+  .staff-progress-head { display:flex; align-items:center;
+    justify-content:space-between; gap:12px; margin-bottom:5px; }
+  .staff-progress-title { font-size:14px; font-weight:800; color:#0f172a; }
+  .staff-progress-pct { font-size:14px; font-weight:800; color:#0284c7;
+    font-variant-numeric:tabular-nums; }
+  .staff-progress-stage { font-size:12px; color:#64748b; margin-bottom:10px;
+    min-height:18px; }
+  .staff-progress-bar { position:relative; height:8px; border-radius:999px;
+    background:#e2e8f0; overflow:hidden; }
+  .staff-progress-fill { height:100%; width:0%; border-radius:999px;
+    background:linear-gradient(90deg,#38bdf8,#0ea5e9);
+    box-shadow:0 0 12px rgba(14,165,233,.5);
+    transition:width .12s linear; }
+  .staff-progress.indeterminate .staff-progress-fill { width:35% !important;
+    animation:staff-progress-slide 1.1s ease-in-out infinite; }
+  @keyframes staff-progress-slide {
+    0% { transform:translateX(-110%); }
+    100% { transform:translateX(320%); }
+  }
+  .staff-progress-steps { display:flex; gap:8px; margin-top:12px; }
+  .staff-progress-step { flex:1; display:flex; align-items:center;
+    justify-content:center; gap:6px; font-size:11.5px; font-weight:700;
+    color:#94a3b8; background:#f8fafc; border:1px solid #e2e8f0;
+    border-radius:8px; padding:6px 8px; white-space:nowrap; }
+  .staff-progress-step i { width:7px; height:7px; border-radius:50%;
+    background:currentColor; display:inline-block; }
+  .staff-progress-step.active { color:#0369a1; background:#e0f2fe;
+    border-color:#7dd3fc; }
+  .staff-progress-step.active i { box-shadow:0 0 7px rgba(14,165,233,.8); }
+  .staff-progress-step.done { color:#15803d; background:#f0fdf4;
+    border-color:#bbf7d0; }
   /* playhead: one container, a full-height line and a top arrow centred on
      exactly the same x.  The line is the actual cursor; the arrow is only a
      handle.  Both move together, so they can never drift apart. */
@@ -63,12 +174,17 @@
      track color + glow; notes already performed are dimmed. */
   svg .track-vocal { --play-color:#22c55e; --play-glow:rgba(34,197,94,.85); }
   svg .track-rh    { --play-color:#38bdf8; --play-glow:rgba(56,189,248,.75); }
+  svg .track-guitar { --play-color:#38bdf8; --play-glow:rgba(56,189,248,.75); }
+  svg .track-drums { --play-color:#f97316; --play-glow:rgba(249,115,22,.75); }
   svg .track-lh    { --play-color:#a78bfa; --play-glow:rgba(167,139,250,.75); }
   svg .track-bass  { --play-color:#f59e0b; --play-glow:rgba(245,158,11,.8); }
+  svg .track-electronic { --play-color:#a855f7; --play-glow:rgba(168,85,247,.75); }
   svg .melody      { --play-color:#22c55e; --play-glow:rgba(34,197,94,.95); }
   /* Default notation: black. */
   svg .track-vocal, svg .track-rh, svg .track-lh, svg .track-bass,
-  svg .track-vocal *, svg .track-rh *, svg .track-lh *, svg .track-bass * {
+  svg .track-guitar, svg .track-drums, svg .track-electronic,
+  svg .track-vocal *, svg .track-rh *, svg .track-lh *, svg .track-bass *,
+  svg .track-guitar *, svg .track-drums *, svg .track-electronic * {
     fill:#000 !important;
     stroke:#000 !important;
   }
@@ -123,6 +239,10 @@
   .note-info { color:#1e3a8a; font-size:12px; background:#eff6ff;
     border:1px solid #bfdbfe; border-radius:999px; padding:3px 9px; }
   .note-info:empty { display:none; }
+  .harmony-info { color:#6d28d9; font-size:12px; background:#f5f3ff;
+    border:1px solid #ddd6fe; border-radius:999px; padding:3px 9px;
+    font-weight:700; font-variant-numeric:tabular-nums; }
+  .harmony-info:empty { display:none; }
   .lane-legend { display:flex; flex-wrap:wrap; align-items:center;
     gap:8px 14px; margin-top:9px; color:#475569; font-size:12px; }
   .lane-hint { color:#94a3b8; }
@@ -131,6 +251,15 @@
     background:var(--key-color); box-shadow:0 0 6px var(--key-glow); }
   .lane-key.vocal { --key-color:#22c55e; --key-glow:rgba(34,197,94,.8); }
   .lane-key.rh    { --key-color:#7dd3fc; --key-glow:rgba(56,189,248,.6); }
+  .lane-key.guitar { --key-color:#38bdf8; --key-glow:rgba(56,189,248,.65); }
+  .lane-key.drums  { --key-color:#f97316; --key-glow:rgba(249,115,22,.65); }
+  .lane-key.electronic { --key-color:#a855f7; --key-glow:rgba(168,85,247,.65); }
+  .tab-svg .tab-title { fill:#64748b !important; stroke:none !important;
+    font:700 11px system-ui,sans-serif; }
+  .drum-svg .drum-stem { stroke:#0f172a !important; stroke-width:1.4px;
+    fill:none !important; }
+  .tab-svg .tab-hit { fill:transparent !important; stroke:transparent !important; }
+  .tab-svg .tab-note.selected.past .tab-fret { fill:#374151 !important; }
   .lane-key.lh    { --key-color:#c4b5fd; --key-glow:rgba(167,139,250,.6); }
   .lane-key.bass  { --key-color:#fbbf24; --key-glow:rgba(251,191,36,.65); }
   .lane-key.melody { --key-color:#22c55e; --key-glow:rgba(34,197,94,.8);
@@ -152,7 +281,147 @@
     color:#334155; }
   .bass-table tr:last-child td { border-bottom:0; }
   .bass-table .role { color:#0284c7; font-weight:600; }
+  .detail-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0 2px; }
+  .detail-tabs button { border:1px solid #dbe2ea; background:#f8fafc;
+    color:#475569; border-radius:999px; padding:4px 10px; font-size:12px;
+    font-weight:600; cursor:pointer; }
+  .detail-tabs button:hover { border-color:#38bdf8; color:#0369a1; }
+  .detail-tabs button.active { background:#0ea5e9; border-color:#0ea5e9;
+    color:#fff; }
+  .detail-tabs button .detail-tab-count { opacity:.75; margin-left:4px;
+    font-weight:500; }
+  .bass-table .detail-note { color:#0f172a; font-weight:700; }
+  .bass-table .detail-source { color:#64748b; }
   .error { color:#dc2626; margin-top:8px; }
+  /* 5-line studio percussion staff appended below the Studio ABC staff. */
+  svg .track-drums { --play-color:#f97316; --play-glow:rgba(249,115,22,.75); }
+  .drum-svg .drum-line { stroke:#94a3b8 !important; stroke-width:1px;
+    fill:none !important; }
+  .drum-svg .drum-barline { stroke:#cbd5e1 !important; stroke-width:1.1px;
+    fill:none !important; }
+  .drum-svg .drum-title { fill:#64748b !important; stroke:none !important;
+    font:700 11px system-ui,sans-serif; }
+  .drum-svg .drum-lane-label { fill:#94a3b8 !important; stroke:none !important;
+    font:10px system-ui,sans-serif; }
+  .drum-svg .drum-note .drum-hit { fill:transparent !important;
+    stroke:transparent !important; pointer-events:all; }
+  .drum-svg .drum-note .drum-head { fill:#0f172a !important;
+    stroke:none !important; font:700 14px system-ui,sans-serif; }
+  .drum-svg .drum-note.playing .drum-head {
+    fill:var(--play-color) !important;
+    filter:drop-shadow(0 0 5px var(--play-glow));
+  }
+  .drum-svg .drum-note.past .drum-head { fill:#374151 !important; }
+  .drum-svg .drum-note.selected .drum-head {
+    fill:var(--play-color) !important;
+    filter:drop-shadow(0 0 6px var(--play-glow));
+  }
+  .drum-svg .drum-note.selected.past .drum-head { fill:#374151 !important; }
+  .drum-svg .drum-clef { fill:#0f172a !important; stroke:none !important; }
+  .drum-svg .drum-sig { fill:#0f172a !important; stroke:none !important;
+    font:700 15px system-ui,sans-serif; }
+  .drum-svg .drum-rest { fill:#94a3b8 !important; stroke:none !important; }
+  .drum-svg .drum-rest-line { stroke:#94a3b8 !important; stroke-width:1.6px;
+    fill:none !important; }
+  .drum-svg .drum-flag { stroke:#0f172a !important; stroke-width:1.4px;
+    fill:none !important; }
+  .drum-svg .drum-beams { stroke:#0f172a !important; stroke-width:3px;
+    fill:none !important; }
+  .drum-svg .drum-ledger { stroke:#64748b !important; stroke-width:1px;
+    fill:none !important; }
+  .drum-svg .drum-measure-num { fill:#94a3b8 !important; stroke:none !important;
+    font:10px system-ui,sans-serif; }
+  /* 6-line guitar tablature (Guitar engine): same scrolling player and
+     click-to-audition behaviour as the ABC staff. */
+  .tab-svg .tab-note { --play-color:#38bdf8; --play-glow:rgba(56,189,248,.75);
+    cursor:pointer; }
+  .tab-svg .tab-string { stroke:#94a3b8 !important; stroke-width:1px;
+    fill:none !important; }
+  .tab-svg .tab-string-name { fill:#64748b !important; stroke:none !important;
+    font:700 11px system-ui,sans-serif; }
+  .tab-svg .tab-barline { stroke:#cbd5e1 !important; stroke-width:1.2px;
+    fill:none !important; }
+  .tab-svg .tab-measure-num { fill:#94a3b8 !important; stroke:none !important;
+    font:10px system-ui,sans-serif; }
+  .tab-svg .tab-chord { fill:#0284c7 !important; stroke:none !important;
+    font:800 11.5px system-ui,sans-serif; }
+  .tab-svg .tab-chord.active { fill:#0369a1 !important;
+    filter:drop-shadow(0 0 4px rgba(14,165,233,.55)); }
+  .tab-svg .tab-chord.next { fill:#7c3aed !important; }
+  .tab-svg .tab-sustain { stroke:#7dd3fc !important; stroke-width:2.2px !important;
+    stroke-linecap:round; fill:none !important; opacity:.7; }
+  .tab-svg .tab-sustain-cap { stroke:#38bdf8 !important; stroke-width:1.5px !important;
+    fill:none !important; opacity:.85; }
+  .tab-svg .tab-note .tab-hit { fill:transparent !important;
+    stroke:transparent !important; pointer-events:all; }
+  .tab-svg .tab-note .tab-note-chip,
+  .tab-svg .tab-note .tab-fret { pointer-events:none; }
+  .tab-svg .tab-note { transform-box:fill-box; transform-origin:center; }
+  .tab-svg .tab-note .tab-note-chip { fill:var(--fret-fill,#e0f2fe) !important;
+    stroke:var(--fret-stroke,#7dd3fc) !important; stroke-width:1px !important;
+    filter:drop-shadow(0 1px 1px rgba(15,23,42,.22)); }
+  .tab-svg .tab-note[data-fret="0"] .tab-note-chip {
+    stroke-dasharray:2 1.5; }
+  .tab-svg .tab-note .tab-note-depth { opacity:.34; pointer-events:none; }
+  .tab-svg .tab-note .tab-fret {
+    fill:var(--fret-text,#0f172a) !important; stroke:#ffffff !important;
+    stroke-width:1.2px !important; paint-order:stroke fill;
+    font:700 8px system-ui,sans-serif;
+  }
+  /* Fixed fret-depth legend: 45-degree fret ruler + color depth scale. */
+  .fret-legend { display:none; width:fit-content; margin:8px 0 0 auto;
+    background:#fff; border:1px solid #dbe2ea; border-radius:10px;
+    padding:4px 8px; box-shadow:0 2px 10px rgba(15,23,42,.08);
+    pointer-events:none; }
+  .fret-legend.show { display:block; }
+  body.embed .fret-legend { display:none !important; }
+  .fret-legend svg { display:block; width:340px; height:64px; }
+  .fret-legend .fret-legend-title { font:800 10px system-ui,sans-serif;
+    fill:#475569; }
+  .fret-legend .fret-legend-note { font:600 8.5px system-ui,sans-serif;
+    fill:#64748b; }
+  .fret-legend .fret-ruler-axis { stroke:#94a3b8; stroke-width:1; }
+  .fret-legend .fret-ruler-label { font:700 8px system-ui,sans-serif;
+    fill:#64748b; }
+  .fret-legend .fret-scale-label { font:600 8px system-ui,sans-serif;
+    fill:#64748b; }
+  .tab-svg .tab-note.playing .tab-fret {
+    fill:var(--play-color) !important; stroke:#ffffff !important;
+    filter:drop-shadow(0 0 5px var(--play-glow));
+  }
+  .tab-svg .tab-note.playing .tab-note-chip {
+    fill:#bae6fd !important; stroke:#0ea5e9 !important;
+  }
+  .tab-svg .tab-note.past .tab-fret { fill:#374151 !important; }
+  .tab-svg .tab-note.past .tab-note-chip { fill:#e5e7eb !important;
+    stroke:#cbd5e1 !important; }
+  .tab-svg .tab-note.selected .tab-fret {
+    fill:var(--play-color) !important; stroke:#ffffff !important;
+    filter:drop-shadow(0 0 6px var(--play-glow));
+  }
+  .tab-svg .tab-note.selected .tab-note-chip {
+    fill:#bae6fd !important; stroke:#0ea5e9 !important;
+    filter:drop-shadow(0 0 5px var(--play-glow));
+  }
+  .tab-svg .tab-note.selected.past .tab-fret { fill:#374151 !important; }
+  .tab-svg .tab-note.selected.past .tab-note-chip { fill:#e5e7eb !important;
+    stroke:#94a3b8 !important; }
+  .tab-svg .tab-note.plucking .tab-fret,
+  .tab-svg .tab-note.plucking .tab-note-chip {
+    animation:tab-note-pluck .46s cubic-bezier(.2,.8,.2,1);
+    transform-box:fill-box; transform-origin:center;
+  }
+  .tab-svg .tab-note.plucking .tab-fret { fill:var(--play-color) !important;
+    filter:drop-shadow(0 0 8px var(--play-glow)); }
+  @keyframes tab-note-pluck {
+    0% { transform:translateY(0) scale(1); }
+    28% { transform:translateY(-3px) scale(1.18) rotate(-4deg); }
+    58% { transform:translateY(1.6px) scale(.96) rotate(3deg); }
+    100% { transform:translateY(0) scale(1) rotate(0); }
+  }
+  .tab-svg .pluck-string-wave { fill:none; stroke:#38bdf8; stroke-width:1.6px;
+    stroke-linecap:round; pointer-events:none;
+    filter:drop-shadow(0 0 4px rgba(56,189,248,.8)); }
   /* embedded in the music client: same player, no page chrome */
   body.embed { background:#fff; }
   body.embed .wrap { max-width:none; margin:0; padding:0; }
@@ -179,18 +448,37 @@
   </div>
   <div class="shell" id="shell">
     <div id="track"></div>
+    <div id="trackLabels" role="group"></div>
     <div id="playhead"><div class="line"></div><div class="arrow"></div></div>
+    <div class="staff-progress" id="staffProgress" role="status" aria-live="polite">
+      <div class="staff-progress-card">
+        <div class="staff-progress-head">
+          <span class="staff-progress-title" id="staffProgressTitle"></span>
+          <span class="staff-progress-pct" id="staffProgressPct">0%</span>
+        </div>
+        <div class="staff-progress-stage" id="staffProgressStage"></div>
+        <div class="staff-progress-bar"><div class="staff-progress-fill" id="staffProgressFill"></div></div>
+        <div class="staff-progress-steps" id="staffProgressSteps">
+          <span class="staff-progress-step" data-stage="download"><i></i><span data-i18n="staff.progress.download">下载</span></span>
+          <span class="staff-progress-step" data-stage="draw"><i></i><span data-i18n="staff.progress.draw">绘制</span></span>
+          <span class="staff-progress-step" data-stage="post"><i></i><span data-i18n="staff.progress.post">后处理</span></span>
+        </div>
+      </div>
+    </div>
   </div>
+  <div class="fret-legend" id="fretLegend" aria-hidden="true"></div>
   <div class="controls">
     <button id="playBtn" class="primary" data-i18n="staff.play">▶ 播放</button>
     <button id="replayBtn" data-i18n="staff.replay">↻ 重新播放</button>
     <button id="stopBtn" data-i18n="staff.stop">■ 停止</button>
     <span id="timeLabel">0:00 / 1:00</span>
+    <span id="harmonyInfo" class="harmony-info"></span>
     <span id="noteInfo" class="note-info"></span>
     <span class="hint" data-i18n="staff.clickHint">点击音符：选中并试听</span>
   </div>
   <details class="bass-details" id="bassDetails" open style="display:none">
-    <summary><span data-i18n="staff.bassDetails">Bass line details</span> <span class="bass-count" id="bassCount"></span></summary>
+    <summary><span id="detailTitle" data-i18n="staff.bassDetails">Bass line details</span> <span class="bass-count" id="bassCount"></span></summary>
+    <div class="detail-tabs" id="detailTabs" style="display:none"></div>
     <div class="bass-legend" id="bassLegend"></div>
     <div class="bass-table-wrap">
       <table class="bass-table" id="bassTable"></table>
@@ -210,20 +498,31 @@
   const params = new URLSearchParams(location.search);
   const shell = document.getElementById('shell');
   const track = document.getElementById('track');
+  const trackLabels = document.getElementById('trackLabels');
   const playhead = document.getElementById('playhead');
+  const staffProgress = document.getElementById('staffProgress');
+  const staffProgressTitle = document.getElementById('staffProgressTitle');
+  const staffProgressPct = document.getElementById('staffProgressPct');
+  const staffProgressStage = document.getElementById('staffProgressStage');
+  const staffProgressFill = document.getElementById('staffProgressFill');
   const audio = document.getElementById('audio');
   const playBtn = document.getElementById('playBtn');
   const replayBtn = document.getElementById('replayBtn');
   const stopBtn = document.getElementById('stopBtn');
   const timeLabel = document.getElementById('timeLabel');
+  const harmonyInfo = document.getElementById('harmonyInfo');
   const noteInfo = document.getElementById('noteInfo');
   const modeInfo = document.getElementById('modeInfo');
   const metricsBox = document.getElementById('metrics');
   const laneLegend = document.getElementById('laneLegend');
   const bassBox = document.getElementById('bassDetails');
+  const detailTitle = document.getElementById('detailTitle');
+  const detailTabs = document.getElementById('detailTabs');
   const bassCount = document.getElementById('bassCount');
   const bassLegend = document.getElementById('bassLegend');
   const bassTable = document.getElementById('bassTable');
+  let detailActiveKey = '';
+  let detailGroups = [];
   const errorBox = document.getElementById('error');
   const pageTitle = document.getElementById('pageTitle');
   const pageSub = document.getElementById('pageSub');
@@ -231,6 +530,7 @@
   const modebar = document.getElementById('modebar');
   const session = params.get('session') || 'e58dd3f11a2f';
   const explicitMode = params.get('mode');
+  const explicitView = params.get('view');
   const embed = params.get('embed') === '1';
   const tr = (key, vars) => (window.VeloxI18n
     ? window.VeloxI18n.t(key, vars) : key);
@@ -238,17 +538,41 @@
     ? window.VeloxI18n.init() : Promise.resolve('zh');
   if (embed) document.body.classList.add('embed');
 
-  let mode = (explicitMode === 'a' || explicitMode === 'b' ||
-              explicitMode === 'sheet') ? explicitMode : 'a';
+  const SUPPORTED_MODES = ['a', 'b', 'sheet', 'guitar', 'studio',
+                           'piano_bytedance'];
+  let mode = SUPPORTED_MODES.includes(explicitMode) ? explicitMode : 'a';
+  let guitarView = explicitView === 'abc' ? 'abc' : 'tab';
   let data = null, parts = [], notes = [], duration = 60;
   let bars = 0, barSeconds = 1;
   let startX = 0, anchors = [];
+  let timeLayoutReflowed = false;
   let scrollX = 0, stopped = true;
+  let gutterPx = 0;
+  let loadSeq = 0;
   let lastActive = new Set(), lastPast = new Set();
   let lastPost = 0;
   let selectedGroup = null;
   let groupMeta = new WeakMap();
   let auditionCtx = null;
+  let studioChordEls = [];
+  let lastHarmonyText = '';
+  let lastHarmonyActive = '';
+  let lastHarmonyNext = '';
+  const STEM_MUTE_KEYS = ['piano', 'guitar', 'bass', 'drums'];
+  let mutedTracks = new Set();
+  let stemPlayers = {};
+  let lastStemSync = 0;
+  let stemModeActive = false;
+  let muteApplySeq = 0;
+  const STUDIO_TRACK_PAD = 10;
+  const STUDIO_ROW_GAP = 10;
+  const STUDIO_ROW_ORDER = ['vocal', 'piano', 'guitar', 'bass', 'drums',
+                            'electronic'];
+  const PROGRESS_STAGES = ['download', 'draw', 'post'];
+  const progressStepEls = staffProgress
+    ? Array.from(staffProgress.querySelectorAll('.staff-progress-step')) : [];
+  let currentProgressStage = -1;
+  const NS = 'http://www.w3.org/2000/svg';
 
   const fmt = value => {
     const seconds = Math.max(0, Math.floor(value || 0));
@@ -277,6 +601,491 @@
       notify('velox-staff-height', {height});
     });
   };
+
+  // Let the browser paint the progress overlay before the next heavy stage.
+  const nextFrame = () => new Promise(resolve =>
+    requestAnimationFrame(resolve));
+  const yieldForPaint = () => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+  function applyProgressLabels() {
+    const labels = {
+      download: tr('staff.progress.download'),
+      draw: tr('staff.progress.draw'),
+      post: tr('staff.progress.post'),
+    };
+    for (const step of progressStepEls) {
+      const label = step.querySelector('span');
+      if (label) label.textContent = labels[step.dataset.stage] || '';
+    }
+  }
+
+  function setProgress(stage, pct, detail, indeterminate) {
+    if (!staffProgress) return;
+    staffProgress.classList.add('show');
+    staffProgress.classList.toggle('indeterminate', Boolean(indeterminate));
+    staffProgress.dataset.stage = stage || '';
+    if (staffProgressTitle) {
+      staffProgressTitle.textContent = tr('staff.progress.title');
+    }
+    const value = Math.max(0, Math.min(100, Number(pct) || 0));
+    if (staffProgressFill) staffProgressFill.style.width = value + '%';
+    if (staffProgressPct) {
+      staffProgressPct.textContent = Math.round(value) + '%';
+    }
+    if (staffProgressStage) staffProgressStage.textContent = detail || '';
+    const stageIndex = stage === 'done' ? PROGRESS_STAGES.length
+      : PROGRESS_STAGES.indexOf(stage);
+    for (const step of progressStepEls) {
+      const own = PROGRESS_STAGES.indexOf(step.dataset.stage);
+      const active = own >= 0 && own === stageIndex;
+      step.classList.toggle('active', active);
+      step.classList.toggle('done', stageIndex > own);
+    }
+    currentProgressStage = stage;
+  }
+
+  function hideProgress() {
+    if (!staffProgress) return;
+    staffProgress.classList.remove('show', 'indeterminate');
+    delete staffProgress.dataset.stage;
+    currentProgressStage = -1;
+  }
+
+  function formatKb(bytes) {
+    const kb = Math.max(0, Number(bytes) || 0) / 1024;
+    if (kb >= 1024) return (kb / 1024).toFixed(1) + ' MB';
+    return (kb >= 100 ? Math.round(kb) : kb.toFixed(1)) + ' KB';
+  }
+
+  async function fetchJsonWithProgress(url, onProgress) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      let detail = 'data HTTP ' + response.status;
+      try {
+        detail = (await response.json()).detail || detail;
+      } catch (e) { /* keep HTTP status */ }
+      throw new Error(detail);
+    }
+    if (!onProgress || !response.body || !response.body.getReader) {
+      return response.json();
+    }
+    const total = Number(response.headers.get('Content-Length')) || 0;
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    onProgress(0, total);
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      chunks.push(value);
+      received += value.byteLength || value.length || 0;
+      onProgress(received, total);
+    }
+    if (!chunks.length) return JSON.parse('{}');
+    const merged = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      const view = chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk);
+      merged.set(view, offset);
+      offset += view.byteLength;
+    }
+    onProgress(received, total || received);
+    return JSON.parse(new TextDecoder('utf-8').decode(merged));
+  }
+
+  function studioTrackKey(name) {
+    const lower = String(name || '').trim().toLowerCase();
+    if (lower === 'rh' || lower === 'lh' || lower === 'piano') return 'piano';
+    if (lower === 'vocal' || lower === 'vocals') return 'vocal';
+    if (lower === 'guitar') return 'guitar';
+    if (lower === 'bass') return 'bass';
+    if (lower === 'drums') return 'drums';
+    if (lower === 'electronic') return 'electronic';
+    return lower || 'track';
+  }
+
+  function studioRowRank(key) {
+    const index = STUDIO_ROW_ORDER.indexOf(key);
+    return index < 0 ? STUDIO_ROW_ORDER.length : index;
+  }
+
+  const DRUM_LANE_ORDER = ['kick', 'snare', 'open_hat', 'closed_hat', 'crash'];
+  const DRUM_LANE_I18N = {
+    kick: 'staff.drum.kick', snare: 'staff.drum.snare',
+    open_hat: 'staff.drum.openHat', closed_hat: 'staff.drum.closedHat',
+    crash: 'staff.drum.crash',
+  };
+  const DRUM_MIDI_LANES = {36: 'kick', 38: 'snare', 42: 'closed_hat',
+                          46: 'open_hat', 49: 'crash'};
+  let focusedTrackKey = '';
+  let focusedDrumLane = '';
+
+  function dedupeGuitarRows(rows) {
+    const out = [];
+    for (const raw of rows || []) {
+      if (!raw) continue;
+      const start = Number(raw.start) || 0;
+      const pitch = Math.round(Number(raw.pitch));
+      if (!Number.isFinite(pitch)) continue;
+      let merged = false;
+      for (let i = out.length - 1; i >= 0 && i >= out.length - 80; i--) {
+        const other = out[i];
+        if (Math.round(Number(other.pitch)) === pitch &&
+            Math.abs((Number(other.start) || 0) - start) <= 0.075) {
+          const oldEnd = Number(other.end) || Number(other.start) || 0;
+          const newEnd = Number(raw.end) || start;
+          if (newEnd > oldEnd) {
+            other.end = newEnd;
+            other.duration = Math.max(0.04, newEnd - (Number(other.start) || 0));
+          }
+          merged = true;
+          break;
+        }
+      }
+      if (!merged) out.push(Object.assign({}, raw));
+    }
+    out.sort((a, b) => (Number(a.start) || 0) - (Number(b.start) || 0) ||
+      (Number(a.pitch) || 0) - (Number(b.pitch) || 0));
+    return out;
+  }
+
+  // Guitar/Bass are the plucked-string family.  Older stored studio bundles
+  // layered generated chord arpeggios into the guitar lane (8+ low fret
+  // numbers per bar that looked like bass bleed); drop that filler whenever
+  // real guitar notes exist or the stems are authoritative.
+  function studioGuitarNotes(source) {
+    const d = source || data;
+    const lanes = (d && d.lanes) || {};
+    const raw = Array.isArray(lanes.guitar) ? lanes.guitar.filter(Boolean) : [];
+    if (!raw.length) return [];
+    const isGenerated = row =>
+      String((row && row.source) || '').trim().toLowerCase() ===
+      'generated-chords';
+    const recognized = raw.filter(row => !isGenerated(row));
+    const stems = (d && d.stems) || {};
+    const hasStems = Boolean(stems && Object.keys(stems).length);
+    const selected = recognized.length ? recognized
+      : (hasStems ? [] : raw);
+    return dedupeGuitarRows(selected);
+  }
+
+  function drumLaneOf(value) {
+    const text = String(value || '').trim().toLowerCase();
+    if (DRUM_LANE_ORDER.includes(text)) return text;
+    const midi = Number(value);
+    return DRUM_MIDI_LANES[midi] || '';
+  }
+
+  function drumLaneCounts(drums) {
+    const counts = {};
+    for (const lane of DRUM_LANE_ORDER) counts[lane] = 0;
+    for (const ev of (drums && drums.events) || []) {
+      const lane = drumLaneOf(ev && (ev.lane || ev.midi));
+      if (lane) counts[lane] += 1;
+    }
+    return counts;
+  }
+
+  function drumLaneLabel(lane) {
+    return tr(DRUM_LANE_I18N[lane] || '');
+  }
+
+  function measureAbcContent(svg) {
+    const wrap = svg && svg.querySelector('.abcjs-staff-wrapper');
+    let maxX = 0;
+    if (wrap) {
+      try {
+        const box = wrap.getBBox();
+        if (box && Number.isFinite(box.x + box.width)) {
+          maxX = Math.max(maxX, box.x + box.width);
+        }
+      } catch (e) { /* ignore */ }
+      for (const child of wrap.children) {
+        try {
+          const box = child.getBBox();
+          if (box && (box.width || box.height)) {
+            maxX = Math.max(maxX, box.x + box.width);
+          }
+        } catch (e) { /* ignore */ }
+      }
+    }
+    if (!maxX && svg) {
+      try {
+        const box = svg.getBBox();
+        if (box && Number.isFinite(box.x + box.width)) {
+          maxX = box.x + box.width;
+        }
+      } catch (e) { /* ignore */ }
+    }
+    return Math.max(800, Math.ceil((maxX || 2400) + 32));
+  }
+
+  // Split ABCJS's single SVG into per-track row SVGs. Each row keeps the
+  // original x coordinates (so the playhead and custom rows stay aligned)
+  // and crops its vertical viewBox to the voices it contains.
+  function splitStudioAbcSvg(rawSvg, partNames, contentWidth, skipGuitarAbc) {
+    if (!rawSvg) return [];
+    const wrap = rawSvg.querySelector('.abcjs-staff-wrapper');
+    if (!wrap) {
+      rawSvg.remove();
+      return [];
+    }
+    const byVoice = new Map();
+    for (const child of Array.from(wrap.children)) {
+      const cls = child.getAttribute('class') || '';
+      const match = cls.match(/(?:^|\s)abcjs-v(\d+)(?:\s|$)/);
+      if (!match) continue;
+      const index = Number(match[1]);
+      if (!byVoice.has(index)) byVoice.set(index, []);
+      byVoice.get(index).push(child);
+    }
+    const names = partNames || [];
+    const groups = new Map();
+    for (const [voiceIndex, elements] of byVoice) {
+      const partName = names[voiceIndex] ||
+        (voiceIndex === 0 ? 'RH' : voiceIndex === 1 ? 'LH'
+          : voiceIndex === 2 ? 'Bass' : 'Voice ' + (voiceIndex + 1));
+      const key = studioTrackKey(partName);
+      if (skipGuitarAbc && key === 'guitar') continue;
+      if (!groups.has(key)) {
+        groups.set(key, {
+          key, label: partName, voices: [], elements: [],
+        });
+      }
+      const group = groups.get(key);
+      group.voices.push(voiceIndex);
+      group.elements.push(...elements);
+    }
+    const styleEls = Array.from(rawSvg.children).filter(
+      child => child.tagName && child.tagName.toLowerCase() === 'style');
+    const rows = [];
+    for (const group of groups.values()) {
+      let minY = Infinity, maxY = -Infinity;
+      for (const el of group.elements) {
+        try {
+          const box = el.getBBox();
+          if (!box || (!box.width && !box.height)) continue;
+          minY = Math.min(minY, box.y);
+          maxY = Math.max(maxY, box.y + box.height);
+        } catch (e) { /* ignore */ }
+      }
+      if (!Number.isFinite(minY) || !Number.isFinite(maxY)) continue;
+      const top = Math.floor(minY) - 10;
+      const bottom = Math.ceil(maxY) + 14;
+      const height = Math.max(64, bottom - top);
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('xmlns', NS);
+      svg.setAttribute('class',
+        'studio-row abc-row studio-row-' + group.key);
+      svg.setAttribute('width', String(contentWidth));
+      svg.setAttribute('height', String(height));
+      svg.setAttribute('viewBox',
+        '0 ' + top + ' ' + contentWidth + ' ' + height);
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', group.label);
+      svg.setAttribute('data-track', group.key);
+      const background = document.createElementNS(NS, 'rect');
+      background.setAttribute('x', '0');
+      background.setAttribute('y', String(top));
+      background.setAttribute('width', String(contentWidth));
+      background.setAttribute('height', String(height));
+      background.setAttribute('fill', '#ffffff');
+      svg.appendChild(background);
+      for (const styleEl of styleEls) {
+        svg.appendChild(styleEl.cloneNode(true));
+      }
+      for (const el of group.elements) svg.appendChild(el);
+      rows.push({
+        key: group.key,
+        label: group.label,
+        svg,
+        height,
+        voices: group.voices,
+        renderedCount: group.elements.filter(
+          el => el.classList && el.classList.contains('abcjs-note')).length,
+      });
+    }
+    rawSvg.remove();
+    return rows;
+  }
+
+  function studioLabelInfo(row) {
+    const count = Number.isFinite(Number(row.count)) ? Number(row.count) : 0;
+    switch (row.key) {
+      case 'vocal':
+        return {name: tr('staff.track.vocal'),
+                meta: tr('staff.track.notes', {count})};
+      case 'piano':
+        return {name: tr('staff.track.piano'),
+                meta: tr('staff.track.pianoMeta', {count})};
+      case 'guitar':
+        return {name: tr('staff.track.guitar'),
+                meta: tr('staff.track.guitarMeta', {count})};
+      case 'bass':
+        return {name: tr('staff.track.bass'),
+                meta: tr('staff.track.bassMeta', {count})};
+      case 'drums':
+        return {name: tr('staff.track.drums'),
+                meta: tr('staff.track.drumsMeta', {count})};
+      case 'electronic':
+        return {name: tr('staff.track.electronic'),
+                meta: tr('staff.track.notes', {count})};
+      default:
+        return {name: row.label || row.key,
+                meta: tr('staff.track.notes', {count})};
+    }
+  }
+
+  function renderStudioTrackLabels(rows) {
+    if (!trackLabels) return 0;
+    trackLabels.innerHTML = '';
+    trackLabels.setAttribute('aria-label', tr('staff.track.groupAria'));
+    if (!rows.length) return 0;
+    focusedTrackKey = '';
+    focusedDrumLane = '';
+    let top = STUDIO_TRACK_PAD;
+    for (const row of rows) {
+      const info = studioLabelInfo(row);
+      row.svg.setAttribute('aria-label',
+        tr('staff.track.aria', {name: info.name}));
+      const label = document.createElement('div');
+      label.className = 'track-label';
+      label.dataset.track = row.key;
+      label.dataset.family = (row.key === 'guitar' || row.key === 'bass')
+        ? 'plucked' : (row.key === 'drums' ? 'percussion' : 'keys');
+      label.style.top = top + 'px';
+      label.style.height = row.height + 'px';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'track-label-btn';
+      btn.dataset.track = row.key;
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label',
+        tr('staff.track.aria', {name: info.name}));
+      btn.innerHTML = '<span class="track-label-name">' +
+        '<span class="track-label-dot"></span>' +
+        '<span class="track-label-name-text">' + escapeHtml(info.name) +
+        '</span></span><span class="track-label-meta">' +
+        escapeHtml(info.meta) + '</span>';
+      label.appendChild(btn);
+      if (row.key === 'drums' && data && data.drums) {
+        const counts = drumLaneCounts(data.drums);
+        label.classList.add('has-drum-lanes');
+        const lanes = document.createElement('div');
+        lanes.className = 'drum-lanes';
+        for (const lane of DRUM_LANE_ORDER) {
+          const laneBtn = document.createElement('button');
+          laneBtn.type = 'button';
+          laneBtn.className = 'drum-lane-btn';
+          laneBtn.dataset.lane = lane;
+          laneBtn.setAttribute('aria-pressed', 'false');
+          laneBtn.setAttribute('aria-label',
+            tr('staff.track.drumLaneAria', {name: drumLaneLabel(lane)}));
+          laneBtn.innerHTML = '<span class="drum-lane-name">' +
+            escapeHtml(drumLaneLabel(lane)) +
+            '</span><span class="drum-lane-count">' +
+            String(counts[lane] || 0) + '</span>';
+          lanes.appendChild(laneBtn);
+        }
+        label.appendChild(lanes);
+      }
+      trackLabels.appendChild(label);
+      top += row.height + STUDIO_ROW_GAP;
+    }
+    return STUDIO_TRACK_PAD * 2 +
+      rows.reduce((sum, row) => sum + row.height, 0) +
+      STUDIO_ROW_GAP * Math.max(0, rows.length - 1);
+  }
+
+  function clearTrackFocus() {
+    focusedTrackKey = '';
+    if (!trackLabels) return;
+    for (const label of trackLabels.querySelectorAll('.track-label')) {
+      label.classList.remove('active');
+      const btn = label.querySelector('.track-label-btn');
+      if (btn) btn.setAttribute('aria-pressed', 'false');
+    }
+    if (track) {
+      for (const row of track.querySelectorAll('.studio-row.track-focus')) {
+        row.classList.remove('track-focus');
+      }
+    }
+  }
+
+  function setTrackFocus(key) {
+    const active = focusedTrackKey !== key;
+    clearTrackFocus();
+    if (!active) return;
+    focusedTrackKey = key;
+    const label = trackLabels &&
+      trackLabels.querySelector('.track-label[data-track="' + key + '"]');
+    const btn = label && label.querySelector('.track-label-btn');
+    const row = track &&
+      track.querySelector('.studio-row[data-track="' + key + '"]');
+    if (label) label.classList.add('active');
+    if (btn) btn.setAttribute('aria-pressed', 'true');
+    if (row) row.classList.add('track-focus');
+  }
+
+  function setDrumLaneFocus(lane) {
+    const next = focusedDrumLane === lane ? '' : lane;
+    focusedDrumLane = next;
+    if (trackLabels) {
+      for (const btn of trackLabels.querySelectorAll('.drum-lane-btn')) {
+        btn.setAttribute('aria-pressed',
+          btn.dataset.lane === next ? 'true' : 'false');
+      }
+    }
+    const svg = track &&
+      track.querySelector('.drum-svg[data-track="drums"]');
+    if (svg) {
+      if (next) svg.setAttribute('data-lane-focus', next);
+      else svg.removeAttribute('data-lane-focus');
+      for (const group of svg.querySelectorAll('.drum-note')) {
+        group.classList.toggle('lane-dimmed',
+          Boolean(next) && group.dataset.lane !== next);
+      }
+    }
+  }
+
+  function clearStudioLayout() {
+    shell.classList.remove('has-tracks');
+    track.classList.remove('studio-track');
+    track.style.removeProperty('overflow');
+    track.style.removeProperty('height');
+    if (trackLabels) trackLabels.innerHTML = '';
+    focusedTrackKey = '';
+    focusedDrumLane = '';
+    studioChordEls = [];
+    lastHarmonyText = '';
+    lastHarmonyActive = '';
+    lastHarmonyNext = '';
+    if (harmonyInfo) {
+      harmonyInfo.textContent = '';
+      harmonyInfo.style.display = 'none';
+    }
+    gutterPx = 0;
+  }
+
+  function applyStudioLayout(rows) {
+    if (!rows.length) {
+      clearStudioLayout();
+      shell.style.height = '300px';
+      return;
+    }
+    const totalHeight = renderStudioTrackLabels(rows);
+    shell.classList.add('has-tracks');
+    track.classList.add('studio-track');
+    // ABCJS pins the target container to the height of its single SVG and
+    // clips overflow; each studio track is now its own row, so let the
+    // container grow to hold every stacked row.
+    track.style.removeProperty('overflow');
+    track.style.removeProperty('height');
+    gutterPx = parseFloat(getComputedStyle(track).left) || 0;
+    shell.style.height = Math.ceil(totalHeight) + 'px';
+  }
 
   function collectNotes(staff) {
     // Return one entry per *onset*, tagged with the printed measure number.
@@ -332,29 +1141,253 @@
     return null;
   }
 
+  // ABCJS lays measures out with widths that depend on note density.  Mapping
+  // performance time onto those uneven notehead/barline anchors made the
+  // playhead speed up and slow down mid-song.  Instead, keep a strictly linear
+  // time -> x timeline and reflow each ABC measure horizontally from its
+  // printed bounds to the linear time bounds (bars stay aligned, cursor speed
+  // is constant).  Custom rows (guitar TAB / drums) already place everything
+  // with xAtTime(), so they line up with the same linear axis.
+  function reflowAbcTimeLayout(rootOrRows) {
+    timeLayoutReflowed = false;
+    if (!rootOrRows) return;
+    const rows = Array.isArray(rootOrRows) ? rootOrRows.filter(Boolean) : [];
+    const singleSvg = rows.length ? null : (
+      rootOrRows.closest && rootOrRows.closest('svg')
+        ? rootOrRows.closest('svg') : rootOrRows);
+    const mainSvg = rows.length ? rows[0] : singleSvg;
+    if (!mainSvg || !mainSvg.querySelector) return;
+    const containers = [];
+    if (rows.length) {
+      for (const row of rows) containers.push(row);
+    } else {
+      const wrapper = singleSvg.querySelector('.abcjs-staff-wrapper') ||
+        singleSvg;
+      if (wrapper) containers.push(wrapper);
+    }
+    if (!containers.length) return;
+    const firstStaff = mainSvg.querySelector('.abcjs-staff');
+    if (!firstStaff) return;
+    const firstVoiceClass = Array.from(firstStaff.classList || [])
+      .find(cls => /^abcjs-v\d+$/.test(cls));
+    const extras = Array.from(mainSvg.querySelectorAll(
+      '.abcjs-clef, .abcjs-key-signature, .abcjs-time-signature'));
+    const scopedExtras = firstVoiceClass
+      ? extras.filter(el => el.classList.contains(firstVoiceClass)) : extras;
+    const chosenExtras = scopedExtras.length ? scopedExtras : extras;
+    let startXUser = 0;
+    for (const extra of chosenExtras) {
+      try {
+        const box = extra.getBBox();
+        startXUser = Math.max(startXUser, box.x + box.width);
+      } catch (e) { /* ignore */ }
+    }
+    const topLine = firstStaff.querySelector('.abcjs-top-line');
+    let staffLeft = 0, staffRight = 0;
+    if (topLine) {
+      try {
+        const box = topLine.getBBox();
+        staffLeft = box.x;
+        staffRight = box.x + box.width;
+      } catch (e) { /* ignore */ }
+    }
+    if (!startXUser) startXUser = staffLeft;
+    if (!startXUser) return;
+    const barByMeasure = new Map();
+    for (const container of containers) {
+      for (const bar of container.querySelectorAll('.abcjs-bar')) {
+        if (firstVoiceClass && !bar.classList.contains(firstVoiceClass)) {
+          continue;
+        }
+        const measure = measureOf(bar);
+        if (measure === null) continue;
+        try {
+          const box = bar.getBBox();
+          const x = box.x + box.width / 2;
+          if (!barByMeasure.has(measure) ||
+              x > barByMeasure.get(measure)) {
+            barByMeasure.set(measure, x);
+          }
+        } catch (e) { /* ignore */ }
+      }
+    }
+    if (!barByMeasure.size) return;
+    const measures = (data && Array.isArray(data.measures)) ? data.measures : [];
+    const maxBarIndex = Math.max(...barByMeasure.keys());
+    const measureCount = Math.max(measures.length, maxBarIndex + 1,
+      Number(data && data.bars) || 0);
+    if (!measureCount) return;
+    const origBars = new Array(measureCount).fill(null);
+    for (const [index, x] of barByMeasure) {
+      if (index >= 0 && index < measureCount) origBars[index] = x;
+    }
+    // Fill missing barlines monotonically (rare: hidden/merged empty bars).
+    let lastKnown = startXUser;
+    for (let i = 0; i < measureCount; i++) {
+      if (!Number.isFinite(origBars[i])) {
+        let nextKnown = null;
+        for (let j = i + 1; j < measureCount; j++) {
+          if (Number.isFinite(origBars[j])) { nextKnown = origBars[j]; break; }
+        }
+        origBars[i] = nextKnown !== null
+          ? lastKnown + (nextKnown - lastKnown) /
+            Math.max(1, measureCount - i)
+          : Math.max(staffRight, lastKnown + 1);
+      }
+      if (origBars[i] < lastKnown) origBars[i] = lastKnown;
+      lastKnown = origBars[i];
+    }
+    const timelineEndUser = Math.max(origBars[measureCount - 1],
+      startXUser + 1);
+    if (!(duration > 0)) return;
+    const xAtUser = time => {
+      const t = Math.max(0, Math.min(duration, Number(time) || 0));
+      return startXUser + (t / duration) * (timelineEndUser - startXUser);
+    };
+    const trackBox = track.getBoundingClientRect();
+    const svgBox = mainSvg.getBoundingClientRect();
+    let scaleX = 1;
+    try {
+      const ctm = mainSvg.getScreenCTM();
+      scaleX = Math.hypot(ctm.a, ctm.b) || 1;
+    } catch (e) {
+      scaleX = (svgBox.width / Math.max(1, Number(mainSvg.getAttribute('width')) || svgBox.width)) || 1;
+    }
+    const leftOffset = svgBox.left - trackBox.left;
+    startX = leftOffset + startXUser * scaleX;
+    anchors = [
+      {t: 0, x: startX},
+      {t: duration, x: leftOffset + timelineEndUser * scaleX},
+    ];
+    const intervals = [];
+    for (let i = 0; i < measureCount; i++) {
+      const origStart = i === 0 ? startXUser : origBars[i - 1];
+      const origEnd = origBars[i];
+      let ts = null, te = null;
+      const measure = measures[i];
+      if (measure && Number.isFinite(Number(measure.start)) &&
+          Number.isFinite(Number(measure.end))) {
+        ts = Number(measure.start);
+        te = Number(measure.end);
+      }
+      if (ts === null || te === null || te <= ts) {
+        ts = i * duration / measureCount;
+        te = (i + 1) * duration / measureCount;
+      }
+      if (origEnd - origStart < 0.5) { intervals[i] = null; continue; }
+      const targetStart = xAtUser(ts);
+      const targetEnd = xAtUser(te);
+      if (!(targetEnd > targetStart + 0.01)) {
+        intervals[i] = null; continue;
+      }
+      const scale = (targetEnd - targetStart) / (origEnd - origStart);
+      intervals[i] = {
+        origStart, origEnd, targetStart, targetEnd,
+        scale: Math.max(0.15, Math.min(5, scale)),
+      };
+    }
+    const updateStaffLines = staffGroup => {
+      for (const path of staffGroup.querySelectorAll('path')) {
+        const d = path.getAttribute('d') || '';
+        const match = d.match(
+          /^M\s*(-?[\d.]+)\s+(-?[\d.]+)\s*L\s*(-?[\d.]+)\s+(-?[\d.]+)\s*L\s*(-?[\d.]+)\s+(-?[\d.]+)\s*L\s*(-?[\d.]+)\s+(-?[\d.]+)/);
+        if (!match) continue;
+        const x1 = Number(match[1]);
+        const y1 = match[2];
+        const y2 = match[6];
+        path.setAttribute('d',
+          'M ' + x1 + ' ' + y1 + ' L ' + timelineEndUser + ' ' + y1 +
+          ' L ' + timelineEndUser + ' ' + y2 + ' L ' + x1 + ' ' + y2 + ' z');
+      }
+    };
+    const applyContainer = container => {
+      for (const el of Array.from(container.children)) {
+        if (!el || el.nodeType !== 1) continue;
+        const tag = el.tagName ? el.tagName.toLowerCase() : '';
+        if (tag === 'style' || tag === 'defs' || tag === 'title' ||
+            tag === 'desc') continue;
+        const cls = el.getAttribute('class') || '';
+        if (tag === 'rect' && !cls) continue;
+        if (el.classList && el.classList.contains('abcjs-staff')) {
+          updateStaffLines(el);
+          continue;
+        }
+        if (el.classList && (
+            el.classList.contains('abcjs-staff-extra') ||
+            el.classList.contains('abcjs-tempo') ||
+            el.classList.contains('abcjs-voice-name'))) {
+          continue;
+        }
+        let interval = null;
+        const measureIndex = measureOf(el);
+        if (measureIndex !== null && measureIndex < intervals.length) {
+          interval = intervals[measureIndex];
+        }
+        if (!interval && el.getBBox) {
+          try {
+            const box = el.getBBox();
+            if (box && (box.width || box.height)) {
+              const cx = box.x + box.width / 2;
+              interval = intervals.find(item =>
+                item && cx >= item.origStart - 1 &&
+                cx <= item.origEnd + 1) || null;
+            }
+          } catch (e) { /* ignore */ }
+        }
+        if (!interval) continue;
+        const scale = interval.scale;
+        if (!Number.isFinite(scale) || scale <= 0) continue;
+        const tx = interval.targetStart - scale * interval.origStart;
+        const prev = el.getAttribute('transform');
+        el.setAttribute('transform',
+          'translate(' + tx.toFixed(4) + ' 0) scale(' +
+          scale.toFixed(4) + ' 1)' + (prev ? ' ' + prev : ''));
+      }
+    };
+    for (const container of containers) applyContainer(container);
+    timeLayoutReflowed = true;
+  }
+
   function buildTimeMap(staves) {
+    if (timeLayoutReflowed && anchors.length) return;
     const trackBox = track.getBoundingClientRect();
     const barX = new Map();
     const firstStaff = track.querySelector('.abcjs-staff');
+    const firstVoiceClass = firstStaff
+      ? Array.from(firstStaff.classList || [])
+          .find(cls => /^abcjs-v\d+$/.test(cls))
+      : null;
     if (firstStaff) {
-      for (const bar of firstStaff.querySelectorAll('.abcjs-bar')) {
-        const measure = measureOf(bar);
-        if (measure === null) continue;
-        const box = bar.getBoundingClientRect();
-        barX.set(measure, box.left - trackBox.left);
+      const scope = firstStaff.closest('.abcjs-staff-wrapper') ||
+        firstStaff.closest('svg') || firstStaff.parentElement;
+      if (scope) {
+        for (const bar of scope.querySelectorAll('.abcjs-bar')) {
+          if (firstVoiceClass && !bar.classList.contains(firstVoiceClass)) {
+            continue;
+          }
+          const measure = measureOf(bar);
+          if (measure === null) continue;
+          const box = bar.getBoundingClientRect();
+          barX.set(measure, box.left - trackBox.left);
+        }
       }
     }
 
     // Start of the first measure: just right of clef/key/time-signature.
     // ABCJS keeps those glyphs as siblings of the .abcjs-staff group, inside
-    // .abcjs-staff-wrapper, so query the wrapper rather than the staff line.
+    // .abcjs-staff-wrapper (or inside a split studio row SVG).
     startX = 0;
-    const wrapper = firstStaff &&
-      (firstStaff.closest('.abcjs-staff-wrapper') ||
-       firstStaff.parentElement);
+    const wrapper = firstStaff && (
+      firstStaff.closest('.abcjs-staff-wrapper') ||
+      firstStaff.closest('svg') || firstStaff.parentElement);
     if (wrapper) {
-      for (const extra of wrapper.querySelectorAll(
-          '.abcjs-clef, .abcjs-key-signature, .abcjs-time-signature')) {
+      const extras = Array.from(wrapper.querySelectorAll(
+        '.abcjs-clef, .abcjs-key-signature, .abcjs-time-signature'));
+      const scoped = firstVoiceClass
+        ? extras.filter(el => el.classList.contains(firstVoiceClass))
+        : extras;
+      const candidates = scoped.length ? scoped : extras;
+      for (const extra of candidates) {
         const box = extra.getBoundingClientRect();
         startX = Math.max(startX, box.right - trackBox.left);
       }
@@ -558,6 +1591,11 @@
       const on = active.has(note);
       if (lastActive.has(note) !== on) {
         for (const el of note.elements) el.classList.toggle('playing', on);
+        if (on && isPlaying && note.group && note.group.closest &&
+            note.group.closest('.tab-svg') &&
+            String(note.part || '').toLowerCase() === 'guitar') {
+          pluckTabNote(note.group, note);
+        }
       }
       const done = past.has(note);
       if (lastPast.has(note) !== done) {
@@ -568,12 +1606,102 @@
     lastPast = past;
   }
 
+  function harmonyRuns() {
+    if (!data) return [];
+    let raw = [];
+    if (mode === 'studio' && Array.isArray(data.chords)) raw = data.chords;
+    else if (mode === 'guitar' && data.tab && Array.isArray(data.tab.chords)) {
+      raw = data.tab.chords;
+    }
+    const segs = raw
+      .filter(chord => chord && (chord.name || chord.label) &&
+        Number.isFinite(Number(chord.start)))
+      .map(chord => {
+        const start = Number(chord.start);
+        const endValue = Number(chord.end);
+        return {
+          name: String(chord.name || chord.label),
+          start,
+          end: Number.isFinite(endValue) ? endValue : null,
+        };
+      })
+      .sort((a, b) => a.start - b.start);
+    const runs = [];
+    for (const seg of segs) {
+      const last = runs[runs.length - 1];
+      if (last && last.name === seg.name) {
+        if (seg.end !== null) {
+          last.end = last.end === null ? seg.end : Math.max(last.end, seg.end);
+        }
+      } else {
+        runs.push({name: seg.name, start: seg.start, end: seg.end});
+      }
+    }
+    return runs;
+  }
+
+  function updateHarmony(time) {
+    const runs = harmonyRuns();
+    if (!runs.length) {
+      if (harmonyInfo && lastHarmonyText !== '') {
+        harmonyInfo.textContent = '';
+        harmonyInfo.style.display = 'none';
+        lastHarmonyText = '';
+      }
+      if (studioChordEls.length && (lastHarmonyActive || lastHarmonyNext)) {
+        for (const el of studioChordEls) {
+          el.classList.remove('active', 'next');
+        }
+        lastHarmonyActive = '';
+        lastHarmonyNext = '';
+      }
+      return;
+    }
+    const t = Math.max(0, Number(time) || 0);
+    let index = -1;
+    for (let i = 0; i < runs.length; i++) {
+      if (runs[i].start <= t + 1e-4) index = i;
+      else break;
+    }
+    const currentRun = index >= 0 ? runs[index] : null;
+    const nextRun = index >= 0 ? (runs[index + 1] || null) : runs[0];
+    const current = currentRun ? currentRun.name : '';
+    const next = nextRun ? nextRun.name : '';
+    let text = '';
+    if (current && next) {
+      text = tr('staff.harmony.currentNext', {current, next});
+    } else if (current) {
+      text = tr('staff.harmony.current', {current});
+    } else if (next) {
+      text = tr('staff.harmony.next', {next});
+    }
+    if (harmonyInfo && text !== lastHarmonyText) {
+      lastHarmonyText = text;
+      harmonyInfo.textContent = text;
+      harmonyInfo.style.display = text ? '' : 'none';
+    }
+    const activeKey = currentRun
+      ? currentRun.name + '@' + currentRun.start : '';
+    const nextKey = nextRun ? nextRun.name + '@' + nextRun.start : '';
+    if (activeKey !== lastHarmonyActive || nextKey !== lastHarmonyNext) {
+      lastHarmonyActive = activeKey;
+      lastHarmonyNext = nextKey;
+      for (const el of studioChordEls) {
+        const key = el.dataset.chordName + '@' + el.dataset.chordStart;
+        el.classList.toggle('active', key === activeKey);
+        el.classList.toggle('next', key === nextKey);
+      }
+    }
+  }
+
   function resetView() {
     scrollX = 0;
     track.style.transform = 'translateX(0px)';
-    playhead.style.transform = 'translateX(' + xAtTime(0) + 'px)';
+    playhead.style.transform = 'translateX(' +
+      (gutterPx + xAtTime(0)) + 'px)';
     timeLabel.textContent = '0:00 / ' + fmt(duration);
     clearHighlights();
+    updateHarmony(0);
   }
 
   function frame(now) {
@@ -586,15 +1714,22 @@
     } else {
       const time = audio.currentTime || 0;
       const position = xAtTime(time);
-      const half = shell.clientWidth / 2;
+      const half = Math.max(1, shell.clientWidth - gutterPx) / 2;
       // No easing: the staff position and the playhead are derived from the
       // exact same time->x map on every frame, so they cannot misalign.
       const targetScroll = Math.max(0, position - half);
       scrollX = targetScroll;
       track.style.transform = 'translateX(' + (-scrollX) + 'px)';
-      playhead.style.transform = 'translateX(' + (position - scrollX) + 'px)';
+      playhead.style.transform = 'translateX(' +
+        (gutterPx + position - scrollX) + 'px)';
       updateHighlights(time, !audio.paused);
+      updateHarmony(time);
       timeLabel.textContent = fmt(time) + ' / ' + fmt(duration);
+      if (stemModeActive && audio.muted && mutedTracks.size > 0 &&
+          hasStemTracks() && !audio.paused && now - lastStemSync > 350) {
+        lastStemSync = now;
+        syncStemPlayersToTransport(false);
+      }
     }
     if (now - lastPost > 120) {
       lastPost = now;
@@ -619,13 +1754,37 @@
         label = mode === 'a' ? tr('staff.lane.lhLeft') :
           tr('staff.lane.lhGenerated');
       } else if (part.name === 'Bass') {
-        label = mode === 'a' ? tr('staff.lane.bassRecognized') :
+        const bassLane = data && data.lanes && data.lanes.bass;
+        const bassRecognized = mode === 'a' ||
+          (mode === 'studio' && Array.isArray(bassLane) &&
+           bassLane.some(row => row && row.source &&
+             row.source !== 'generated-chords'));
+        label = bassRecognized ? tr('staff.lane.bassRecognized') :
           tr('staff.lane.bassGenerated');
+      } else if (part.name === 'Guitar') {
+        label = tr('staff.lane.guitar');
       }
       return '<span class="lane-key ' + key +
         (isMelody ? ' melody' : '') + '"><i></i>' +
         escapeHtml(label) + '</span>';
     });
+    if (mode === 'studio' && data && studioGuitarNotes(data).length) {
+      keys.push('<span class="lane-key guitar"><i></i>' +
+        escapeHtml(tr('staff.lane.guitarTab')) + '</span>');
+    }
+    if (mode === 'studio' && data && data.lanes &&
+        Array.isArray(data.lanes.electronic) && data.lanes.electronic.length) {
+      keys.push('<span class="lane-key electronic"><i></i>' +
+        escapeHtml(tr('staff.lane.electronic', {
+          count: data.lanes.electronic.length,
+        })) + '</span>');
+    }
+    if (mode === 'studio' && data && data.drums &&
+        Array.isArray(data.drums.events) && data.drums.events.length) {
+      keys.push('<span class="lane-key drums"><i></i>' +
+        escapeHtml(tr('staff.lane.drums', {count: data.drums.events.length})) +
+        '</span>');
+    }
     laneLegend.innerHTML =
       '<span class="lane-hint">' + escapeHtml(tr('staff.lane.playing')) +
       '</span>' + keys.join('') +
@@ -660,6 +1819,14 @@
     if (!Number.isFinite(midi)) return '';
     const pitch = ((midi % 12) + 12) % 12;
     return MIDI_NAMES[pitch] + (Math.floor(midi / 12) - 1);
+  }
+
+  function noteNameAscii(value) {
+    return midiName(value).replace(/♭/g, 'b').replace(/♯/g, '#');
+  }
+
+  function pitchClassName(value) {
+    return noteNameAscii(value).replace(/-?\d+$/, '');
   }
 
   function abcPitchToMidi(name) {
@@ -707,19 +1874,333 @@
     return auditionCtx;
   }
 
-  // Audition the printed pitches with a small additive piano-like voice.
-  // Using the notation itself (instead of seeking the mix) means the generated
-  // RH/LH/Bass notes can be heard even when they are not present in the mix.
-  function auditionMidis(midis, durationHint) {
-    if (!midis || !midis.length) return;
-    const ctx = ensureAuditionContext();
-    if (!ctx) return;
+  function stemUrls() {
+    const stems = (data && data.stems) || {};
+    return stems && typeof stems === 'object' ? stems : {};
+  }
+
+  function hasStemTracks() {
+    return Object.keys(stemUrls()).length > 0;
+  }
+
+  function rowIsRecognized(row) {
+    return Boolean(row) &&
+      String(row.source || '').trim().toLowerCase() !== 'generated-chords';
+  }
+
+  function hasRecognizedRows(rows) {
+    return (Array.isArray(rows) ? rows : []).some(rowIsRecognized);
+  }
+
+  function hasRecognizedDrums() {
+    const drums = data && data.drums;
+    const source = String((drums && drums.source) || '').toLowerCase();
+    return Boolean(drums && Array.isArray(drums.events) &&
+      drums.events.length && !source.includes('generated'));
+  }
+
+  // Stems that actually correspond to a recognized lane.  Skipping silent /
+  // unrecognized stems avoids downloading six extra 38 MB WAVs (and hitting
+  // the browser's per-origin connection limit) just to mute one track.
+  function playableStemUrls() {
+    const stems = stemUrls();
+    const lanes = (data && data.lanes) || {};
+    const out = {};
+    if (stems.vocals && hasRecognizedRows(lanes.vocal)) {
+      out.vocals = stems.vocals;
+    }
+    if (stems.piano && (hasRecognizedRows(lanes.piano_r) ||
+        hasRecognizedRows(lanes.piano_l))) {
+      out.piano = stems.piano;
+    }
+    if (stems.guitar && hasRecognizedRows(lanes.guitar)) {
+      out.guitar = stems.guitar;
+    }
+    if (stems.bass && hasRecognizedRows(lanes.bass)) {
+      out.bass = stems.bass;
+    }
+    if (stems.drums && hasRecognizedDrums()) {
+      out.drums = stems.drums;
+    }
+    if (stems.electronic && hasRecognizedRows(lanes.electronic)) {
+      out.electronic = stems.electronic;
+    }
+    return out;
+  }
+
+  // Mute buttons exist only for recognized lanes with a usable stem.
+  function availableMuteTracks() {
+    const playable = playableStemUrls();
+    return STEM_MUTE_KEYS.filter(key => Boolean(playable[key]));
+  }
+
+  function notifyMuteState() {
+    const available = availableMuteTracks();
+    for (const key of Array.from(mutedTracks)) {
+      if (!available.includes(key)) mutedTracks.delete(key);
+    }
+    notify('velox-staff-mute-state', {
+      muted: Array.from(mutedTracks),
+      stems: available,
+      playingStems: stemModeActive,
+    });
+  }
+
+  function ensureStemPlayer(key, url) {
+    let element = stemPlayers[key];
+    if (element && element.dataset.srcUrl === url) return element;
+    if (element) {
+      try { element.pause(); } catch (e) { /* ignore */ }
+    }
+    element = new Audio();
+    element.preload = 'auto';
+    element.muted = true;
+    element.src = url;
+    element.dataset.srcUrl = url;
+    element.addEventListener('loadedmetadata', () => {
+      if (stemPlayers[key] !== element) return;
+      if (mutedTracks.size && hasStemTracks()) {
+        try { element.currentTime = audio.currentTime || 0; } catch (e) { /* ignore */ }
+      }
+    });
+    element.addEventListener('error', () => {
+      if (stemPlayers[key] !== element) return;
+      if (mutedTracks.size) showStemFailure(key, 'load failed');
+    });
+    stemPlayers[key] = element;
+    return element;
+  }
+
+  function syncStemPlayersToTransport(forceSeek) {
+    const t = audio.currentTime || 0;
+    for (const element of Object.values(stemPlayers)) {
+      if (element.readyState < 2 || element.seeking) continue;
+      const drift = Math.abs((element.currentTime || 0) - t);
+      if (forceSeek ? drift > 0.04 : drift > 0.25) {
+        try { element.currentTime = t; } catch (e) { /* not ready */ }
+      }
+    }
+  }
+
+  function pauseStemPlayers() {
+    for (const element of Object.values(stemPlayers)) {
+      try { element.pause(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function stopStemMode() {
+    muteApplySeq += 1;
+    stemModeActive = false;
+    audio.muted = false;
+    for (const element of Object.values(stemPlayers)) {
+      element.muted = true;
+      try { element.pause(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function fallbackToOriginalMix(message) {
+    muteApplySeq += 1;
+    stemModeActive = false;
+    audio.muted = false;
+    for (const element of Object.values(stemPlayers)) {
+      element.muted = true;
+      try { element.pause(); } catch (e) { /* ignore */ }
+    }
+    mutedTracks = new Set();
+    if (message) errorBox.textContent = message;
+    notifyMuteState();
+  }
+
+  function showStemFailure(key, error) {
+    const name = key ? (tr('staff.track.' + key) + ': ') : '';
+    fallbackToOriginalMix(tr('staff.error.stemFailed', {
+      error: name + (error || 'unavailable'),
+    }));
+  }
+
+  // Muting a lane switches playback from the mix to synchronized stem
+  // elements.  The original <audio> stays as the transport clock; it is only
+  // muted once every audible stem is buffered and actually playing, so a slow
+  // stem load or a rejected play() never produces silence.
+  function applyMuteMix() {
+    const playable = playableStemUrls();
+    const active = mutedTracks.size > 0 && Object.keys(playable).length > 0;
+    if (!active) {
+      stopStemMode();
+      return;
+    }
+    const seq = ++muteApplySeq;
+    const t = audio.currentTime || 0;
+    const playing = !audio.paused && !audio.ended;
+    const audibleEntries = Object.entries(playable)
+      .filter(([key]) => !mutedTracks.has(key));
+    if (!playing) {
+      // Keep the main audio unmuted; the play handler starts stems.
+      audio.muted = false;
+      stemModeActive = false;
+      pauseStemPlayers();
+      return;
+    }
+    // Already playing from stems: update muted set immediately.  Existing
+    // unmuted stems keep playing; newly unmuted stems are synced in as soon as
+    // their audio is ready.
+    if (stemModeActive && audio.muted) {
+      for (const [key, element] of Object.entries(stemPlayers)) {
+        if (!playable[key] || mutedTracks.has(key)) {
+          element.muted = true;
+          try { element.pause(); } catch (e) { /* ignore */ }
+        }
+      }
+      const pending = [];
+      for (const [key, url] of audibleEntries) {
+        const element = ensureStemPlayer(key, url);
+        element.muted = false;
+        if (element.readyState >= 2) {
+          if (Math.abs((element.currentTime || 0) - t) > 0.15) {
+            try { element.currentTime = t; } catch (e) { /* not ready */ }
+          }
+          if (element.paused) {
+            const started = element.play();
+            if (started && started.catch) {
+              started.catch((err) => {
+                if (seq === muteApplySeq) showStemFailure(key, err && err.message);
+              });
+            }
+          }
+        } else {
+          pending.push([key, element]);
+        }
+      }
+      for (const [key, element] of pending) {
+        const kicked = element.play();
+        if (kicked && kicked.catch) {
+          kicked.catch((err) => {
+            if (seq === muteApplySeq) showStemFailure(key, err && err.message);
+          });
+        }
+        const startWhenReady = () => {
+          if (seq !== muteApplySeq || !stemModeActive) return;
+          if (mutedTracks.has(key)) { element.muted = true; return; }
+          if (element.error) { showStemFailure(key, 'load failed'); return; }
+          if (element.readyState < 2) {
+            setTimeout(startWhenReady, 80);
+            return;
+          }
+          const now = audio.currentTime || 0;
+          if (Math.abs((element.currentTime || 0) - now) > 0.15) {
+            try { element.currentTime = now; } catch (e) { /* not ready */ }
+          }
+          const started = element.play();
+          if (started && started.catch) {
+            started.catch((err) => {
+              if (seq === muteApplySeq) showStemFailure(key, err && err.message);
+            });
+          }
+        };
+        startWhenReady();
+      }
+      lastStemSync = performance.now();
+      return;
+    }
+    // First switch: keep the original mix audible while the audible stems
+    // load/start; mute the original only when all of them are ready.
+    audio.muted = false;
+    const audible = [];
+    for (const [key, url] of audibleEntries) {
+      const element = ensureStemPlayer(key, url);
+      element.muted = false;
+      audible.push([key, element]);
+      if (element.readyState >= 1 &&
+          Math.abs((element.currentTime || 0) - t) > 0.15) {
+        try { element.currentTime = t; } catch (e) { /* not ready */ }
+      }
+      const started = element.play();
+      if (started && started.catch) {
+        started.catch((err) => {
+          if (seq === muteApplySeq) showStemFailure(key, err && err.message);
+        });
+      }
+    }
+    const deadline = performance.now() + 12000;
+    const waitReady = () => {
+      if (seq !== muteApplySeq) return;
+      if (audio.paused || audio.ended) return;
+      const bad = audible.find(([key, element]) => element.error);
+      if (bad) {
+        showStemFailure(bad[0], 'load failed');
+        return;
+      }
+      const ready = audible.every(([key, element]) =>
+        mutedTracks.has(key) || element.readyState >= 2);
+      if (!ready) {
+        if (performance.now() > deadline) {
+          showStemFailure('', 'timeout');
+          return;
+        }
+        setTimeout(waitReady, 80);
+        return;
+      }
+      const now = audio.currentTime || 0;
+      for (const [key, element] of audible) {
+        if (mutedTracks.has(key) || element.readyState < 2) continue;
+        if (Math.abs((element.currentTime || 0) - now) > 0.12) {
+          try { element.currentTime = now; } catch (e) { /* not ready */ }
+        }
+      }
+      const starts = audible
+        .filter(([key]) => !mutedTracks.has(key))
+        .map(([key, element]) => {
+          if (!element.paused) return Promise.resolve();
+          const result = element.play();
+          return result && typeof result.then === 'function'
+            ? result : Promise.resolve();
+        });
+      Promise.allSettled(starts).then(results => {
+        if (seq !== muteApplySeq) return;
+        const rejectedIndex = results.findIndex(item => item.status === 'rejected');
+        if (rejectedIndex >= 0) {
+          const pair = audible.filter(([key]) => !mutedTracks.has(key))[rejectedIndex];
+          const reason = results[rejectedIndex].reason;
+          showStemFailure(pair ? pair[0] : '', reason && reason.message);
+          return;
+        }
+        if (audio.paused || audio.ended) return;
+        audio.muted = true;
+        stemModeActive = true;
+        lastStemSync = performance.now();
+        notifyMuteState();
+      });
+    };
+    waitReady();
+  }
+
+  function resetMuteState() {
+    muteApplySeq += 1;
+    stemModeActive = false;
+    mutedTracks = new Set();
+    pauseStemPlayers();
+    for (const element of Object.values(stemPlayers)) {
+      try {
+        element.removeAttribute('src');
+        element.load();
+      } catch (e) { /* ignore */ }
+    }
+    stemPlayers = {};
+    lastStemSync = 0;
+    audio.muted = false;
+  }
+
+  let noiseBuffer = null;
+
+  // Audition categories:
+  //   * plucked-string family: Guitar + Bass (additive harmonic string model)
+  //   * percussion family: Drums subdivided into kick / snare / open hat /
+  //     closed hat / crash voices
+  //   * keyboard / voice: additive piano-like tone (Piano / RH / LH / Vocal)
+  function createAuditionBus(ctx, gainValue, tailSeconds) {
     const now = ctx.currentTime + 0.02;
-    const noteDuration = Math.max(
-      0.35, Math.min(1.8, Number(durationHint) || 0.7));
     const bus = ctx.createGain();
-    bus.gain.setValueAtTime(
-      Math.min(0.2, 0.18 / Math.sqrt(midis.length)), now);
+    bus.gain.setValueAtTime(gainValue, now);
     const limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -12;
     limiter.knee.value = 18;
@@ -728,12 +2209,41 @@
     limiter.release.value = 0.25;
     bus.connect(limiter);
     limiter.connect(ctx.destination);
+    window.setTimeout(() => {
+      try {
+        bus.disconnect();
+        limiter.disconnect();
+      } catch (e) { /* already gone */ }
+    }, Math.max(0.3, tailSeconds) * 1000);
+    return {now, input: bus};
+  }
+
+  function getNoiseBuffer(ctx) {
+    if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
+      return noiseBuffer;
+    }
+    const length = Math.max(1, Math.floor(ctx.sampleRate * 1.6));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const channel = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) channel[i] = Math.random() * 2 - 1;
+    noiseBuffer = buffer;
+    return buffer;
+  }
+
+  function auditionPianoVoice(ctx, midis, durationHint, velocity) {
+    const count = Math.max(1, midis.length);
+    const noteDuration = Math.max(
+      0.35, Math.min(1.8, Number(durationHint) || 0.7));
+    const busInfo = createAuditionBus(ctx,
+      Math.min(0.2, 0.18 / Math.sqrt(count)), noteDuration + 0.25);
+    const now = busInfo.now;
     const partials = [
       {ratio: 1, gain: 0.85, type: 'triangle'},
       {ratio: 2, gain: 0.22, type: 'sine'},
       {ratio: 3, gain: 0.08, type: 'sine'},
     ];
     const stopAt = now + noteDuration + 0.08;
+    const vel = 0.75 + 0.25 * Math.max(0, Math.min(1, velocity || 0.8));
     for (const midi of midis) {
       const frequency = 440 * Math.pow(2, (midi - 69) / 12);
       for (const partial of partials) {
@@ -743,20 +2253,359 @@
         const env = ctx.createGain();
         env.gain.setValueAtTime(0.0001, now);
         env.gain.exponentialRampToValueAtTime(
-          partial.gain, now + 0.012);
+          partial.gain * vel, now + 0.012);
         env.gain.exponentialRampToValueAtTime(0.0001, now + noteDuration);
         osc.connect(env);
-        env.connect(bus);
+        env.connect(busInfo.input);
         osc.start(now);
         osc.stop(stopAt);
       }
     }
-    window.setTimeout(() => {
-      try {
-        bus.disconnect();
-        limiter.disconnect();
-      } catch (e) { /* already gone */ }
-    }, (noteDuration + 0.25) * 1000);
+  }
+
+  // Additive plucked-string model: exact equal-tempered partials with
+  // frequency-dependent decay, a short pick-noise transient and body filters.
+  // This is much more in tune than integer-period Karplus-Strong (important
+  // for high guitar frets and bass fundamentals) and handles chords cleanly.
+  function auditionPlucked(ctx, midis, kind, durationHint, velocity) {
+    if (!midis.length) return;
+    const isBass = kind === 'bass';
+    const count = Math.max(1, midis.length);
+    const vel = Math.max(0.15, Math.min(1, Number(velocity) || 0.8));
+    const noteDuration = Math.max(isBass ? 0.8 : 0.6,
+      Math.min(isBass ? 3.2 : 2.4, Number(durationHint) || 0.7));
+    const busInfo = createAuditionBus(ctx,
+      Math.min(0.48, 0.46 / Math.sqrt(count)),
+      noteDuration + 0.8);
+    const now = busInfo.now;
+    const head = ctx.createBiquadFilter();
+    head.type = 'highpass';
+    head.frequency.value = isBass ? 32 : 78;
+    head.Q.value = 0.7;
+    const body = ctx.createBiquadFilter();
+    body.type = 'peaking';
+    body.frequency.value = isBass ? 92 : 210;
+    body.gain.value = isBass ? 3.5 : 3.0;
+    body.Q.value = 1.0;
+    const presence = ctx.createBiquadFilter();
+    if (isBass) {
+      presence.type = 'lowpass';
+      presence.frequency.value = 2600;
+      presence.Q.value = 0.8;
+    } else {
+      presence.type = 'peaking';
+      presence.frequency.value = 2700;
+      presence.gain.value = 3.2;
+      presence.Q.value = 1.1;
+    }
+    const tail = ctx.createBiquadFilter();
+    tail.type = 'lowpass';
+    tail.frequency.value = isBass ? 2600 : 7200;
+    tail.Q.value = 0.7;
+    head.connect(body);
+    body.connect(presence);
+    presence.connect(tail);
+    tail.connect(busInfo.input);
+
+    const strum = (!isBass && midis.length > 1)
+      ? Math.min(0.014, 0.036 / midis.length) : 0;
+    midis.forEach((rawMidi, noteIndex) => {
+      const midi = Math.max(24, Math.min(108, Math.round(Number(rawMidi))));
+      const freq = 440 * Math.pow(2, (midi - 69) / 12);
+      const startAt = now + noteIndex * strum;
+      const partialLimit = Math.min(isBass ? 8 : 10,
+        Math.max(3, Math.floor((ctx.sampleRate * 0.45) / freq)));
+      // Keep every partial on the exact equal-tempered frequency.  A slight
+      // high-partial rolloff keeps the fundamental unambiguous (so clicking
+      // verifies the transcribed pitch), while bass keeps strong 2nd/3rd
+      // harmonics so low F1/G1 notes remain audible on laptop speakers.
+      const bassAmps = [1.0, 0.65, 0.45, 0.30, 0.20, 0.14, 0.10, 0.07];
+      const rolloff = 1.45 + 0.25 * (1 - vel);
+      for (let k = 1; k <= partialLimit; k++) {
+        const harmonicFreq = freq * k;
+        if (harmonicFreq >= ctx.sampleRate * 0.46) break;
+        let amp = isBass
+          ? (bassAmps[k - 1] || 0)
+          : (k === 1 ? 1.0 : 1 / Math.pow(k, rolloff));
+        if (!isBass && k % 2 === 0) amp *= 0.85;
+        if (amp < 0.02) continue;
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(harmonicFreq, startAt);
+        const env = ctx.createGain();
+        const peak = amp * 0.22 * (0.42 + 0.58 * vel);
+        const attack = isBass ? 0.010 : 0.0045;
+        const tau = (isBass ? 1.15 : 0.72) / (1 + 0.18 * (k - 1));
+        const decayEnd = startAt + Math.min(noteDuration + 0.40,
+          Math.max(0.16, tau * 4.2));
+        env.gain.setValueAtTime(0.0001, startAt);
+        env.gain.exponentialRampToValueAtTime(
+          Math.max(0.0005, peak), startAt + attack);
+        env.gain.exponentialRampToValueAtTime(0.0001, decayEnd);
+        osc.connect(env);
+        env.connect(head);
+        osc.start(startAt);
+        osc.stop(decayEnd + 0.03);
+      }
+      // Pick transient: band-limited noise burst.
+      const noise = ctx.createBufferSource();
+      noise.buffer = getNoiseBuffer(ctx);
+      noise.loop = true;
+      const pickFilter = ctx.createBiquadFilter();
+      pickFilter.type = 'bandpass';
+      pickFilter.frequency.setValueAtTime(isBass ? 900 : 2800, startAt);
+      pickFilter.Q.setValueAtTime(isBass ? 0.9 : 1.2, startAt);
+      const pickGain = ctx.createGain();
+      pickGain.gain.setValueAtTime(0.0001, startAt);
+      pickGain.gain.exponentialRampToValueAtTime(
+        (isBass ? 0.055 : 0.075) * (0.40 + 0.60 * vel), startAt + 0.002);
+      pickGain.gain.exponentialRampToValueAtTime(
+        0.0001, startAt + (isBass ? 0.028 : 0.018));
+      noise.connect(pickFilter);
+      pickFilter.connect(pickGain);
+      pickGain.connect(head);
+      noise.start(startAt, Math.random() * 0.8);
+      noise.stop(startAt + 0.04);
+    });
+  }
+
+  function normalizeDrumLane(note, group) {
+    const candidates = [
+      note && note.lane,
+      group && group.dataset && group.dataset.lane,
+      note && note.midi,
+      note && note.pitch,
+    ];
+    for (const candidate of candidates) {
+      const lane = drumLaneOf(candidate);
+      if (lane) return lane;
+    }
+    const name = String((note && (note.drumName || note.name)) || '')
+      .toLowerCase();
+    if (name.includes('kick')) return 'kick';
+    if (name.includes('snare')) return 'snare';
+    if (name.includes('open')) return 'open_hat';
+    if (name.includes('crash')) return 'crash';
+    return 'closed_hat';
+  }
+
+  // Layered percussion synthesis: sine-sweep kick, noise+tone snare, metallic
+  // square-partial hats/crash and filtered noise transients.  Velocity scales
+  // both level and brightness so clicks reflect the recognized event dynamics.
+  function auditionDrums(ctx, note, group, velocity) {
+    const lane = normalizeDrumLane(note, group);
+    const vel = Math.max(0.2, Math.min(1, Number(velocity) || 0.8));
+    const busInfo = createAuditionBus(ctx, 0.48, 1.5);
+    const now = busInfo.now;
+    const out = ctx.createGain();
+    out.gain.value = 1;
+    out.connect(busInfo.input);
+    const envelope = (peak, attack, decay) => {
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.exponentialRampToValueAtTime(
+        Math.max(0.0002, peak), now + Math.max(0.001, attack));
+      env.gain.exponentialRampToValueAtTime(
+        0.0001, now + Math.max(0.002, attack + decay));
+      env.connect(out);
+      return env;
+    };
+    const noiseHit = (type, freq, q, peak, attack, decay) => {
+      const source = ctx.createBufferSource();
+      source.buffer = getNoiseBuffer(ctx);
+      source.loop = true;
+      const filter = ctx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+      const env = envelope(peak, attack, decay);
+      source.connect(filter);
+      filter.connect(env);
+      source.start(now, Math.random() * 1.1);
+      source.stop(now + attack + decay + 0.04);
+    };
+    const tone = (type, f0, f1, sweep, peak, attack, decay, endFreq) => {
+      const osc = ctx.createOscillator();
+      osc.type = type;
+      osc.frequency.setValueAtTime(f0, now);
+      if (f1 && f1 !== f0) {
+        osc.frequency.exponentialRampToValueAtTime(f1, now + sweep);
+      }
+      if (endFreq && endFreq !== f1) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + decay);
+      }
+      const env = envelope(peak, attack, decay);
+      osc.connect(env);
+      osc.start(now);
+      osc.stop(now + attack + decay + 0.04);
+    };
+    if (lane === 'kick') {
+      tone('sine', 155, 47, 0.10, 0.95 * vel, 0.002, 0.34, 41);
+      tone('sine', 90, 45, 0.09, 0.26 * vel, 0.003, 0.22);
+      noiseHit('bandpass', 2400, 0.7, 0.15 * vel, 0.001, 0.013);
+      return;
+    }
+    if (lane === 'snare') {
+      tone('triangle', 205, 160, 0.07, 0.34 * vel, 0.002, 0.11);
+      tone('sine', 330, 255, 0.06, 0.12 * vel, 0.002, 0.07);
+      noiseHit('highpass', 1400, 0.7, 0.44 * vel, 0.0015, 0.20);
+      noiseHit('bandpass', 3100, 0.8, 0.20 * vel, 0.001, 0.12);
+      noiseHit('bandpass', 360, 0.9, 0.17 * vel, 0.002, 0.065);
+      return;
+    }
+    if (lane === 'crash') {
+      noiseHit('highpass', 4200, 0.6, 0.36 * vel, 0.002, 0.95);
+      noiseHit('bandpass', 6800, 0.7, 0.17 * vel, 0.002, 0.72);
+      for (const [freq, gain, tau] of [
+        [317, 0.07, 0.55], [463, 0.055, 0.48], [719, 0.045, 0.42],
+        [1093, 0.035, 0.35], [1543, 0.03, 0.28],
+      ]) {
+        const osc = ctx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        const env = envelope(gain * vel, 0.002, tau);
+        osc.connect(env);
+        osc.start(now);
+        osc.stop(now + tau + 0.06);
+      }
+      return;
+    }
+    const open = lane === 'open_hat';
+    const decay = open ? 0.32 : 0.038;
+    const metalFilter = ctx.createBiquadFilter();
+    metalFilter.type = 'highpass';
+    metalFilter.frequency.value = open ? 6200 : 7200;
+    metalFilter.Q.value = 0.85;
+    const metalEnv = envelope((open ? 0.14 : 0.16) * vel, 0.0015, decay);
+    metalFilter.connect(metalEnv);
+    for (const freq of [205.3, 304.4, 369.6, 522.7, 540.0, 800.0]) {
+      const osc = ctx.createOscillator();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq * (0.995 + Math.random() * 0.01), now);
+      osc.connect(metalFilter);
+      osc.start(now);
+      osc.stop(now + decay + 0.04);
+    }
+    noiseHit('highpass', open ? 6200 : 7600, 0.85,
+      (open ? 0.42 : 0.50) * vel, 0.001, decay + 0.006);
+  }
+
+  function auditionSound(midis, durationHint, options) {
+    const opts = options || {};
+    const category = opts.category || 'piano';
+    const values = (midis || []).map(Number)
+      .filter(value => Number.isFinite(value));
+    if (category !== 'drums' && !values.length) return;
+    const ctx = ensureAuditionContext();
+    if (!ctx) return;
+    const family = (category === 'guitar' || category === 'bass')
+      ? 'plucked' : (category === 'drums' ? 'percussion' : 'keys');
+    window.__veloxAudition = {
+      category, family, midis: values.slice(),
+      lane: opts.note && opts.note.lane, at: Date.now(),
+      velocity: opts.velocity, source: 'synth',
+    };
+    if (category === 'guitar' || category === 'bass') {
+      auditionPlucked(ctx, values, category, durationHint, opts.velocity);
+    } else if (category === 'drums') {
+      auditionDrums(ctx, opts.note || {}, opts.group, opts.velocity);
+    } else {
+      auditionPianoVoice(ctx, values, durationHint, opts.velocity);
+    }
+  }
+
+  function auditionMidis(midis, durationHint) {
+    auditionSound(midis, durationHint, {category: 'piano'});
+  }
+
+  function auditionCategoryFor(group, note) {
+    const part = partForGroup(group);
+    const name = String(part || (note && note.part) || '').toLowerCase();
+    if (name === 'drums' || (note && note.part === 'Drums') ||
+        (group.closest && group.closest('.drum-svg'))) {
+      return 'drums';
+    }
+    if (name === 'guitar' ||
+        (group.closest && group.closest('.studio-guitar-tab'))) {
+      return 'guitar';
+    }
+    if (name === 'bass') return 'bass';
+    if (name === 'electronic') return 'electronic';
+    return 'piano';
+  }
+
+  function pluckTabNote(group, note) {
+    if (!group || !group.closest) return;
+    const svg = group.closest('.tab-svg');
+    if (!svg) return;
+    const stringIndex = Math.max(0, Math.min(5,
+      Math.round(Number(group.dataset.string ||
+        (note && note.string) || 1)) - 1));
+    const line = svg.querySelector(
+      '.tab-string[data-string-index="' + stringIndex + '"]');
+    if (!line) return;
+    const y = Number(line.getAttribute('y1'));
+    const lineX1 = Number(line.getAttribute('x1')) || 0;
+    const lineX2 = Number(line.getAttribute('x2')) ||
+      (Number(svg.getAttribute('width')) || 2400);
+    const oldWave = svg.querySelector('.pluck-string-wave');
+    if (oldWave) {
+      if (oldWave._stringLine) oldWave._stringLine.style.opacity = '';
+      oldWave.remove();
+    }
+    // Wave the whole string across the visible score viewport, not just a
+    // short segment near the clicked note/hit box.
+    const svgRect = svg.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const vbW = Number(svg.getAttribute('width')) || svgRect.width || 1;
+    const scaleX = svgRect.width ? vbW / svgRect.width : 1;
+    let x1 = (shellRect.left - svgRect.left) * scaleX;
+    let x2 = (shellRect.right - svgRect.left) * scaleX;
+    x1 = Math.max(lineX1, Math.min(lineX2, x1));
+    x2 = Math.max(lineX1, Math.min(lineX2, x2));
+    if (!(x2 - x1 > 60)) {
+      x1 = lineX1;
+      x2 = lineX2;
+    }
+    const wave = document.createElementNS(NS, 'path');
+    wave.setAttribute('class', 'pluck-string-wave');
+    wave._stringLine = line;
+    const firstNote = svg.querySelector('.tab-note');
+    if (firstNote) svg.insertBefore(wave, firstNote);
+    else svg.appendChild(wave);
+    line.style.opacity = '0';
+    const start = performance.now();
+    const duration = 680;
+    const amplitude = 4.2;
+    const width = Math.max(1, x2 - x1);
+    const cycles = Math.max(3, Math.round(width / 110));
+    const points = 56;
+    const step = now => {
+      const t = Math.min(1, Math.max(0, (now - start) / duration));
+      const decay = Math.exp(-3.0 * t) * (1 - t);
+      let d = '';
+      for (let i = 0; i <= points; i++) {
+        const u = i / points;
+        const x = x1 + width * u;
+        const envelope = Math.sin(Math.PI * u);
+        const dy = amplitude * decay * envelope *
+          Math.sin(2 * Math.PI * (u * cycles - t * 3.2));
+        d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' +
+          (y + dy).toFixed(2);
+      }
+      wave.setAttribute('d', d);
+      if (t < 1 && wave.isConnected) {
+        requestAnimationFrame(step);
+      } else {
+        wave.remove();
+        if (line.style.opacity === '0') line.style.opacity = '';
+      }
+    };
+    requestAnimationFrame(step);
+    group.classList.remove('plucking');
+    void group.getBoundingClientRect();
+    group.classList.add('plucking');
+    window.setTimeout(() => group.classList.remove('plucking'), 500);
   }
 
   function onTrackClick(event) {
@@ -796,13 +2645,1081 @@
       const stamp = Math.floor(start / 60) + ':' +
         (start % 60).toFixed(1).padStart(4, '0');
       const lane = partForGroup(group);
-      noteInfo.textContent = tr('staff.audition', {
-        notes: names || '—',
-        time: stamp,
-        lane: lane || '',
-      }).replace(/\s*·\s*$/, '');
+      if (note && note.part === 'Drums' && note.drumName) {
+        noteInfo.textContent = tr('staff.auditionDrum', {
+          drum: note.drumName, time: stamp,
+        });
+      } else {
+        noteInfo.textContent = tr('staff.audition', {
+          notes: names || '—',
+          time: stamp,
+          lane: lane || '',
+        }).replace(/\s*·\s*$/, '');
+      }
     }
-    auditionMidis(midis, durationHint);
+    const category = auditionCategoryFor(group, note);
+    if (category === 'guitar' && group.closest('.tab-svg')) {
+      pluckTabNote(group, note);
+    }
+    auditionSound(midis, durationHint, {
+      category, note, group,
+      velocity: note && Number.isFinite(Number(note.velocity))
+        ? Number(note.velocity) : 0.8,
+    });
+  }
+
+  function updateModebar() {
+    const btnA = document.getElementById('btnA');
+    const btnB = document.getElementById('btnB');
+    if (mode === 'guitar') {
+      modebar.style.display = 'flex';
+      btnA.style.display = '';
+      btnB.style.display = '';
+      btnA.textContent = tr('staff.guitarAbc');
+      btnB.textContent = tr('staff.guitarTab');
+      btnA.classList.toggle('active', guitarView === 'abc');
+      btnB.classList.toggle('active', guitarView === 'tab');
+    } else if (mode === 'a' || mode === 'b') {
+      modebar.style.display = 'flex';
+      btnA.style.display = '';
+      btnB.style.display = '';
+      btnA.textContent = tr('staff.modeA');
+      btnB.textContent = tr('staff.modeB');
+      btnA.classList.toggle('active', mode === 'a');
+      btnB.classList.toggle('active', mode === 'b');
+    } else {
+      modebar.style.display = 'none';
+    }
+  }
+
+  function updateStaffChrome() {
+    const voiceNames = parts.map(part => part.name);
+    const hasVocal = voiceNames.includes('Vocal');
+    if (mode === 'sheet') {
+      pageTitle.textContent = hasVocal
+        ? tr('staff.pageTitleVocal')
+        : tr('staff.pageTitleInstrumental');
+      pageSub.textContent = hasVocal
+        ? tr('staff.sheetSubVocal')
+        : tr('staff.sheetSubInstrumental');
+      legend.textContent = hasVocal
+        ? tr('staff.sheetLegendVocal')
+        : tr('staff.sheetLegendInstrumental');
+      modeInfo.textContent = tr('staff.modeInfoSheet', {
+        voices: voiceNames.join(' / '),
+      });
+    } else if (mode === 'guitar') {
+      const tab = (data && data.tab) || {};
+      const tuning = ((tab.stringNames && tab.stringNames.length)
+        ? tab.stringNames : ['e', 'B', 'G', 'D', 'A', 'E']).join(' ');
+      pageTitle.textContent = tr('staff.guitarTitle');
+      pageSub.textContent = tr('staff.guitarSub', {tuning});
+      legend.textContent = tr('staff.guitarLegend');
+      modeInfo.textContent = guitarView === 'tab'
+        ? tr('staff.guitarModeTab') : tr('staff.guitarModeAbc');
+    } else if (mode === 'studio') {
+      pageTitle.textContent = tr('staff.studioTitle');
+      pageSub.textContent = tr('staff.studioSub');
+      legend.textContent = tr('staff.studioLegend');
+      const lanes = (data && data.lanes) || {};
+      const labels = [];
+      if (studioGuitarNotes(data).length) {
+        labels.push('Guitar TAB');
+      }
+      for (const part of parts) {
+        if (!labels.includes(part.name)) labels.push(part.name);
+      }
+      if (Array.isArray(lanes.electronic) && lanes.electronic.length &&
+          !labels.includes('Electronic')) labels.push('Electronic');
+      if (data && data.drums && Array.isArray(data.drums.events) &&
+          data.drums.events.length) labels.push('Drums');
+      modeInfo.textContent = tr('staff.studioModeInfo', {
+        voices: labels.join(' / ') || '—',
+      });
+    } else if (mode === 'piano_bytedance') {
+      pageTitle.textContent = tr('staff.pbdTitle');
+      pageSub.textContent = tr('staff.pbdSub');
+      legend.textContent = tr('staff.pbdLegend');
+      modeInfo.textContent = tr('staff.modeInfoSheet', {
+        voices: voiceNames.join(' / '),
+      });
+    } else {
+      pageTitle.textContent = tr('staff.abTitle');
+      pageSub.textContent = tr('staff.abSub');
+      legend.textContent = tr('staff.abLegend');
+      modeInfo.textContent = mode === 'a'
+        ? tr('staff.modeInfoA') : tr('staff.modeInfoB');
+    }
+    document.title = pageTitle.textContent;
+  }
+
+  function tabLabelBaseline(trackers, stringIndex, x, y) {
+    let entry = trackers[stringIndex];
+    if (!entry) {
+      entry = {lastX: -Infinity, alt: 0};
+      trackers[stringIndex] = entry;
+    }
+    let baseline = y + 4;
+    if (x - entry.lastX < 14) {
+      entry.alt = entry.alt ? 0 : 1;
+      baseline = y + (entry.alt ? 9 : 0);
+    } else {
+      entry.alt = 0;
+    }
+    entry.lastX = x;
+    return baseline;
+  }
+
+  function hslToRgb(h, s, l) {
+    h = ((Number(h) % 360) + 360) % 360;
+    s = Math.max(0, Math.min(100, Number(s))) / 100;
+    l = Math.max(0, Math.min(100, Number(l))) / 100;
+    const c = (1 - Math.abs(2 * l - 1)) * s;
+    const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    const m = l - c / 2;
+    let r = 0, g = 0, b = 0;
+    if (h < 60) { r = c; g = x; }
+    else if (h < 120) { r = x; g = c; }
+    else if (h < 180) { g = c; b = x; }
+    else if (h < 240) { g = x; b = c; }
+    else if (h < 300) { r = x; b = c; }
+    else { r = c; b = x; }
+    return [Math.round((r + m) * 255), Math.round((g + m) * 255),
+            Math.round((b + m) * 255)];
+  }
+
+  const FRET_FAMILIES = [
+    {key: 'blue', start: 1, end: 6, hue: 214},
+    {key: 'green', start: 7, end: 11, hue: 144},
+    {key: 'yellow', start: 12, end: 16, hue: 46},
+    {key: 'red', start: 17, end: 22, hue: 4},
+  ];
+
+  function fretColors(fret) {
+    const f = Math.max(0, Math.min(22, Math.round(Number(fret) || 0)));
+    if (f === 0) {
+      return {fill: '#ffffff', stroke: '#475569', text: '#0f172a', hue: 210};
+    }
+    const family = FRET_FAMILIES.find(item => f >= item.start && f <= item.end) ||
+      FRET_FAMILIES[FRET_FAMILIES.length - 1];
+    const t = family.end === family.start ? 1 :
+      (f - family.start) / (family.end - family.start);
+    // Same color family, light -> deep shades; adjacent frets stay in the
+    // same hue family and differ by depth (lightness/saturation).
+    const sat = 76 + 16 * t;
+    const light = 82 - 40 * t;
+    const [r, g, b] = hslToRgb(family.hue, sat, light);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    const stroke = 'rgb(' + Math.round(r * 0.55) + ',' +
+      Math.round(g * 0.55) + ',' + Math.round(b * 0.55) + ')';
+    return {
+      fill: 'rgb(' + r + ',' + g + ',' + b + ')',
+      stroke,
+      text: lum > 0.58 ? '#0f172a' : '#ffffff',
+      hue: family.hue,
+      family: family.key,
+      depth: Math.round(t * 100),
+    };
+  }
+
+  function applyFretCardStyle(group, fret) {
+    const colors = fretColors(fret);
+    group.style.setProperty('--fret-fill', colors.fill);
+    group.style.setProperty('--fret-stroke', colors.stroke);
+    group.style.setProperty('--fret-text', colors.text);
+    group.setAttribute('data-fret-depth',
+      String(Math.max(0, Math.min(22, Math.round(Number(fret) || 0)))));
+    return colors;
+  }
+
+  let fretLegendBuilt = false;
+  function renderFretLegend() {
+    const box = document.getElementById('fretLegend');
+    if (!box || fretLegendBuilt) return;
+    const SVG = 'http://www.w3.org/2000/svg';
+    const mk = (name, attrs, textContent) => {
+      const el = document.createElementNS(SVG, name);
+      if (attrs) {
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value !== undefined && value !== null) {
+            el.setAttribute(key, String(value));
+          }
+        }
+      }
+      if (textContent !== undefined && textContent !== null) {
+        el.textContent = String(textContent);
+      }
+      return el;
+    };
+    const svg = mk('svg', {viewBox: '0 0 340 64', width: 340, height: 64,
+                           'aria-hidden': 'true'});
+    svg.appendChild(mk('text', {x: 8, y: 13, class: 'fret-legend-title'},
+      tr('staff.fretLegendTitle')));
+    // 45-degree fret ruler: open string at bottom-left, fret 22 at top-right.
+    // Labels sit clear of the title and the first/last tick.
+    const rx0 = 16, ry0 = 52, run = 30;
+    svg.appendChild(mk('line', {
+      x1: rx0, y1: ry0, x2: rx0 + run, y2: ry0 - run,
+      class: 'fret-ruler-axis',
+    }));
+    for (let f = 0; f <= 22; f++) {
+      const t = f / 22;
+      const c = fretColors(f);
+      svg.appendChild(mk('circle', {
+        cx: (rx0 + run * t).toFixed(1), cy: (ry0 - run * t).toFixed(1),
+        r: f === 0 ? 2.4 : 1.65, fill: c.fill, stroke: c.stroke,
+        'stroke-width': 0.9, class: 'fret-ruler-tick',
+      }));
+    }
+    svg.appendChild(mk('text', {x: 4, y: 55,
+      class: 'fret-ruler-label'}, '0'));
+    svg.appendChild(mk('text', {x: rx0 + run + 4, y: ry0 - run + 2,
+      class: 'fret-ruler-label'}, '22'));
+    svg.appendChild(mk('text', {x: 39, y: 48,
+      class: 'fret-ruler-label'}, '45°'));
+    // Four color-family cards (Blue / Green / Yellow / Red), each showing
+    // its light -> deep shade pair and fret range.
+    const bx = 68, by = 20, totalW = 188, groupGap = 4;
+    const groupW = (totalW - groupGap * 3) / 4;
+    svg.appendChild(mk('text', {x: bx, y: by - 7, class: 'fret-legend-note'},
+      tr('staff.fretLegendHint')));
+    FRET_FAMILIES.forEach((family, index) => {
+      const gx = bx + index * (groupW + groupGap);
+      const light = fretColors(family.start);
+      const deep = fretColors(family.end);
+      const sw = (groupW - 2) / 2;
+      svg.appendChild(mk('rect', {
+        x: gx.toFixed(2), y: by, width: sw.toFixed(2), height: 15,
+        rx: 1.5, fill: light.fill, stroke: light.stroke, 'stroke-width': 0.6,
+      }));
+      svg.appendChild(mk('rect', {
+        x: (gx + sw + 2).toFixed(2), y: by, width: sw.toFixed(2), height: 15,
+        rx: 1.5, fill: deep.fill, stroke: deep.stroke, 'stroke-width': 0.6,
+      }));
+      svg.appendChild(mk('text', {
+        x: (gx + groupW / 2).toFixed(1), y: by + 27,
+        'text-anchor': 'middle', class: 'fret-scale-label',
+      }, tr('staff.fretFamily.' + family.key) + ' ' +
+         family.start + '–' + family.end));
+    });
+    // Small guitar neck: 6 strings and fret wires at the same 45° angle as
+    // the ruler, with colored inlay dots echoing the four fret families.
+    const neck = mk('g', {transform: 'translate(301 36) rotate(-45)'});
+    neck.appendChild(mk('rect', {
+      x: -21, y: -13, width: 42, height: 26, rx: 4,
+      fill: '#f8fafc', stroke: '#64748b', 'stroke-width': 1,
+    }));
+    for (let s = 0; s < 6; s++) {
+      const y = -10 + s * 4;
+      neck.appendChild(mk('line', {
+        x1: -19, y1: y, x2: 19, y2: y,
+        stroke: '#94a3b8', 'stroke-width': s === 0 || s === 5 ? 1.05 : 0.7,
+      }));
+    }
+    for (const x of [-10, -2, 6, 14]) {
+      neck.appendChild(mk('line', {
+        x1: x, y1: -12, x2: x, y2: 12,
+        stroke: '#cbd5e1', 'stroke-width': 1,
+      }));
+    }
+    neck.appendChild(mk('line', {
+      x1: -21, y1: -13, x2: -21, y2: 13,
+      stroke: '#475569', 'stroke-width': 2,
+    }));
+    const inlayColors = ['#3b82f6', '#22c55e', '#eab308', '#ef4444'];
+    [-15, -6, 2, 10].forEach((x, i) => {
+      neck.appendChild(mk('circle', {
+        cx: x, cy: 0, r: 1.7, fill: inlayColors[i],
+        stroke: '#ffffff', 'stroke-width': 0.6,
+      }));
+    });
+    svg.appendChild(neck);
+    box.appendChild(svg);
+    fretLegendBuilt = true;
+  }
+
+  function showFretLegend(visible) {
+    const box = document.getElementById('fretLegend');
+    if (!box) return;
+    if (visible) {
+      renderFretLegend();
+      box.classList.add('show');
+    } else {
+      box.classList.remove('show');
+    }
+    // In the embedded client the fixed legend lives in the parent Studio
+    // header row (same line as the mute buttons) instead of covering the staff.
+    notify('velox-staff-fret-legend', {
+      visible: Boolean(visible),
+      svg: visible ? box.innerHTML : '',
+    });
+  }
+
+  function renderGuitarTab(staffData) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const mk = (name, attrs, textContent) => {
+      const el = document.createElementNS(NS, name);
+      if (attrs) {
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value !== undefined && value !== null) {
+            el.setAttribute(key, String(value));
+          }
+        }
+      }
+      if (textContent !== undefined && textContent !== null) {
+        el.textContent = String(textContent);
+      }
+      return el;
+    };
+    const tab = staffData.tab || {};
+    const tabDuration = Math.max(0.1, Number(staffData.duration) || 60);
+    const pxPerSec = tabDuration > 260 ? 70 : 110;
+    const left = 72, top = 46, gap = 18, rightPad = 96;
+    const xOf = t => left + Math.max(0, Math.min(tabDuration, Number(t) || 0)) * pxPerSec;
+    const width = Math.max(1600, Math.ceil(xOf(tabDuration) + rightPad));
+    const bottom = top + 5 * gap;
+    const height = bottom + 40;
+    const svg = mk('svg', {
+      xmlns: NS, class: 'tab-svg', width, height,
+      viewBox: `0 0 ${width} ${height}`, role: 'img',
+      'aria-label': tr('staff.guitarTitle'),
+    });
+    const strings = Array.isArray(tab.stringNames) && tab.stringNames.length === 6
+      ? tab.stringNames : ['e', 'B', 'G', 'D', 'A', 'E'];
+    svg.appendChild(mk('rect', {x: 0, y: 0, width, height, fill: '#ffffff'}));
+    for (let i = 0; i < 6; i++) {
+      const y = top + i * gap;
+      svg.appendChild(mk('line', {
+        x1: left, x2: width - 24, y1: y, y2: y, class: 'tab-string',
+        'data-string-index': i,
+      }));
+      svg.appendChild(mk('text', {
+        x: left - 12, y: y + 4, 'text-anchor': 'end', class: 'tab-string-name',
+      }, strings[i]));
+    }
+    let measures = Array.isArray(staffData.measures) ? staffData.measures : [];
+    if (!measures.length) {
+      const bpm = Number(tab.bpm) || Number(staffData.tempo) || 120;
+      const meter = String(tab.meter || staffData.meter || '4/4').split('/');
+      const num = Number(meter[0]) || 4;
+      const den = Number(meter[1]) || 4;
+      const barSeconds = (60 / bpm) * num * (4 / den);
+      measures = [];
+      for (let t = 0; t < tabDuration; t += barSeconds) {
+        measures.push({
+          bar: measures.length, start: t,
+          end: Math.min(tabDuration, t + barSeconds),
+        });
+      }
+    }
+    for (const measure of measures) {
+      const start = Number(measure.start);
+      if (!Number.isFinite(start)) continue;
+      const x = xOf(start);
+      svg.appendChild(mk('line', {
+        x1: x, x2: x, y1: top - 8, y2: bottom + 8, class: 'tab-barline',
+      }));
+      const barIndex = Number.isFinite(Number(measure.bar))
+        ? Number(measure.bar) : 0;
+      if (barIndex % 4 === 0) {
+        svg.appendChild(mk('text', {
+          x: x + 3, y: top - 14, class: 'tab-measure-num',
+        }, String(barIndex + 1)));
+      }
+    }
+    const chords = Array.isArray(tab.chords) ? tab.chords : [];
+    let lastChordX = -Infinity;
+    for (const chord of chords) {
+      const name = chord && (chord.name || chord.label);
+      const start = Number(chord && chord.start);
+      if (!name || !Number.isFinite(start)) continue;
+      const x = xOf(start);
+      if (x - lastChordX < 28) continue;
+      lastChordX = x;
+      if (x <= width - 30) {
+        svg.appendChild(mk('text', {
+          x: x, y: top - 26, class: 'tab-chord',
+        }, String(name)));
+      }
+    }
+    const tabNotes = Array.isArray(tab.notes) ? tab.notes.slice() : [];
+    tabNotes.sort((a, b) => (Number(a.start) || 0) - (Number(b.start) || 0)
+      || (Number(a.string) || 1) - (Number(b.string) || 1));
+    const rendered = [];
+    const labelTrackers = {};
+    for (const raw of tabNotes) {
+      const pitch = Number(raw.pitch);
+      const start = Number(raw.start);
+      if (!Number.isFinite(pitch) || !Number.isFinite(start)) continue;
+      const end = Number.isFinite(Number(raw.end))
+        ? Number(raw.end) : start + 0.25;
+      const stringIndex = Math.min(6, Math.max(1,
+        Math.round(Number(raw.string) || 1))) - 1;
+      const fretValue = Number(raw.fret);
+      const fret = Number.isFinite(fretValue) ? Math.round(fretValue) : 0;
+      const x = xOf(start);
+      if (x > width - 24) continue;
+      const y = top + stringIndex * gap;
+      const labelY = tabLabelBaseline(labelTrackers, stringIndex, x, y);
+      const fullName = noteNameAscii(pitch) || String(fret);
+      const label = pitchClassName(pitch) || String(fret);
+      const group = mk('g', {
+        class: 'abcjs-note tab-note track-guitar',
+        'data-pitch': pitch, 'data-string': stringIndex + 1,
+        'data-fret': fret, 'data-start': start,
+        'data-note-name': fullName,
+      });
+      const colors = applyFretCardStyle(group, fret);
+      const chipW2 = Math.max(16, 6.0 * String(label).length + 6);
+      const chipTop = labelY - 10;
+      group.appendChild(mk('title', {}, strings[stringIndex] +
+        ' · fret ' + fret + ' · ' + fullName));
+      group.appendChild(mk('rect', {
+        x: x - chipW2 / 2 - 2, y: y - 8, width: chipW2 + 4, height: 16,
+        class: 'tab-hit', 'pointer-events': 'all',
+      }));
+      group.appendChild(mk('rect', {
+        x: x - chipW2 / 2 + 2, y: chipTop + 2, width: chipW2, height: 14,
+        rx: 3.5, class: 'tab-note-depth', fill: colors.stroke,
+      }));
+      group.appendChild(mk('rect', {
+        x: x - chipW2 / 2, y: chipTop, width: chipW2, height: 14,
+        rx: 3.5, class: 'tab-note-chip',
+      }));
+      group.appendChild(mk('text', {
+        x: x, y: labelY, 'text-anchor': 'middle',
+        class: 'tab-fret tab-note-name',
+      }, label));
+      svg.appendChild(group);
+      const note = {
+        pitches: [pitch], pitch, start, end,
+        duration: Math.max(0.05, end - start),
+        velocity: raw.velocity, source: raw.source,
+        string: stringIndex + 1, fret,
+        part: 'Guitar', group, elements: [group], x,
+      };
+      groupMeta.set(group, {note, part: 'Guitar'});
+      rendered.push(note);
+    }
+    track.innerHTML = '';
+    track.appendChild(svg);
+    showFretLegend(true);
+    notes = rendered;
+    parts = [{
+      name: 'Guitar', clef: 'tab', snm: 'Gtr.', events: rendered,
+      rendered, noteElements: rendered.map(n => n.elements),
+    }];
+    duration = tabDuration;
+    bars = measures.length;
+    barSeconds = bars ? tabDuration / bars : 1;
+    startX = left;
+    anchors = [{t: 0, x: xOf(0)}, {t: tabDuration, x: xOf(tabDuration)}];
+    shell.style.height = Math.min(680, Math.max(220, height + 16)) + 'px';
+    window.__veloxStaff = {
+      get anchors() { return anchors; },
+      get notes() { return notes; },
+      get parts() { return parts; },
+      get groupMeta() { return groupMeta; },
+      get tune() { return null; },
+      get data() { return data; },
+      get startX() { return startX; },
+      get scrollX() { return scrollX; },
+      get guitarView() { return guitarView; },
+      get mutedTracks() { return Array.from(mutedTracks); },
+      get stems() { return Object.keys(stemUrls()); },
+      get audioMuted() { return audio.muted; },
+      get chords() { return harmonyRuns(); },
+      xAtTime,
+    };
+  }
+
+  const DRUM_STEPS = {36: -3, 38: 1, 42: 5, 46: 5, 49: 6};
+  const DRUM_HEADS = {36: 'normal', 38: 'normal', 42: 'x',
+                      46: 'circle-x', 49: 'x'};
+  const DRUM_VOICES = {36: 2, 38: 1, 42: 1, 46: 1, 49: 1};
+  const DRUM_NAMES = {36: 'Kick', 38: 'Snare', 42: 'Closed Hat',
+                      46: 'Open Hat', 49: 'Crash'};
+
+  function drumKeyFor(midi, kitKeys) {
+    if (DRUM_STEPS[midi] !== undefined) {
+      return {step: DRUM_STEPS[midi], head: DRUM_HEADS[midi],
+              voice: DRUM_VOICES[midi], name: DRUM_NAMES[midi] || String(midi)};
+    }
+    for (const key of Object.values(kitKeys || {})) {
+      if (Number(key.midi) === Number(midi)) {
+        return {step: Number(key.step) || 0, head: key.head || 'normal',
+                voice: Number(key.voice) || 1, name: key.name || String(midi)};
+      }
+    }
+    return {step: 0, head: 'normal', voice: 1,
+            name: DRUM_NAMES[midi] || String(midi)};
+  }
+
+  const DRUM_QUARTER = 480;
+  const drumFlags = beat => beat.notes.length
+    ? Math.max(0, Math.log2(beat.value / 4)) : 0;
+
+  // Only beam within a pulse. Mixed eighths and sixteenths need partial beams.
+  function drumBeam(voice, pulse) {
+    for (const [i, beat] of voice.entries()) {
+      const near = j => voice[j] &&
+        Math.floor(voice[j].tick / pulse) === Math.floor(beat.tick / pulse)
+        ? drumFlags(voice[j]) : 0;
+      const prev = near(i - 1), next = near(i + 1);
+      beat.beams = [];
+      if (!prev && !next) continue;
+      for (let level = 1; level <= drumFlags(beat); level++) {
+        beat.beams.push(prev >= level ? (next >= level ? 'continue' : 'end')
+          : next >= level ? 'begin'
+          : next && (!prev || beat.tick % (DRUM_QUARTER / 2) === 0)
+            ? 'forward hook' : 'backward hook');
+      }
+    }
+    return voice;
+  }
+
+  // Drum hits are attacks, never tied playback tails. Hands and feet have
+  // independent spacing so the backbeat doesn't cut a kick or split a cymbal.
+  function drumRhythm(hits, start, end, pulse) {
+    const voice = [];
+    const ticks = [...hits.keys()].sort((a, b) => a - b);
+    let next = 0;
+    for (let t = start; t < end;) {
+      const group = Math.floor(t / DRUM_QUARTER) * DRUM_QUARTER;
+      const stop = Math.min(group + DRUM_QUARTER, end);
+      const triple = t === group && [160, 320].some(d => hits.has(group + d)) &&
+        !ticks.some(k => k > group && k < stop && (k - group) % 160);
+      if (triple) {
+        for (let j = 0; j < 3; j++, t += 160) {
+          const notes = hits.get(t) || [];
+          if (notes.length) next++;
+          voice.push({tick: t, ticks: 160, value: 8, triplet: true, notes});
+        }
+        continue;
+      }
+      const notes = hits.get(t) || [];
+      if (notes.length) next++;
+      const room = Math.min(ticks[next] ?? end, stop) - t;
+      const length = [480, 360, 240, 180, 120, 90, 60, 30].find(v => v <= room) || 30;
+      const value = 2 ** Math.ceil(Math.log2(1920 / length));
+      voice.push({tick: t, ticks: length, value,
+                  dots: Number(length > 1920 / value), notes});
+      t += length;
+    }
+    return drumBeam(voice, pulse);
+  }
+
+  function drumBars(notes, meter, count, first = 0, signature = [4, 4], offset = 0) {
+    const span = DRUM_QUARTER * meter;
+    const pulse = signature[1] === 8 && signature[0] % 3 === 0
+      ? 720 : DRUM_QUARTER;
+    const bars = Array.from({length: count}, () => [new Map(), new Map()]);
+    const straight = new Set();
+    if (first % 480) straight.add(Math.floor(first / 480));
+    for (const n of notes) {
+      if (n.tick % 160) straight.add(Math.floor(n.tick / 480));
+    }
+    for (const [index, n] of notes.entries()) {
+      if (n.tick < offset || n.tick >= offset + span * count) continue;
+      const j = Math.floor((n.tick - offset) / span);
+      if (j < 0 || j >= count) continue;
+      const t = n.tick % 160 || straight.has(Math.floor(n.tick / 480))
+        ? Math.min(offset + (j + 1) * span - 30,
+                   Math.round(n.tick / 30) * 30) : n.tick;
+      const bucket = bars[j][drumKeyFor(n.midi).voice - 1];
+      if (!bucket.has(t)) bucket.set(t, []);
+      bucket.get(t).push(index);
+    }
+    return bars.map(([hands, feet], j) => {
+      const start = Math.max(first, offset + j * span);
+      const end = offset + (j + 1) * span;
+      if (!hands.size && !feet.size && start % span === 0) {
+        return [[{tick: start, ticks: span, value: 1, measure: true,
+                  notes: [], beams: []}]];
+      }
+      const voices = [drumRhythm(hands, start, end, pulse)];
+      if (feet.size) voices.push(drumRhythm(feet, start, end, pulse));
+      return voices;
+    });
+  }
+
+  function renderStudioGuitarTab(staffData, widthHint) {
+    const guitar = studioGuitarNotes(staffData);
+    if (!guitar.length) return null;
+    const mk = (name, attrs, textContent) => {
+      const el = document.createElementNS(NS, name);
+      if (attrs) {
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value !== undefined && value !== null) {
+            el.setAttribute(key, String(value));
+          }
+        }
+      }
+      if (textContent !== undefined && textContent !== null) {
+        el.textContent = String(textContent);
+      }
+      return el;
+    };
+    const width = Math.max(800, Math.ceil(Number(widthHint) || 2400));
+    // header: bar number y=16, chord symbol y=39, six strings start y=56.
+    const top = 56, gap = 18, bottom = top + 5 * gap, height = bottom + 40;
+    const svg = mk('svg', {
+      xmlns: NS, class: 'tab-svg studio-guitar-tab studio-row',
+      'data-track': 'guitar', width, height,
+      viewBox: `0 0 ${width} ${height}`, role: 'img',
+      'aria-label': tr('staff.studioGuitarTab'),
+    });
+    svg.appendChild(mk('rect', {x: 0, y: 0, width, height, fill: '#ffffff'}));
+    const strings = ['e', 'B', 'G', 'D', 'A', 'E'];
+    for (let i = 0; i < 6; i++) {
+      const y = top + i * gap;
+      svg.appendChild(mk('line', {
+        x1: 26, x2: width - 12, y1: y, y2: y, class: 'tab-string',
+        'data-string-index': i,
+      }));
+      svg.appendChild(mk('text', {
+        x: 18, y: y + 4, 'text-anchor': 'end', class: 'tab-string-name',
+      }, strings[i]));
+    }
+    svg.appendChild(mk('text', {
+      x: 14, y: 16, class: 'tab-title',
+    }, tr('staff.studioGuitarTab')));
+    const measures = Array.isArray(staffData.measures)
+      ? staffData.measures : [];
+    for (const measure of measures) {
+      const start = Number(measure.start);
+      if (!Number.isFinite(start)) continue;
+      const x = xAtTime(start);
+      if (!Number.isFinite(x) || x < 24) continue;
+      svg.appendChild(mk('line', {
+        x1: x, x2: x, y1: top - 7, y2: bottom + 7,
+        class: 'tab-barline',
+      }));
+      const barNum = Number.isFinite(Number(measure.bar))
+        ? Number(measure.bar) + 1 : measures.indexOf(measure) + 1;
+      if (x <= width - 22) {
+        svg.appendChild(mk('text', {
+          x: x + 3, y: 16, class: 'tab-measure-num',
+        }, String(barNum)));
+      }
+    }
+    // Harmony symbols sit above the six strings; collapse consecutive equal
+    // chords into runs so each change is labelled once, and let the current /
+    // next chord classes preview the upcoming harmony.
+    const chordEls = [];
+    for (const run of harmonyRuns()) {
+      const x = xAtTime(run.start);
+      if (!Number.isFinite(x) || x < 24 || x > width - 30) continue;
+      const label = mk('text', {
+        x: x + 2, y: top - 17, class: 'tab-chord',
+        'data-chord-name': run.name,
+        'data-chord-start': run.start,
+        'data-chord-end': run.end === null ? '' : run.end,
+      }, run.name);
+      svg.appendChild(label);
+      chordEls.push(label);
+    }
+    studioChordEls = chordEls;
+
+    const tabDuration = Math.max(0.1, Number(staffData.duration) || duration || 60);
+    const bpm = Number(staffData.tempo) || Number(staffData.bpm) || 120;
+    const beatSec = 60 / Math.max(1, bpm);
+    const maxHold = Math.max(0.8, beatSec * 4);
+    const rows = guitar.map(raw => {
+      const start = Number(raw.start);
+      const pitch = Number(raw.pitch);
+      const stringIndex = Math.min(6, Math.max(1,
+        Math.round(Number(raw.string) || 1))) - 1;
+      const fretValue = Number(raw.fret);
+      const fret = Number.isFinite(fretValue) ? Math.round(fretValue) : 0;
+      const rawEnd = Number.isFinite(Number(raw.end))
+        ? Number(raw.end) : start + 0.25;
+      return {
+        raw, start, pitch, stringIndex, fret,
+        stringKey: String(stringIndex),
+        end: Math.max(start + 0.05, rawEnd),
+      };
+    }).filter(row => Number.isFinite(row.start) && Number.isFinite(row.pitch))
+      .sort((a, b) => a.start - b.start ||
+        (a.stringIndex - b.stringIndex) || (a.pitch - b.pitch));
+    const nextOnString = {};
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const row = rows[i];
+      const nextStart = nextOnString[row.stringKey];
+      let hold = maxHold;
+      if (Number.isFinite(nextStart) && nextStart > row.start) {
+        const gapSec = nextStart - row.start;
+        // Always stop a note's hold before the next note on the same string,
+        // even for fast repeats (e.g. three 16th-note F4s): an older bug used
+        // maxHold for gaps <= 0.12 s, drawing one long hit/sustain line across
+        // all following notes on that string.
+        hold = Math.max(0.04, Math.min(maxHold, gapSec - 0.03));
+      }
+      let sustainEnd = Math.min(
+        tabDuration,
+        Math.max(row.end, row.start + Math.max(0.05, hold)),
+      );
+      if (Number.isFinite(nextStart) && nextStart > row.start) {
+        sustainEnd = Math.min(
+          sustainEnd, Math.max(row.start + 0.04, nextStart - 0.015));
+      }
+      row.sustainEnd = Math.max(row.start + 0.04, sustainEnd);
+      row.x = xAtTime(row.start);
+      nextOnString[row.stringKey] = row.start;
+    }
+    const rowsByString = {};
+    for (const row of rows) {
+      if (!Number.isFinite(row.x) || row.x < 0) continue;
+      (rowsByString[row.stringKey] = rowsByString[row.stringKey] || []).push(row);
+    }
+    for (const list of Object.values(rowsByString)) {
+      list.sort((a, b) => a.x - b.x);
+      let lastX = -Infinity, alt = 0;
+      for (let i = 0; i < list.length; i++) {
+        list[i].cellLeft = i > 0 ? (list[i - 1].x + list[i].x) / 2 : -Infinity;
+        list[i].cellRight = i + 1 < list.length
+          ? (list[i].x + list[i + 1].x) / 2 : Infinity;
+        // Stagger labels for very close repeats on one string so each note
+        // remains readable (still one hit region per note via cellLeft/Right).
+        if (list[i].x - lastX < 24) {
+          alt = alt ? 0 : 1;
+          list[i].chipDy = alt ? 4.5 : -4.5;
+        } else {
+          list[i].chipDy = 0;
+          alt = 0;
+        }
+        lastX = list[i].x;
+      }
+    }
+    for (const row of rows) {
+      const {raw, start, pitch, stringIndex, fret} = row;
+      const x = row.x;
+      if (!Number.isFinite(x) || x < 0) continue;
+      const y = top + stringIndex * gap;
+      const chipDy = Number(row.chipDy) || 0;
+      const xEnd = Math.max(x + 4, xAtTime(row.sustainEnd));
+      const fullName = noteNameAscii(pitch) || String(fret);
+      const chipW = Math.max(18, Math.min(36, 5.4 * fullName.length + 6));
+      // Held-note line (sustained string instruments are not piano-like hits).
+      svg.appendChild(mk('line', {
+        x1: x, x2: xEnd, y1: y, y2: y, class: 'tab-sustain',
+        'data-start': start, 'data-end': row.sustainEnd,
+      }));
+      svg.appendChild(mk('line', {
+        x1: xEnd, x2: xEnd, y1: y - 4.5, y2: y + 4.5,
+        class: 'tab-sustain-cap',
+      }));
+      const group = mk('g', {
+        class: 'abcjs-note tab-note track-guitar',
+        'data-pitch': pitch, 'data-string': stringIndex + 1,
+        'data-fret': fret, 'data-start': start,
+        'data-sustain-end': row.sustainEnd,
+        'data-note-name': fullName,
+      });
+      const colors = applyFretCardStyle(group, fret);
+      group.appendChild(mk('title', {}, strings[stringIndex] +
+        ' · fret ' + fret + ' · ' + fullName + ' · ' +
+        row.sustainEnd.toFixed(2) + 's'));
+      // One hit region per note card: never span the sustain line or share a
+      // hit box with another fret/string.  Horizontal cells are split at the
+      // midpoint between neighbours on the same string; 16 px height leaves a
+      // 2 px gap between the 18 px string rows.
+      const hitLeft = Math.max(x - chipW / 2 - 3, row.cellLeft);
+      const hitRight = Math.min(x + chipW / 2 + 3, row.cellRight);
+      group.appendChild(mk('rect', {
+        x: hitLeft, y: y - 8,
+        width: Math.max(0.5, hitRight - hitLeft), height: 16,
+        class: 'tab-hit', 'pointer-events': 'all',
+      }));
+      group.appendChild(mk('rect', {
+        x: x - chipW / 2 + 2, y: y - 5 + chipDy, width: chipW, height: 14,
+        rx: 3.5, class: 'tab-note-depth', fill: colors.stroke,
+      }));
+      group.appendChild(mk('rect', {
+        x: x - chipW / 2, y: y - 7 + chipDy, width: chipW, height: 14,
+        rx: 3.5, class: 'tab-note-chip',
+      }));
+      group.appendChild(mk('text', {
+        x: x, y: y + 3 + chipDy, 'text-anchor': 'middle',
+        class: 'tab-fret tab-note-name',
+      }, fullName));
+      svg.appendChild(group);
+      const note = {
+        pitches: [pitch], pitch, start, end: row.sustainEnd,
+        sustainEnd: row.sustainEnd,
+        duration: Math.max(0.05, row.sustainEnd - start),
+        velocity: raw.velocity, source: raw.source,
+        string: stringIndex + 1, fret,
+        part: 'Guitar', group, elements: [group], x,
+      };
+      groupMeta.set(group, {note, part: 'Guitar'});
+      notes.push(note);
+    }
+    showFretLegend(true);
+    return {key: 'guitar', svg, height, count: guitar.length,
+            chords: chordEls.length};
+  }
+
+  function renderStudioDrums(staffData, widthHint) {
+    const drums = staffData && staffData.drums;
+    const events = drums && Array.isArray(drums.events) ? drums.events : [];
+    if (!events.length) return null;
+    const mk = (name, attrs, textContent) => {
+      const el = document.createElementNS(NS, name);
+      if (attrs) {
+        for (const [key, value] of Object.entries(attrs)) {
+          if (value !== undefined && value !== null) {
+            el.setAttribute(key, String(value));
+          }
+        }
+      }
+      if (textContent !== undefined && textContent !== null) {
+        el.textContent = String(textContent);
+      }
+      return el;
+    };
+    const width = Math.max(800, Math.ceil(Number(widthHint) || 2400));
+    const bpm = Number(staffData.tempo) || Number(staffData.bpm) || 120;
+    const meterText = String(staffData.meter || '4/4');
+    const meterParts = meterText.split('/');
+    const meterNum = Math.max(1, Number(meterParts[0]) || 4);
+    const meterDen = Number(meterParts[1]) || 4;
+    const barTicks = DRUM_QUARTER * meterNum * 4 / meterDen;
+    const meterUnits = barTicks / DRUM_QUARTER;
+    const signature = [meterNum, meterDen];
+    const measures = Array.isArray(staffData.measures)
+      ? staffData.measures : [];
+    const ticksPerSec = bpm * 8;
+    const kit = drums.kit || {};
+    const kitKeys = kit.keys || {};
+    const tickOf = raw => {
+      if (Number.isFinite(Number(raw.beat))) {
+        return Math.round(Number(raw.beat) * DRUM_QUARTER);
+      }
+      const time = Number(raw.time !== undefined ? raw.time : raw.start);
+      return Math.round((Number.isFinite(time) ? time : 0) * ticksPerSec / 30) * 30;
+    };
+    const tickToTime = tick => {
+      const barIndex = Math.floor(tick / barTicks);
+      const frac = (tick - barIndex * barTicks) / barTicks;
+      if (measures.length) {
+        const index = Math.min(Math.max(0, barIndex), measures.length - 1);
+        const m = measures[index];
+        const start = Number(m.start), end = Number(m.end);
+        if (Number.isFinite(start) && Number.isFinite(end)) {
+          return start + frac * (end - start);
+        }
+      }
+      return tick / ticksPerSec;
+    };
+    const tickToX = tick => xAtTime(tickToTime(tick));
+    const notesForBars = events.map((raw, index) => {
+      const midiValue = Number(raw.midi);
+      const key = drumKeyFor(Number.isFinite(midiValue) ? midiValue : 36, kitKeys);
+      return {
+        id: index,
+        midi: Number.isFinite(midiValue) ? midiValue : 36,
+        tick: tickOf(raw),
+        raw,
+        key,
+      };
+    });
+    const maxTick = notesForBars.reduce((m, n) => Math.max(m, n.tick), 0);
+    const totalBars = Math.max(Number(staffData.bars) || 0, measures.length || 0,
+      Math.ceil((maxTick + 1) / barTicks), 1);
+    const bars = drumBars(notesForBars, meterUnits, totalBars, 0, signature, 0);
+    const height = 196;
+    const mid = 112;
+    const left = Math.max(88, tickToX(0));
+    const right = width - 14;
+    const svg = mk('svg', {
+      xmlns: NS, class: 'drum-svg studio-row', 'data-track': 'drums',
+      width, height, viewBox: `0 0 ${width} ${height}`, role: 'img',
+      'aria-label': tr('staff.drumsTitle', {name: kit.name || 'Velox Studio Drum Kit'}),
+    });
+    svg.appendChild(mk('rect', {x: 0, y: 0, width, height, fill: '#ffffff'}));
+    svg.appendChild(mk('text', {
+      x: 16, y: 20, class: 'drum-title',
+    }, tr('staff.drumsTitle', {name: kit.name || 'Velox Studio Drum Kit'})));
+    // Five-line percussion staff + neutral/percussion clef symbol.
+    for (let j = -2; j <= 2; j++) {
+      svg.appendChild(mk('line', {
+        x1: left - 64, x2: right, y1: mid + j * 10, y2: mid + j * 10,
+        class: 'drum-line',
+      }));
+    }
+    svg.appendChild(mk('rect', {
+      x: left - 60, y: mid - 14, width: 3, height: 28, class: 'drum-clef',
+    }));
+    svg.appendChild(mk('rect', {
+      x: left - 54, y: mid - 14, width: 3, height: 28, class: 'drum-clef',
+    }));
+    svg.appendChild(mk('text', {
+      x: left - 34, y: mid - 3, 'text-anchor': 'middle', class: 'drum-sig',
+    }, String(meterNum)));
+    svg.appendChild(mk('text', {
+      x: left - 34, y: mid + 17, 'text-anchor': 'middle', class: 'drum-sig',
+    }, String(meterDen)));
+    for (let i = 0; i <= totalBars; i++) {
+      const x = tickToX(i * barTicks);
+      if (!Number.isFinite(x)) continue;
+      svg.appendChild(mk('line', {
+        x1: x, x2: x, y1: mid - 22, y2: mid + 22,
+        class: 'drum-barline',
+      }));
+      if (i < totalBars && (i % 4 === 0 || i === 0)) {
+        svg.appendChild(mk('text', {
+          x: x + 3, y: mid - 30, class: 'drum-measure-num',
+        }, String(i + 1)));
+      }
+    }
+    const stemOf = (x, y1, y2) => mk('line', {
+      x1: x, x2: x, y1, y2, class: 'drum-stem',
+    });
+    const restAt = (x, beat) => {
+      if (beat.measure) {
+        return mk('rect', {
+          x: x - 6, y: mid - 2, width: 12, height: 4, class: 'drum-rest',
+        });
+      }
+      if (beat.value >= 8) {
+        return mk('line', {
+          x1: x - 3, x2: x + 3, y1: mid - 7, y2: mid + 5,
+          class: 'drum-rest-line',
+        });
+      }
+      return mk('rect', {
+        x: x - 4, y: mid - 5, width: 8, height: 10, class: 'drum-rest',
+      });
+    };
+    for (const [barIndex, bar] of bars.entries()) {
+      for (const [voiceIndex, beats] of bar.entries()) {
+        const sign = voiceIndex ? 1 : -1;
+        const columns = beats.map(beat => {
+          const heads = (beat.notes || []).map(index => {
+            const n = notesForBars[index];
+            const raw = n.raw || {};
+            const key = n.key;
+            return {
+              n, raw, key,
+              midi: n.midi,
+              step: Number.isFinite(Number(raw.position))
+                ? Number(raw.position) : key.step,
+              head: raw.head || key.head,
+              voice: Number(raw.voice) || key.voice,
+              name: raw.label || raw.name || key.name,
+              lane: raw.lane || '',
+            };
+          });
+          return {beat, heads};
+        });
+        for (const column of columns) {
+          column.center = Math.max(left + 2, tickToX(column.beat.tick));
+          const ys = column.heads.map(h => mid - 5 * h.step);
+          column.stem = column.center - sign * 5.3;
+          if (ys.length) {
+            column.tip = voiceIndex
+              ? Math.min(height - 20, Math.max(mid + 34, ...ys.map(y => y + 31)))
+              : Math.max(38, Math.min(mid - 34, ...ys.map(y => y - 31)));
+          } else {
+            column.tip = mid;
+          }
+        }
+        // Keep beamed groups at a shared beam height.
+        for (let j = 0; j < columns.length; j++) {
+          const first = columns[j];
+          if (!first.beat.beams || first.beat.beams[0] !== 'begin') continue;
+          let k = j;
+          while (k < columns.length - 1 &&
+                 columns[k].beat.beams[0] !== 'end') k++;
+          const group = columns.slice(j, k + 1);
+          const tip = sign * Math.max(...group.map(c => sign * c.tip));
+          for (const c of group) c.tip = tip;
+          j = k;
+        }
+        for (let j = 0; j < columns.length; j++) {
+          const column = columns[j];
+          const {beat, heads, center, stem, tip} = column;
+          if (!heads.length) {
+            svg.appendChild(restAt(center, beat));
+            continue;
+          }
+          const base = mid - 5 * heads[0].step;
+          svg.appendChild(stemOf(stem, base, tip));
+          if (!beat.beams.length && drumFlags(beat)) {
+            const direction = sign < 0 ? 1 : -1;
+            svg.appendChild(mk('path', {
+              d: `M${stem} ${tip} q${direction * 8} ${direction * 4} 0 ${direction * 12}`,
+              class: 'drum-flag',
+            }));
+          }
+          for (const [l, mode] of (beat.beams || []).entries()) {
+            const r = mode === 'begin' || mode === 'continue'
+              ? (columns[j + 1] ? columns[j + 1].stem : null)
+              : mode === 'forward hook' ? stem + 7
+              : mode === 'backward hook' ? stem - 7 : null;
+            const y = tip - sign * (2 + l * 6);
+            if (r !== null) {
+              svg.appendChild(mk('line', {
+                x1: stem, x2: r, y1: y, y2: y, class: 'drum-beams',
+              }));
+            }
+          }
+          let last = Infinity, shift = false;
+          for (const head of heads) {
+            const y = mid - 5 * head.step;
+            shift = Math.abs(head.step - last) < 2 && !shift;
+            last = head.step;
+            const cx = center + (shift ? -sign * 11 : 0);
+            for (let k = 6; k <= Math.abs(head.step); k += 2) {
+              const yy = mid - Math.sign(head.step) * k * 5;
+              svg.appendChild(mk('line', {
+                x1: cx - 9, x2: cx + 9, y1: yy, y2: yy,
+                class: 'drum-ledger',
+              }));
+            }
+            const laneKey = drumLaneOf(head.lane || head.midi);
+            const group = mk('g', {
+              class: 'abcjs-note drum-note track-drums' +
+                (laneKey ? ' drum-lane-' + laneKey : ''),
+              'data-lane': head.lane || laneKey, 'data-midi': head.midi,
+              'data-time': tickToTime(beat.tick),
+            });
+            group.appendChild(mk('rect', {
+              x: cx - 8, y: y - 8, width: 16, height: 16,
+              class: 'drum-hit', 'pointer-events': 'all',
+            }));
+            if (head.head === 'x' || head.head === 'circle-x') {
+              group.appendChild(mk('text', {
+                x: cx, y: y + 5, 'text-anchor': 'middle',
+                class: 'drum-head drum-x',
+              }, head.head === 'circle-x' ? '⊗' : '×'));
+            } else {
+              group.appendChild(mk('ellipse', {
+                cx: cx, cy: y, rx: 5, ry: 3.5, class: 'drum-head',
+              }));
+            }
+            const velocity = Math.max(0.25, Math.min(1,
+              Number(head.raw && head.raw.velocity) || 0.7));
+            group.style.opacity = String(0.55 + 0.45 * velocity);
+            svg.appendChild(group);
+            const startTime = tickToTime(beat.tick);
+            const eventDuration = Math.max(0.1,
+              Number(head.raw && head.raw.duration) || 0.25);
+            const note = {
+              pitches: [head.midi], pitch: head.midi, midi: head.midi,
+              start: startTime, end: startTime + eventDuration,
+              duration: eventDuration, velocity,
+              part: 'Drums', lane: head.lane, head: head.head,
+              drumName: head.name, group, elements: [group], x: cx,
+            };
+            groupMeta.set(group, {note, part: 'Drums'});
+            notes.push(note);
+          }
+        }
+      }
+    }
+    return {key: 'drums', svg, height, count: events.length};
   }
 
   function updateMetrics() {
@@ -820,6 +3737,57 @@
           <p>${escapeHtml(hasVocal
             ? tr('staff.metricsSheetVocal')
             : tr('staff.metricsSheetInstrumental'))}</p>
+          <p>${escapeHtml(tr('staff.metricsSummary', {
+            duration: duration.toFixed(1), bars,
+            meter: data.meter || '—', tempo: data.tempo || '—',
+          }))}</p>
+        </div>`;
+      return;
+    }
+    if (mode === 'guitar') {
+      const tab = (data && data.tab) || {};
+      const count = Array.isArray(tab.notes) ? tab.notes.length : notes.length;
+      const strings = (Array.isArray(tab.stringNames) && tab.stringNames.length
+        ? tab.stringNames : ['e', 'B', 'G', 'D', 'A', 'E']).join(' ');
+      metricsBox.classList.add('single');
+      metricsBox.innerHTML = `
+        <div class="card active">
+          <h3>${escapeHtml(tr('staff.metricGuitar'))}</h3>
+          <div class="big">${escapeHtml(tr('staff.metricGuitarCount', {
+            notes: count, tuning: strings,
+          }))}</div>
+          <p>${escapeHtml(tr('staff.metricGuitarDesc'))}</p>
+          <p>${escapeHtml(tr('staff.metricsSummary', {
+            duration: duration.toFixed(1), bars,
+            meter: data.meter || '—',
+            tempo: data.tempo || (tab.bpm ? Math.round(tab.bpm) : '—'),
+          }))}</p>
+        </div>`;
+      return;
+    }
+    if (mode === 'studio' || mode === 'piano_bytedance') {
+      const counts = parts.map(
+        part => part.name + ' ' + (part.events || []).length);
+      if (mode === 'studio' && data) {
+        const guitarNotes = studioGuitarNotes(data);
+        if (guitarNotes.length) counts.push('Guitar TAB ' + guitarNotes.length);
+      }
+      if (mode === 'studio' && data && data.lanes &&
+          Array.isArray(data.lanes.electronic) && data.lanes.electronic.length) {
+        counts.push('Electronic ' + data.lanes.electronic.length);
+      }
+      if (mode === 'studio' && data && data.drums &&
+          Array.isArray(data.drums.events)) {
+        counts.push(tr('staff.metricDrums', {
+          notes: data.drums.events.length,
+        }));
+      }
+      metricsBox.classList.add('single');
+      const countsText = counts.join(' · ');
+      metricsBox.innerHTML = `
+        <div class="card active">
+          <h3>${escapeHtml(data.title || mode)}</h3>
+          <div class="big">${escapeHtml(countsText || '—')}</div>
           <p>${escapeHtml(tr('staff.metricsSummary', {
             duration: duration.toFixed(1), bars,
             meter: data.meter || '—', tempo: data.tempo || '—',
@@ -856,261 +3824,697 @@
       (seconds % 60).toFixed(1).padStart(4, '0');
   }
 
-  function updateBassDetails() {
-    const rows = (data && data.bass_details) || [];
-    if (!bassBox) return;
-    if (!rows.length) {
-      bassBox.style.display = 'none';
-      return;
-    }
-    bassBox.style.display = 'block';
-    bassBox.open = true;
-    const names = parts.map(part => part.name);
-    const hasVocal = names.includes('Vocal');
-    bassCount.textContent = tr('staff.bassCount', {count: rows.length});
-    const recognized = (data.bass_details || []).some(
-      row => row.source === 'recognized');
-    bassLegend.textContent = recognized
-      ? tr('staff.bassRecognizedLegend')
-      : tr('staff.bassGeneratedLegend');
-    const roleText = role => ({
+  function bassRoleText(role) {
+    return {
       root: tr('staff.role.root'),
       fifth: tr('staff.role.fifth'),
       octave: tr('staff.role.octave'),
       'chord tone': tr('staff.role.chordTone'),
       recognized: tr('staff.role.recognized'),
-    }[role] || role);
-    const body = rows.map(row => `
-      <tr>
-        <td>${fmtBassTime(row.time)}</td>
-        <td>${row.bar == null ? '—' : (row.bar + 1)}</td>
-        <td class="bass-note">${row.note || '—'}</td>
-        <td>${row.chord || '—'}</td>
-        <td class="role">${escapeHtml(roleText(row.role || ''))}</td>
-        <td>${escapeHtml(row.source === 'recognized'
-          ? tr('staff.source.recognized') : tr('staff.source.generated'))}</td>
-      </tr>`).join('');
-    bassTable.innerHTML =
-      '<thead><tr><th>' + escapeHtml(tr('staff.bassTable.time')) +
-      '</th><th>' + escapeHtml(tr('staff.bassTable.bar')) +
-      '</th><th>' + escapeHtml(tr('staff.bassTable.note')) +
-      '</th><th>' + escapeHtml(tr('staff.bassTable.chord')) +
-      '</th><th>' + escapeHtml(tr('staff.bassTable.role')) +
-      '</th><th>' + escapeHtml(tr('staff.bassTable.source')) +
-      '</th></tr></thead><tbody>' + body + '</tbody>';
-    if (hasVocal) {
-      bassLegend.textContent += ' ' + tr('staff.bassVocalNote');
+    }[role] || role || '—';
+  }
+
+  function detailSourceKind(source) {
+    const text = String(source || '').trim().toLowerCase();
+    if (!text) return 'recognized';
+    return text.includes('generated') ? 'generated' : 'recognized';
+  }
+
+  function detailSourceText(source) {
+    return tr(detailSourceKind(source) === 'generated'
+      ? 'staff.source.generated' : 'staff.source.recognized');
+  }
+
+  function detailBarAt(time) {
+    const t = Math.max(0, Number(time) || 0);
+    const measures = (data && Array.isArray(data.measures)) ? data.measures : [];
+    for (let i = 0; i < measures.length; i++) {
+      const m = measures[i] || {};
+      const start = Number(m.start), end = Number(m.end);
+      if (Number.isFinite(start) && Number.isFinite(end) &&
+          t + 1e-6 >= start && t < end - 1e-6) {
+        return Number.isFinite(Number(m.bar)) ? Number(m.bar) : i;
+      }
     }
+    const barSec = Number(barSeconds) || 0;
+    return barSec > 0 ? Math.floor(t / barSec) : null;
+  }
+
+  function detailChordAt(time) {
+    const t = Number(time) || 0;
+    const chords = (data && Array.isArray(data.chords)) ? data.chords : [];
+    for (const chord of chords) {
+      const start = Number(chord && chord.start), end = Number(chord && chord.end);
+      if (Number.isFinite(start) && Number.isFinite(end) &&
+          t + 1e-6 >= start && t < end - 1e-6) {
+        return String(chord.name || chord.label || '');
+      }
+    }
+    return '';
+  }
+
+  function bassRoleForRow(row, chordName) {
+    if (detailSourceKind(row.source) !== 'generated') {
+      return tr('staff.role.recognized');
+    }
+    const names = {C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5,
+      'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11};
+    const match = String(chordName || '').match(/^([A-G][#b]?)/);
+    if (!match) return tr('staff.role.chordTone');
+    const root = names[match[1]];
+    const pc = ((Number(row.pitch) % 12) + 12) % 12;
+    const rel = (pc - root + 12) % 12;
+    if (rel === 0) return tr('staff.role.root');
+    if (rel === 7) return tr('staff.role.fifth');
+    return tr('staff.role.chordTone');
+  }
+
+  function noteNameOf(row) {
+    const pitch = Number(row && (row.pitch !== undefined ? row.pitch : row.midi));
+    return Number.isFinite(pitch) ? midiName(pitch) : '—';
+  }
+
+  function laneDetailRows(rows, options) {
+    const opts = options || {};
+    const hand = opts.hand;
+    const withPosition = Boolean(opts.withPosition);
+    return (Array.isArray(rows) ? rows : []).map(row => {
+      const start = Number(row && (row.start !== undefined ? row.start : row.time)) || 0;
+      const bar = detailBarAt(start);
+      const chord = detailChordAt(start) || '—';
+      if (withPosition) {
+        const stringNo = row.string !== undefined ? row.string : '';
+        const fret = row.fret !== undefined ? row.fret : '';
+        return [
+          fmtBassTime(start), bar == null ? '—' : bar + 1,
+          {text: noteNameOf(row), cls: 'detail-note'},
+          (stringNo !== '' || fret !== '')
+            ? ('S' + stringNo + ' · F' + fret) : '—',
+          chord, detailSourceText(row.source),
+        ];
+      }
+      if (hand !== undefined) {
+        return [
+          fmtBassTime(start), bar == null ? '—' : bar + 1, hand,
+          {text: noteNameOf(row), cls: 'detail-note'},
+          chord, detailSourceText(row.source),
+        ];
+      }
+      return [
+        fmtBassTime(start), bar == null ? '—' : bar + 1,
+        {text: noteNameOf(row), cls: 'detail-note'},
+        chord, detailSourceText(row.source),
+      ];
+    });
+  }
+
+  function buildTrackDetailGroups() {
+    if (!data) return [];
+    const groups = [];
+    const lanes = data.lanes || {};
+    const studio = mode === 'studio';
+    const legacyBass = Array.isArray(data.bass_details) ? data.bass_details : [];
+    if (!studio) {
+      if (legacyBass.length) {
+        const recognized = legacyBass.some(row => row.source === 'recognized');
+        groups.push({
+          key: 'bass', label: tr('staff.track.bass'),
+          count: legacyBass.length,
+          legend: tr(recognized ? 'staff.bassRecognizedLegend'
+            : 'staff.bassGeneratedLegend'),
+          columns: [tr('staff.bassTable.time'), tr('staff.bassTable.bar'),
+            tr('staff.bassTable.note'), tr('staff.bassTable.chord'),
+            tr('staff.bassTable.role'), tr('staff.bassTable.source')],
+          rows: legacyBass.map(row => [
+            fmtBassTime(row.time),
+            row.bar == null ? '—' : row.bar + 1,
+            {text: row.note || '—', cls: 'bass-note'},
+            row.chord || '—',
+            {text: bassRoleText(row.role || ''), cls: 'role'},
+            detailSourceText(row.source === 'recognized' ? 'recognized' : 'generated-chords'),
+          ]),
+        });
+      }
+      return groups;
+    }
+    const bassRows = Array.isArray(lanes.bass) ? lanes.bass : [];
+    if (bassRows.length) {
+      const rows = bassRows.map(row => {
+        const start = Number(row.start) || 0;
+        const bar = detailBarAt(start);
+        const chord = detailChordAt(start) || '—';
+        return [
+          fmtBassTime(start), bar == null ? '—' : bar + 1,
+          {text: noteNameOf(row), cls: 'bass-note'},
+          chord,
+          {text: bassRoleForRow(row, chord), cls: 'role'},
+          detailSourceText(row.source),
+        ];
+      });
+      groups.push({
+        key: 'bass', label: tr('staff.track.bass'), count: rows.length,
+        legend: tr('staff.bassRecognizedLegend'),
+        columns: [tr('staff.bassTable.time'), tr('staff.bassTable.bar'),
+          tr('staff.bassTable.note'), tr('staff.bassTable.chord'),
+          tr('staff.bassTable.role'), tr('staff.bassTable.source')],
+        rows,
+      });
+    }
+    const guitarRows = Array.isArray(lanes.guitar) ? lanes.guitar : [];
+    if (guitarRows.length) {
+      groups.push({
+        key: 'guitar', label: tr('staff.track.guitar'),
+        count: guitarRows.length,
+        legend: tr('staff.detail.guitarLegend'),
+        columns: [tr('staff.bassTable.time'), tr('staff.bassTable.bar'),
+          tr('staff.detail.note'), tr('staff.detail.position'),
+          tr('staff.bassTable.chord'), tr('staff.bassTable.source')],
+        rows: laneDetailRows(guitarRows, {withPosition: true}),
+      });
+    }
+    const pianoRows = [
+      ...(Array.isArray(lanes.piano_r) ? lanes.piano_r : []).map(r => ({...r, _hand: 'RH'})),
+      ...(Array.isArray(lanes.piano_l) ? lanes.piano_l : []).map(r => ({...r, _hand: 'LH'})),
+    ].sort((a, b) => (Number(a.start) || 0) - (Number(b.start) || 0));
+    if (pianoRows.length) {
+      groups.push({
+        key: 'piano', label: tr('staff.track.piano'),
+        count: pianoRows.length,
+        legend: tr('staff.detail.pianoLegend'),
+        columns: [tr('staff.bassTable.time'), tr('staff.bassTable.bar'),
+          tr('staff.detail.hand'), tr('staff.detail.note'),
+          tr('staff.bassTable.chord'), tr('staff.bassTable.source')],
+        rows: pianoRows.map(row => {
+          const start = Number(row.start) || 0;
+          const bar = detailBarAt(start);
+          return [
+            fmtBassTime(start), bar == null ? '—' : bar + 1, row._hand,
+            {text: noteNameOf(row), cls: 'detail-note'},
+            detailChordAt(start) || '—', detailSourceText(row.source),
+          ];
+        }),
+      });
+    }
+    const drumEvents = (data.drums && Array.isArray(data.drums.events))
+      ? data.drums.events : [];
+    if (drumEvents.length) {
+      groups.push({
+        key: 'drums', label: tr('staff.track.drums'),
+        count: drumEvents.length,
+        legend: tr('staff.detail.drumsLegend'),
+        columns: [tr('staff.bassTable.time'), tr('staff.bassTable.bar'),
+          tr('staff.detail.drum'), tr('staff.detail.midi'),
+          tr('staff.detail.velocity'), tr('staff.bassTable.source')],
+        rows: drumEvents.map(ev => {
+          const start = Number(ev.time !== undefined ? ev.time : ev.start) || 0;
+          const bar = detailBarAt(start);
+          const lane = normalizeDrumLane(ev, null);
+          const vel = Number(ev.velocity);
+          return [
+            fmtBassTime(start), bar == null ? '—' : bar + 1,
+            {text: drumLaneLabel(lane) || ev.name || lane, cls: 'detail-note'},
+            ev.midi !== undefined ? String(ev.midi) : '—',
+            Number.isFinite(vel) ? vel.toFixed(2) : '—',
+            detailSourceText(ev.source),
+          ];
+        }),
+      });
+    }
+    for (const [key, labelKey, legendKey] of [
+      ['vocal', 'staff.track.vocal', 'staff.detail.vocalLegend'],
+      ['electronic', 'staff.track.electronic', 'staff.detail.electronicLegend'],
+    ]) {
+      const rows = Array.isArray(lanes[key]) ? lanes[key] : [];
+      if (!rows.length) continue;
+      groups.push({
+        key, label: tr(labelKey), count: rows.length,
+        legend: tr(legendKey),
+        columns: [tr('staff.bassTable.time'), tr('staff.bassTable.bar'),
+          tr('staff.detail.note'), tr('staff.bassTable.chord'),
+          tr('staff.bassTable.source')],
+        rows: laneDetailRows(rows, {withPosition: false}),
+      });
+    }
+    return groups;
+  }
+
+  function renderDetailTable() {
+    const group = detailGroups.find(g => g.key === detailActiveKey) ||
+      detailGroups[0];
+    if (!group) return;
+    detailActiveKey = group.key;
+    if (detailTitle) {
+      const titleKey = mode === 'studio' ? 'staff.trackDetails' : 'staff.bassDetails';
+      detailTitle.textContent = tr(titleKey);
+      detailTitle.setAttribute('data-i18n', titleKey);
+    }
+    bassCount.textContent = mode === 'studio'
+      ? tr('staff.detailCount', {count: group.count})
+      : tr('staff.bassCount', {count: group.count});
+    bassLegend.textContent = group.legend || '';
+    if (detailTabs) {
+      if (detailGroups.length > 1) {
+        detailTabs.style.display = 'flex';
+        detailTabs.innerHTML = detailGroups.map(item => (
+          '<button type="button" data-detail-key="' + item.key + '"' +
+          (item.key === detailActiveKey ? ' class="active"' : '') +
+          ' aria-pressed="' + (item.key === detailActiveKey) + '">' +
+          escapeHtml(item.label) +
+          '<span class="detail-tab-count">' + item.count + '</span></button>'
+        )).join('');
+        for (const button of detailTabs.querySelectorAll('button')) {
+          button.onclick = () => {
+            detailActiveKey = button.dataset.detailKey;
+            renderDetailTable();
+          };
+        }
+      } else {
+        detailTabs.style.display = 'none';
+        detailTabs.innerHTML = '';
+      }
+    }
+    const head = '<thead><tr>' +
+      group.columns.map(col => '<th>' + escapeHtml(col) + '</th>').join('') +
+      '</tr></thead>';
+    const body = group.rows.map(cells => '<tr>' + cells.map(cell => {
+      if (cell && typeof cell === 'object') {
+        return '<td class="' + escapeHtml(cell.cls || '') + '">' +
+          escapeHtml(cell.text == null ? '' : cell.text) + '</td>';
+      }
+      return '<td>' + escapeHtml(cell == null ? '—' : cell) + '</td>';
+    }).join('') + '</tr>').join('');
+    bassTable.innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  function updateBassDetails() {
+    if (!bassBox) return;
+    detailGroups = buildTrackDetailGroups();
+    if (!detailGroups.length) {
+      bassBox.style.display = 'none';
+      detailGroups = [];
+      return;
+    }
+    if (!detailGroups.some(g => g.key === detailActiveKey)) {
+      detailActiveKey = detailGroups[0].key;
+    }
+    bassBox.style.display = 'block';
+    bassBox.open = true;
+    if (mode !== 'studio') {
+      if (detailTitle) {
+        detailTitle.textContent = tr('staff.bassDetails');
+        detailTitle.setAttribute('data-i18n', 'staff.bassDetails');
+      }
+      const hasVocal = parts.some(part => part.name === 'Vocal');
+      renderDetailTable();
+      if (hasVocal && detailGroups.length === 1) {
+        bassLegend.textContent += ' ' + tr('staff.bassVocalNote');
+      }
+      return;
+    }
+    renderDetailTable();
   }
 
   async function loadMode(next) {
+    const seq = ++loadSeq;
+    const studio = next === 'studio';
+    const stale = () => seq !== loadSeq;
     clearNoteSelection();
     groupMeta = new WeakMap();
     mode = next;
-    document.getElementById('btnA').classList.toggle('active', mode === 'a');
-    document.getElementById('btnB').classList.toggle('active', mode === 'b');
+    detailActiveKey = '';
+    showFretLegend(false);
+    updateModebar();
     stopped = true;
     audio.pause();
     audio.currentTime = 0;
+    resetMuteState();
+    clearStudioLayout();
+    timeLayoutReflowed = false;
+    anchors = [];
+    startX = 0;
+    errorBox.textContent = '';
+    window.__veloxStaff = null;
+    try {
+      if (studio) {
+        applyProgressLabels();
+        setProgress('download', 2, tr('staff.progress.downloading'), true);
+        await yieldForPaint();
+        if (stale()) return;
+      } else {
+        hideProgress();
+      }
 
-    const response = await fetch('/piano-staff/data?session=' +
-      encodeURIComponent(session) + '&mode=' + encodeURIComponent(mode));
-    if (!response.ok) {
-      let detail = 'data HTTP ' + response.status;
-      try { detail = (await response.json()).detail || detail; } catch (e) { /* */ }
-      throw new Error(detail);
-    }
-    data = await response.json();
-    duration = Number(data.duration) || 60;
-    bars = Number(data.bars) || 0;
-    barSeconds = Number(data.bar_seconds) ||
-      (bars ? duration / bars : 1);
-    audio.src = data.audio_url;
-    audio.load();
+      const requestUrl = '/piano-staff/data?session=' +
+        encodeURIComponent(session) + '&mode=' + encodeURIComponent(mode) +
+        (studio ? '&guitar=tab' : '');
+      let loadedData;
+      if (studio) {
+        loadedData = await fetchJsonWithProgress(requestUrl,
+          (received, total) => {
+            if (stale()) return;
+            if (total > 0) {
+              const frac = Math.min(1, Math.max(0, received / total));
+              setProgress('download', 2 + frac * 28,
+                tr('staff.progress.downloadingPct', {
+                  loaded: formatKb(received), total: formatKb(total),
+                }), false);
+            } else {
+              setProgress('download', 8, tr('staff.progress.downloading'),
+                true);
+            }
+          });
+      } else {
+        const response = await fetch(requestUrl);
+        if (!response.ok) {
+          let detail = 'data HTTP ' + response.status;
+          try {
+            detail = (await response.json()).detail || detail;
+          } catch (e) { /* keep HTTP status */ }
+          throw new Error(detail);
+        }
+        loadedData = await response.json();
+      }
+      if (stale()) return;
+      data = loadedData;
+      duration = Number(data.duration) || 60;
+      bars = Number(data.bars) || 0;
+      barSeconds = Number(data.bar_seconds) ||
+        (bars ? duration / bars : 1);
+      audio.src = data.audio_url;
+      audio.load();
 
-    track.innerHTML = '';
-    const staffWidth = Math.max(2400, Math.min(48000,
-      Math.round(duration * 150)));
-    const tunes = ABCJS.renderAbc(track, data.abc, {
-      staffwidth: staffWidth,
-      wrap: false,
-      oneSvgPerLine: false,
-      add_classes: true,
-      scale: 1.05,
-      paddingtop: 8,
-      paddingbottom: 10,
-    });
-    const tune = tunes && tunes[0];
-    if (!tune) throw new Error(tr('staff.error.abcFailed'));
+      if (studio) {
+        setProgress('download', 30, tr('staff.progress.parsing'));
+        await yieldForPaint();
+        if (stale()) return;
+      }
 
-    const lines = tune.lines || [];
-    const allStaves = lines.flatMap(line => line.staff || []);
-    if (!bars) bars = Number(data.bars) || 0;
-    if (allStaves.length !== (data.parts || []).length) {
-      console.warn('staff/part count mismatch',
-                   allStaves.length, (data.parts || []).length);
-    }
+      if (mode === 'guitar' && guitarView === 'tab') {
+        renderGuitarTab(data);
+        updateModebar();
+        updateStaffChrome();
+        updateMetrics();
+        updateBassDetails();
+        stopped = true;
+        setPlayIcon(false);
+        resetView();
+        postHeight();
+        return;
+      }
+      updateModebar();
 
-    parts = (data.parts || []).map((part, index) => {
-      const staff = allStaves[index];
-      const rendered = collectNotes(staff);
-      return Object.assign({}, part, {
-        rendered,
-        noteElements: rendered.map(entry => entry.elements),
+      track.innerHTML = '';
+      const staffWidth = Math.max(2400, Math.min(48000,
+        Math.round(duration * 150)));
+      if (studio) {
+        setProgress('draw', 34, tr('staff.progress.abc'));
+        await yieldForPaint();
+        if (stale()) return;
+      }
+      const tunes = ABCJS.renderAbc(track, data.abc, {
+        staffwidth: staffWidth,
+        wrap: false,
+        oneSvgPerLine: false,
+        add_classes: true,
+        scale: studio ? 1 : 1.05,
+        paddingtop: 8,
+        paddingbottom: 10,
       });
-    });
+      const tune = tunes && tunes[0];
+      if (!tune) throw new Error(tr('staff.error.abcFailed'));
 
-    const melodyName = parts.some(part => part.name === 'Vocal')
-      ? 'Vocal' : 'RH';
-    for (const part of parts) {
-      const key = 'track-' + part.name.toLowerCase();
-      for (const entry of part.rendered) {
-        for (const element of entry.elements) {
-          element.classList.add(key);
-          if (part.name === melodyName) element.classList.add('melody');
-        }
-        for (const group of findNoteGroups(entry.elements)) {
-          group.classList.add(key);
-          if (part.name === melodyName) group.classList.add('melody');
-        }
-      }
-    }
-    renderLaneLegend(melodyName);
-
-    const samePitches = (a, b) => {
-      const left = (a || []).map(Number).sort((x, y) => x - y);
-      const right = (b || []).map(Number).sort((x, y) => x - y);
-      return left.length === right.length &&
-        left.every((value, index) => value === right[index]);
-    };
-
-    notes = [];
-    for (const part of parts) {
-      // Backend events and printed ABC notes can differ around ties: ABC
-      // prints continuation segments while the event list only has the
-      // onset. Match by measure + pitch set instead of by a fragile ordinal
-      // index, then allow a small bar tolerance for notes printed just across
-      // a barline. This keeps highlight timing tied to the heard onsets.
-      const usedEvents = new Set();
-      const matchedEntries = new Set();
-      const entryForEvent = new Map();
-      let cursor = 0;
-      for (const entry of part.rendered) {
-        const measure = entry.measure === null ? null : Number(entry.measure);
-        let found = -1;
-        for (let j = cursor; j < part.events.length; j++) {
-          if (usedEvents.has(j)) continue;
-          const eventBar = Number(part.events[j].bar);
-          if (measure !== null && Number.isFinite(eventBar) &&
-              eventBar > measure) break;
-          if ((measure === null || eventBar === measure) &&
-              samePitches(part.events[j].pitches, entry.pitches)) {
-            found = j;
-            break;
-          }
-        }
-        if (found >= 0) {
-          usedEvents.add(found);
-          matchedEntries.add(entry);
-          entryForEvent.set(found, entry);
-          cursor = found + 1;
-        }
+      const lines = tune ? (tune.lines || []) : [];
+      const allStaves = lines.flatMap(line => line.staff || []);
+      if (!bars) bars = Number(data.bars) || 0;
+      const hasAbcStaves = allStaves.length > 0;
+      if (allStaves.length !== (data.parts || []).length) {
+        console.warn('staff/part count mismatch',
+                     allStaves.length, (data.parts || []).length);
       }
 
-      // Second pass: a printed note can sit one bar after its event's bar
-      // (tie/pickup edge cases). Choose the nearest unused same-pitch event.
-      for (const entry of part.rendered) {
-        if (matchedEntries.has(entry)) continue;
-        const measure = entry.measure === null ? null : Number(entry.measure);
-        let best = -1, bestDelta = Infinity;
-        for (let j = 0; j < part.events.length; j++) {
-          if (usedEvents.has(j)) continue;
-          if (!samePitches(part.events[j].pitches, entry.pitches)) continue;
-          const eventBar = Number(part.events[j].bar);
-          const delta = measure === null || !Number.isFinite(eventBar)
-            ? 99 : Math.abs(eventBar - measure);
-          if (delta < bestDelta) {
-            bestDelta = delta;
-            best = j;
-          }
+      let abcRows = [];
+      let contentWidth = 0;
+      if (studio) {
+        setProgress('draw', 46, tr('staff.progress.split'));
+        await yieldForPaint();
+        if (stale()) return;
+        const abcSvg = track.querySelector('svg');
+        if (abcSvg) {
+          contentWidth = measureAbcContent(abcSvg);
+          // Studio always renders Guitar as its 6-line TAB row, never as an
+          // ABC staff voice; drop any Guitar ABC voice defensively.
+          abcRows = splitStudioAbcSvg(abcSvg,
+            (data.parts || []).map(part => part.name),
+            contentWidth, true);
         }
-        if (best >= 0 && bestDelta <= 4) {
-          usedEvents.add(best);
-          matchedEntries.add(entry);
-          entryForEvent.set(best, entry);
+        if (contentWidth <= 0) contentWidth = staffWidth;
+        if (abcRows.length) {
+          const frag = document.createDocumentFragment();
+          for (const row of abcRows) frag.appendChild(row.svg);
+          track.appendChild(frag);
+          reflowAbcTimeLayout(abcRows.map(row => row.svg));
         }
+      } else {
+        reflowAbcTimeLayout(track.querySelector('svg'));
       }
 
-      for (let j = 0; j < part.events.length; j++) {
-        const event = part.events[j];
-        const entry = entryForEvent.get(j);
-        const elements = entry ? [...entry.elements] : [];
-        const groups = findNoteGroups(elements);
-        for (const group of groups) {
-          if (!elements.includes(group)) elements.push(group);
-        }
-        const note = Object.assign({}, event, {
-          elements,
-          group: groups[0] || null,
-          part: part.name,
-          x: noteX(elements),
+      parts = (data.parts || []).map((part, index) => {
+        const staff = allStaves[index];
+        const rendered = collectNotes(staff);
+        return Object.assign({}, part, {
+          rendered,
+          noteElements: rendered.map(entry => entry.elements),
         });
-        notes.push(note);
-        for (const group of groups) {
-          groupMeta.set(group, {note, part: part.name});
+      });
+
+      const melodyName = parts.some(part => part.name === 'Vocal')
+        ? 'Vocal' : (parts.some(part => part.name === 'Guitar')
+          ? 'Guitar' : 'RH');
+      for (const part of parts) {
+        const key = 'track-' + part.name.toLowerCase();
+        for (const entry of part.rendered) {
+          for (const element of entry.elements) {
+            element.classList.add(key);
+            if (part.name === melodyName) element.classList.add('melody');
+          }
+          for (const group of findNoteGroups(entry.elements)) {
+            group.classList.add(key);
+            if (part.name === melodyName) group.classList.add('melody');
+          }
         }
       }
-    }
-    notes.sort((a, b) => a.start - b.start);
-    buildTimeMap(allStaves);
-    fillMissingGroupMeta(allStaves);
-    window.__veloxStaff = {
-      get anchors() { return anchors; },
-      get notes() { return notes; },
-      get parts() { return parts; },
-      get groupMeta() { return groupMeta; },
-      get tune() { return tune; },
-      get data() { return data; },
-      get startX() { return startX; },
-      get scrollX() { return scrollX; },
-      xAtTime,
-    };
+      renderLaneLegend(melodyName);
 
-    const svg = track.querySelector('svg');
-    if (svg) {
-      const height = svg.getBoundingClientRect().height;
-      if (height > 0) {
-        shell.style.height = Math.min(680, Math.max(300, height + 16)) + 'px';
+      const samePitches = (a, b) => {
+        const left = (a || []).map(Number).sort((x, y) => x - y);
+        const right = (b || []).map(Number).sort((x, y) => x - y);
+        return left.length === right.length &&
+          left.every((value, index) => value === right[index]);
+      };
+
+      notes = [];
+      for (const part of parts) {
+        // Backend events and printed ABC notes can differ around ties: ABC
+        // prints continuation segments while the event list only has the
+        // onset. Match by measure + pitch set instead of by a fragile ordinal
+        // index, then allow a small bar tolerance for notes printed just across
+        // a barline. This keeps highlight timing tied to the heard onsets.
+        const usedEvents = new Set();
+        const matchedEntries = new Set();
+        const entryForEvent = new Map();
+        let cursor = 0;
+        for (const entry of part.rendered) {
+          const measure = entry.measure === null ? null : Number(entry.measure);
+          let found = -1;
+          for (let j = cursor; j < part.events.length; j++) {
+            if (usedEvents.has(j)) continue;
+            const eventBar = Number(part.events[j].bar);
+            if (measure !== null && Number.isFinite(eventBar) &&
+                eventBar > measure) break;
+            if ((measure === null || eventBar === measure) &&
+                samePitches(part.events[j].pitches, entry.pitches)) {
+              found = j;
+              break;
+            }
+          }
+          if (found >= 0) {
+            usedEvents.add(found);
+            matchedEntries.add(entry);
+            entryForEvent.set(found, entry);
+            cursor = found + 1;
+          }
+        }
+
+        // Second pass: a printed note can sit one bar after its event's bar
+        // (tie/pickup edge cases). Choose the nearest unused same-pitch event.
+        for (const entry of part.rendered) {
+          if (matchedEntries.has(entry)) continue;
+          const measure = entry.measure === null ? null : Number(entry.measure);
+          let best = -1, bestDelta = Infinity;
+          for (let j = 0; j < part.events.length; j++) {
+            if (usedEvents.has(j)) continue;
+            if (!samePitches(part.events[j].pitches, entry.pitches)) continue;
+            const eventBar = Number(part.events[j].bar);
+            const delta = measure === null || !Number.isFinite(eventBar)
+              ? 99 : Math.abs(eventBar - measure);
+            if (delta < bestDelta) {
+              bestDelta = delta;
+              best = j;
+            }
+          }
+          if (best >= 0 && bestDelta <= 4) {
+            usedEvents.add(best);
+            matchedEntries.add(entry);
+            entryForEvent.set(best, entry);
+          }
+        }
+
+        for (let j = 0; j < part.events.length; j++) {
+          const event = part.events[j];
+          const entry = entryForEvent.get(j);
+          const elements = entry ? [...entry.elements] : [];
+          const groups = findNoteGroups(elements);
+          for (const group of groups) {
+            if (!elements.includes(group)) elements.push(group);
+          }
+          const note = Object.assign({}, event, {
+            elements,
+            group: groups[0] || null,
+            part: part.name,
+            x: noteX(elements),
+          });
+          notes.push(note);
+          for (const group of groups) {
+            groupMeta.set(group, {note, part: part.name});
+          }
+        }
       }
+      notes.sort((a, b) => a.start - b.start);
+      if (hasAbcStaves) {
+        buildTimeMap(allStaves);
+      } else {
+        // Studio can have only custom tracks (e.g. Guitar TAB + Drums) and no
+        // ABC voices. Give the custom tracks a linear fallback time map.
+        startX = 88;
+        const timelineDuration = Math.max(1, Number(data.duration) || 60);
+        const pxPerSec = timelineDuration > 260 ? 70 : 110;
+        anchors = [
+          {t: 0, x: startX},
+          {t: timelineDuration, x: startX + timelineDuration * pxPerSec},
+        ];
+      }
+
+      if (studio) {
+        const hasGuitarLane = studioGuitarNotes(data).length > 0;
+        const drums = data.drums;
+        const hasDrums = Boolean(drums && Array.isArray(drums.events) &&
+          drums.events.length);
+        const rowWidth = Math.max(800, Math.ceil(contentWidth),
+          Math.ceil(xAtTime(duration) + 32));
+        let guitarRow = null, drumRow = null;
+        if (hasGuitarLane) {
+          setProgress('draw', 60, tr('staff.progress.guitar'));
+          await yieldForPaint();
+          if (stale()) return;
+          guitarRow = renderStudioGuitarTab(data, rowWidth);
+        }
+        if (hasDrums) {
+          setProgress('draw', 72, tr('staff.progress.drums'));
+          await yieldForPaint();
+          if (stale()) return;
+          drumRow = renderStudioDrums(data, rowWidth);
+        }
+        for (const row of abcRows) {
+          const groupParts = parts.filter(
+            part => studioTrackKey(part.name) === row.key);
+          row.count = groupParts.length
+            ? groupParts.reduce((sum, part) =>
+                sum + ((part.rendered || []).length), 0)
+            : (row.renderedCount || 0);
+        }
+        const studioRows = abcRows.slice();
+        if (guitarRow) studioRows.push(guitarRow);
+        if (drumRow) studioRows.push(drumRow);
+        studioRows.sort((a, b) =>
+          studioRowRank(a.key) - studioRowRank(b.key));
+        notes.sort((a, b) => a.start - b.start);
+
+        setProgress('post', 84, tr('staff.progress.metadata'));
+        await yieldForPaint();
+        if (stale()) return;
+        fillMissingGroupMeta(allStaves);
+
+        setProgress('post', 92, tr('staff.progress.layout'));
+        await yieldForPaint();
+        if (stale()) return;
+        const frag = document.createDocumentFragment();
+        for (const row of studioRows) frag.appendChild(row.svg);
+        track.appendChild(frag);
+        applyStudioLayout(studioRows);
+      } else {
+        notes.sort((a, b) => a.start - b.start);
+        fillMissingGroupMeta(allStaves);
+        const svgs = Array.from(track.children).filter(
+          child => child.tagName &&
+            child.tagName.toLowerCase() === 'svg');
+        if (svgs.length) {
+          const height = svgs.reduce(
+            (total, svg) => total + svg.getBoundingClientRect().height, 0);
+          if (height > 0) {
+            shell.style.height = Math.min(920,
+              Math.max(300, height + 24)) + 'px';
+          }
+        }
+      }
+
+      window.__veloxStaff = {
+        get anchors() { return anchors; },
+        get notes() { return notes; },
+        get parts() { return parts; },
+        get groupMeta() { return groupMeta; },
+        get tune() { return tune; },
+        get data() { return data; },
+        get startX() { return startX; },
+        get scrollX() { return scrollX; },
+        get guitarView() { return guitarView; },
+        get mutedTracks() { return Array.from(mutedTracks); },
+        get stems() { return Object.keys(stemUrls()); },
+        get audioMuted() { return audio.muted; },
+        get chords() { return harmonyRuns(); },
+        stemState() {
+          const state = {};
+          for (const [key, el] of Object.entries(stemPlayers)) {
+            state[key] = {
+              muted: el.muted, paused: el.paused,
+              currentTime: el.currentTime || 0,
+            };
+          }
+          return state;
+        },
+        xAtTime,
+      };
+
+      updateModebar();
+      updateStaffChrome();
+      updateMetrics();
+      updateBassDetails();
+      stopped = true;
+      setPlayIcon(false);
+      resetView();
+      notifyMuteState();
+      postHeight();
+
+      if (studio) {
+        setProgress('done', 100, tr('staff.progress.ready'));
+        await yieldForPaint();
+        if (stale()) return;
+        hideProgress();
+      }
+    } catch (error) {
+      if (stale()) return;
+      if (studio) hideProgress();
+      throw error;
     }
-    modebar.style.display = mode === 'sheet' ? 'none' : 'flex';
-    const voiceNames = parts.map(part => part.name);
-    const hasVocal = voiceNames.includes('Vocal');
-    modeInfo.textContent = mode === 'sheet'
-      ? tr('staff.modeInfoSheet', {voices: voiceNames.join(' / ')})
-      : (mode === 'a' ? tr('staff.modeInfoA') : tr('staff.modeInfoB'));
-    if (mode === 'sheet') {
-      pageTitle.textContent = hasVocal
-        ? tr('staff.pageTitleVocal')
-        : tr('staff.pageTitleInstrumental');
-      pageSub.textContent = hasVocal
-        ? tr('staff.sheetSubVocal')
-        : tr('staff.sheetSubInstrumental');
-      legend.textContent = hasVocal
-        ? tr('staff.sheetLegendVocal')
-        : tr('staff.sheetLegendInstrumental');
-    } else {
-      pageTitle.textContent = tr('staff.abTitle');
-      pageSub.textContent = tr('staff.abSub');
-      legend.textContent = tr('staff.abLegend');
-    }
-    document.title = pageTitle.textContent;
-    updateMetrics();
-    updateBassDetails();
-    stopped = true;
-    setPlayIcon(false);
-    resetView();
-    postHeight();
   }
 
   async function chooseMode(next) {
@@ -1123,16 +4527,94 @@
     }
   }
 
-  document.getElementById('btnA').onclick = () => chooseMode('a');
-  document.getElementById('btnB').onclick = () => chooseMode('b');
+  async function chooseGuitarView(next) {
+    errorBox.textContent = '';
+    guitarView = next === 'abc' ? 'abc' : 'tab';
+    try {
+      await loadMode('guitar');
+    } catch (error) {
+      errorBox.textContent = error.message;
+      console.error(error);
+    }
+  }
+
+  document.getElementById('btnA').onclick = () => {
+    if (mode === 'guitar') chooseGuitarView('abc');
+    else chooseMode('a');
+  };
+  document.getElementById('btnB').onclick = () => {
+    if (mode === 'guitar') chooseGuitarView('tab');
+    else chooseMode('b');
+  };
   track.addEventListener('click', onTrackClick);
+  if (trackLabels) {
+    trackLabels.addEventListener('click', event => {
+      const target = event.target;
+      const laneBtn = target && target.closest
+        ? target.closest('.drum-lane-btn') : null;
+      if (laneBtn) {
+        const lane = laneBtn.dataset.lane;
+        setDrumLaneFocus(lane);
+        if (focusedDrumLane === lane) {
+          auditionSound([], 0, {
+            category: 'drums',
+            note: {lane, drumName: drumLaneLabel(lane), velocity: 0.8},
+            velocity: 0.8,
+          });
+        }
+        return;
+      }
+      const btn = target && target.closest
+        ? target.closest('.track-label-btn') : null;
+      if (btn) setTrackFocus(btn.dataset.track);
+    });
+  }
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') clearNoteSelection();
+  });
+  function setMuteTrack(track, muted) {
+    const key = String(track || '');
+    if (!STEM_MUTE_KEYS.includes(key)) return;
+    if (!hasStemTracks()) {
+      notifyMuteState();
+      return;
+    }
+    const available = availableMuteTracks();
+    if (muted && !available.includes(key)) {
+      notifyMuteState();
+      return;
+    }
+    if (muted) mutedTracks.add(key);
+    else mutedTracks.delete(key);
+    applyMuteMix();
+    notifyMuteState();
+  }
+
+  // Same-origin direct hook so a click in the parent client runs in this
+  // document's user-activation context (falls back to postMessage).
+  window.__veloxStaffMute = setMuteTrack;
+  window.addEventListener('message', event => {
+    const message = event.data;
+    if (!message || typeof message !== 'object') return;
+    if (message.type === 'velox-staff-mute') {
+      setMuteTrack(message.track, Boolean(message.muted));
+    } else if (message.type === 'velox-staff-mute-set' &&
+               Array.isArray(message.muted)) {
+      const available = availableMuteTracks();
+      mutedTracks = new Set(message.muted.map(String)
+        .filter(key => STEM_MUTE_KEYS.includes(key) && available.includes(key)));
+      applyMuteMix();
+      notifyMuteState();
+    }
   });
   playBtn.onclick = () => {
     stopped = false;
     if (audio.paused) {
       if (audio.currentTime >= duration - 0.05) audio.currentTime = 0;
+      // Never start muted: applyMuteMix keeps the mix audible until stems
+      // are buffered/playing.
+      audio.muted = false;
+      stemModeActive = false;
       audio.play().catch(error => {
         errorBox.textContent = tr('staff.error.playbackFailed',
           {error: error.message});
@@ -1145,6 +4627,10 @@
     stopped = false;
     audio.pause();
     audio.currentTime = 0;
+    stemModeActive = false;
+    audio.muted = false;
+    pauseStemPlayers();
+    syncStemPlayersToTransport(true);
     scrollX = 0;
     resetView();
     audio.play().catch(error => {
@@ -1156,6 +4642,10 @@
     stopped = true;
     audio.pause();
     audio.currentTime = 0;
+    stemModeActive = false;
+    audio.muted = false;
+    pauseStemPlayers();
+    syncStemPlayersToTransport(true);
     scrollX = 0;
     setPlayIcon(false);
     resetView();
@@ -1164,14 +4654,25 @@
   audio.addEventListener('play', () => {
     stopped = false;
     setPlayIcon(true);
+    applyMuteMix();
     postState(true);
   });
   audio.addEventListener('pause', () => {
+    stemModeActive = false;
+    pauseStemPlayers();
     setPlayIcon(false);
     postState(false);
   });
-  audio.addEventListener('seeked', () => postState(!audio.paused));
+  audio.addEventListener('seeked', () => {
+    if (mutedTracks.size > 0 && hasStemTracks()) {
+      syncStemPlayersToTransport(true);
+      if (!audio.paused) applyMuteMix();
+    }
+    postState(!audio.paused);
+  });
   audio.addEventListener('ended', () => {
+    stemModeActive = false;
+    pauseStemPlayers();
     setPlayIcon(false);
     postState(false);
   });

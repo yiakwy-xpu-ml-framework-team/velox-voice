@@ -11,6 +11,7 @@ triton>=3.6
 pytest
 soundfile
 huggingface_hub
+safetensors
 datasets
 jiwer
 matplotlib
@@ -21,4 +22,3 @@ mir_eval
 
 # --- optional benchmark extras ---
 # torchaudio            # mel filterbank reference in tests/benchmarks
-# librosa               # resampling reference

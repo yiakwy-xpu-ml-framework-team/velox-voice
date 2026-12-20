@@ -1,3 +1,9 @@
+"""Generic speech / full-duplex audio primitives.
+
+Music-lane engines, notation and staff rendering live in
+``veloxvoice.audio.music``; keep this package for device-agnostic speech
+frontends, VAD/tokenizer helpers and shared DSP used by ASR and duplex mode.
+"""
 from .frontend_torch import FrontendConfig
 from .text_tokenizer import TextTokenizer
 

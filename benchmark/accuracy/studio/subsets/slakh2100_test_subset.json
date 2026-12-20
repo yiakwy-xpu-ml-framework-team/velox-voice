@@ -1,0 +1,21 @@
+{
+  "dataset": "Slakh2100 test (flac-redux-reduced mirror)",
+  "seed": 20261218,
+  "num_tracks": 12,
+  "tracks": [
+    "Track01876",
+    "Track01880",
+    "Track01886",
+    "Track01929",
+    "Track01967",
+    "Track01973",
+    "Track01976",
+    "Track01978",
+    "Track02016",
+    "Track02040",
+    "Track02047",
+    "Track02094"
+  ],
+  "source_audio_midi": "https://huggingface.co/datasets/DreamyWanderer/Slakh2100-FLAC-Redux-Reduced",
+  "source_meta": "https://huggingface.co/datasets/aashishbishow/slakh2100_midi_only_redux"
+}

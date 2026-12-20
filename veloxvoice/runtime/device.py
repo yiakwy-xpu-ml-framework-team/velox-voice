@@ -102,3 +102,52 @@ def get_device_array_lib():
     return (
         __import__("torch") if get_backend() == "torch" else __import__("mlx.core").core
     )
+
+
+def resolve_torch_device(preferred: str | None = None, *,
+                         allow_mps: bool = True) -> str:
+    """Resolve a torch device string for optional music tooling.
+
+    Hopper / DGX Spark use CUDA; Mac Studio can use MPS when torch is
+    installed; CPU is always the portable fallback.  ``preferred`` defaults to
+    ``VELOX_STUDIO_DEVICE`` / ``VELOXVOICE_TORCH_DEVICE`` / ``auto``.
+    Explicit ``cuda`` falls back to MPS/CPU so a default launcher never fails
+    on a machine without CUDA.
+    """
+    pref = (
+        preferred
+        or os.environ.get("VELOX_STUDIO_DEVICE")
+        or os.environ.get("VELOXVOICE_TORCH_DEVICE")
+        or "auto"
+    )
+    pref = str(pref).strip().lower() or "auto"
+    try:
+        import torch
+    except Exception:
+        return "cpu"
+    cuda_ok = bool(torch.cuda.is_available())
+    mps_ok = bool(
+        allow_mps
+        and getattr(torch, "backends", None) is not None
+        and getattr(torch.backends, "mps", None) is not None
+        and torch.backends.mps.is_available()
+    )
+    if pref in ("auto", "default"):
+        if cuda_ok:
+            return "cuda"
+        if mps_ok:
+            return "mps"
+        return "cpu"
+    if pref.startswith("cuda"):
+        if cuda_ok:
+            return pref
+        return "mps" if mps_ok else "cpu"
+    if pref.startswith("mps"):
+        if mps_ok or (
+            getattr(torch, "backends", None) is not None
+            and getattr(torch.backends, "mps", None) is not None
+            and torch.backends.mps.is_available()
+        ):
+            return pref
+        return "cpu"
+    return pref

@@ -1,27 +1,59 @@
 #!/usr/bin/env bash
 # run_music_server.sh — launch VeloxVoice with the SheetSage2 music lane.
 #
-# MODEL_DIR is optional: leave it empty for a music-only server (no WeNet),
-# or point it at an ASR checkpoint to serve both lanes.
+# All music weights default to <repo>/data/model/music (override the root with
+# VELOX_MUSIC_MODEL_ROOT).  Before starting, scripts/check_music_models.py
+# verifies the required weights and auto-downloads missing downloadable ones
+# (SheetSage2, MERT-v2-FullSong, Demucs htdemucs_6s).  See
+# data/model/music/README.md for the full manifest and optional backends.
 #
-#   MUSIC_MODEL_DIR=/path/to/SheetSage2 \
-#   BASE_MODEL_DIR=/path/to/MERT-v2-FullSong \
-#   VENV_PY=/home/yiakwy/venvs/sglang-h3/bin/python \
-#   bash scripts/run_music_server.sh
+# Environment template (all optional; fill in your own paths to override):
+#   VENV_PY=/path/to/venv/bin/python            # venv built from requirements/
+#   MUSIC_MODEL_DIR=/path/to/SheetSage2         # default $ROOT/data/model/music/SheetSage2
+#   BASE_MODEL_DIR=/path/to/MERT-v2-FullSong    # default $ROOT/data/model/music/MERT-v2-FullSong
+#   MODEL_DIR=/path/to/asr_checkpoint           # optional; enables WeNet ASR
+#   VELOX_DEMUCS_MODEL=htdemucs_6s              # default htdemucs_6s (VeloxStudio 6-stem)
+#   VELOX_MUSIC_OUTPUT_DIR=/path/to/sessions    # default $ROOT/output/music_sessions
+#   VELOX_SKIP_MODEL_CHECK=1                    # optional; skip pre-start weight check
 #
-# Set VENV_PY to the environment that already has torch/SheetSage2/demucs.
+# Example:
+#   VENV_PY=/path/to/venv/bin/python bash scripts/run_music_server.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MODEL_DIR="${MODEL_DIR:-}"
-MUSIC_MODEL_DIR="${MUSIC_MODEL_DIR:-/home/yiakwy/workspace/Github/models/SheetSage2}"
-BASE_MODEL_DIR="${BASE_MODEL_DIR:-/home/yiakwy/workspace/Github/models/MERT-v2-FullSong}"
+MODEL_ROOT="${VELOX_MUSIC_MODEL_ROOT:-$ROOT/data/model/music}"
 HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-8000}"
 GPU="${GPU:-0}"
 VENV_PY="${VENV_PY:-python3}"
-VELOX_DEMUCS_MODEL="${VELOX_DEMUCS_MODEL:-htdemucs_ft}"
+# Default htdemucs_6s: VeloxStudio 6-stem (drums/bass/other/vocals/guitar/piano);
+# htdemucs_ft is only an optional legacy 2-stem fallback.
+VELOX_DEMUCS_MODEL="${VELOX_DEMUCS_MODEL:-htdemucs_6s}"
 VELOX_MUSIC_OUTPUT_DIR="${VELOX_MUSIC_OUTPUT_DIR:-$ROOT/output/music_sessions}"
+MUSIC_MODEL_DIR="${MUSIC_MODEL_DIR:-$MODEL_ROOT/SheetSage2}"
+BASE_MODEL_DIR="${BASE_MODEL_DIR:-$MODEL_ROOT/MERT-v2-FullSong}"
+VELOX_PIANO_CHECKPOINT="${VELOX_PIANO_CHECKPOINT:-$MODEL_ROOT/piano_transcription/note_pedal.pth}"
+VELOX_ROFORMER_MODEL_DIR="${VELOX_ROFORMER_MODEL_DIR:-$MODEL_ROOT/separators}"
+VELOX_DRUM_TCN_CHECKPOINT="${VELOX_DRUM_TCN_CHECKPOINT:-$MODEL_ROOT/drum_onset_tcn.pt}"
+TORCH_HOME="${TORCH_HOME:-$MODEL_ROOT/torch}"
+HF_HOME="${HF_HOME:-$MODEL_ROOT/huggingface}"
+# Export computed defaults so the pre-flight check and uvicorn see the same paths.
+export VELOX_MUSIC_MODEL_ROOT="$MODEL_ROOT"
+export MUSIC_MODEL_DIR BASE_MODEL_DIR VELOX_PIANO_CHECKPOINT
+export VELOX_ROFORMER_MODEL_DIR VELOX_DRUM_TCN_CHECKPOINT TORCH_HOME HF_HOME
+export VELOX_DEMUCS_MODEL
+
+if [[ "${VELOX_SKIP_MODEL_CHECK:-0}" != "1" ]]; then
+    "$VENV_PY" "$ROOT/scripts/check_music_models.py" \
+        --demucs-model "$VELOX_DEMUCS_MODEL" --check-deps
+fi
+for _var in MUSIC_MODEL_DIR BASE_MODEL_DIR; do
+    if [[ ! -d "${!_var}" ]]; then
+        echo "error: $_var directory does not exist: ${!_var}" >&2
+        exit 2
+    fi
+done
 
 OUTPUT_DIR="$ROOT/logs/user/output"
 LOG_FILE="$OUTPUT_DIR/veloxvoice-server.log"
@@ -45,12 +77,18 @@ printf '\n[%s] Starting VeloxVoice (ASR=%s, Music=%s) on GPU %s\n' \
 nohup env \
     CUDA_VISIBLE_DEVICES="$GPU" \
     CUDA_DEVICE_ORDER=PCI_BUS_ID \
-    HF_HOME="${HF_HOME:-$HOME/.cache/huggingface}" \
+    HF_HOME="$HF_HOME" \
+    TORCH_HOME="$TORCH_HOME" \
     MODEL_DIR="$MODEL_DIR" \
+    VELOX_MUSIC_MODEL_ROOT="$MODEL_ROOT" \
     MUSIC_MODEL_DIR="$MUSIC_MODEL_DIR" \
     BASE_MODEL_DIR="$BASE_MODEL_DIR" \
+    VELOX_PIANO_CHECKPOINT="$VELOX_PIANO_CHECKPOINT" \
+    VELOX_ROFORMER_MODEL_DIR="$VELOX_ROFORMER_MODEL_DIR" \
+    VELOX_DRUM_TCN_CHECKPOINT="$VELOX_DRUM_TCN_CHECKPOINT" \
     VELOX_DEMUCS_MODEL="$VELOX_DEMUCS_MODEL" \
     VELOX_MUSIC_OUTPUT_DIR="$VELOX_MUSIC_OUTPUT_DIR" \
+    VELOX_MODEL_CHECK_DONE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH="$ROOT" \
     stdbuf -oL -eL "$VENV_PY" -m uvicorn \
@@ -65,7 +103,7 @@ host_ip="$(hostname -I 2>/dev/null | awk '{print $1}')"
 echo "VeloxVoice server started: pid=$pid, gpu=$GPU, log=$LOG_FILE"
 echo "  ASR model:   ${MODEL_DIR:-disabled}"
 echo "  Music model: $MUSIC_MODEL_DIR (+ $BASE_MODEL_DIR)"
-echo "  Demucs:      $VELOX_DEMUCS_MODEL (tools/music/separate_vocals.py)"
+echo "  Demucs:      $VELOX_DEMUCS_MODEL (default htdemucs_6s for VeloxStudio 6-stem)"
 echo "  Sessions:    $VELOX_MUSIC_OUTPUT_DIR"
 echo "  Local UI:    http://localhost:$PORT/client"
 if [[ -n "$host_ip" ]]; then

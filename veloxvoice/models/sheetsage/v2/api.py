@@ -11,8 +11,8 @@ import os
 import time
 from pathlib import Path
 
-from veloxvoice.audio.music_exports import export_result
-from veloxvoice.audio.music_tokenizer import SheetSage2Tokenizer
+from veloxvoice.audio.music.music_exports import export_result
+from veloxvoice.audio.music.music_tokenizer import SheetSage2Tokenizer
 
 from .config import SheetSage2Config
 from ....stream.grammar_ar_decode import (decode_generated_tokens, event_time_map,

@@ -1,0 +1,24 @@
+{
+  "captured": "2026-12-18 pre-improvement baseline (before 2026-12-18 Phase 0/1 changes)",
+  "notes": "Original uncommitted benchmark snapshot; gate checks current results do not regress below these and meet speed guardrails.",
+  "musdb18hq": {
+    "mean_of_stem_medians_db": 8.238,
+    "rtf_overall": 22.07
+  },
+  "slakh2100": {
+    "macro_f1": 0.17499,
+    "micro_f1": 0.25998,
+    "overall_rtf": 0.0909
+  },
+  "guitarset": {
+    "raw_f1": 0.45891,
+    "final_f1": 0.27309,
+    "fresh_rtf_median": 7.933
+  },
+  "idmt_drums": {
+    "micro_f1": 0.70592,
+    "macro_f1": 0.66667,
+    "processing_seconds_mean": 0.019,
+    "rtf_realtime": 800.0
+  }
+}

@@ -1,0 +1,24 @@
+# Optional Mel-Band RoFormer vocal separation for /v1/audio/music/stems.
+#
+# The adapter is tools/music/separate_roformer.py.  Install python-audio-
+# separator without its ONNX/diffq extras, then install the runtime pieces
+# tested on the DGX Spark GB10:
+#
+#   pip install --no-deps audio-separator==0.48.0
+#   pip install -r requirements/audio-separator.txt
+#
+# We do not install `onnx-weekly`, `onnx2torch-py313` or `diffq`: they are
+# only needed by MDX/some quantized checkpoints, not by the RoFormer path.
+# `onnxruntime` is still imported by the package at module load.
+#
+# `resampy`/`samplerate` are deliberately not listed: the RoFormer path does
+# not use them, and a plain install can drag numba/numpy to incompatible
+# versions on the DGX image.
+#
+# Keep rotary-embedding-torch at 0.6.x.  0.7+ changes the rotary API and
+# made the RoFormer return a silent vocal stem in our test (2026-11-27).
+onnxruntime>=1.17
+beartype==0.18.5
+rotary-embedding-torch==0.6.1
+pydub
+ml_collections

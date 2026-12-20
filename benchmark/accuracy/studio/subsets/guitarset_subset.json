@@ -1,0 +1,32 @@
+{
+  "dataset": "GuitarSet v1.1.0 (audio_mono-mic + JAMS annotations)",
+  "selection": "4 clips per player (2 comp + 2 solo) = 24 clips; deterministic sorted indices 0 and middle",
+  "num_clips": 24,
+  "clips": [
+    "00_BN1-129-Eb_comp",
+    "00_Jazz2-187-F#_comp",
+    "00_BN1-129-Eb_solo",
+    "00_Jazz2-187-F#_solo",
+    "01_BN1-129-Eb_comp",
+    "01_Jazz2-187-F#_comp",
+    "01_BN1-129-Eb_solo",
+    "01_Jazz2-187-F#_solo",
+    "02_BN1-129-Eb_comp",
+    "02_Jazz2-187-F#_comp",
+    "02_BN1-129-Eb_solo",
+    "02_Jazz2-187-F#_solo",
+    "03_BN1-129-Eb_comp",
+    "03_Jazz2-187-F#_comp",
+    "03_BN1-129-Eb_solo",
+    "03_Jazz2-187-F#_solo",
+    "04_BN1-129-Eb_comp",
+    "04_Jazz2-187-F#_comp",
+    "04_BN1-129-Eb_solo",
+    "04_Jazz2-187-F#_solo",
+    "05_BN1-129-Eb_comp",
+    "05_Jazz2-187-F#_comp",
+    "05_BN1-129-Eb_solo",
+    "05_Jazz2-187-F#_solo"
+  ],
+  "source": "https://huggingface.co/datasets/Emulated-Inc/guitar-tablature-transcription (mirror of Zenodo record 3371780)"
+}
