@@ -19,7 +19,6 @@ matplotlib
 # music
 pretty_midi
 mir_eval
-librosa
 
 # --- optional benchmark extras ---
 # torchaudio            # mel filterbank reference in tests/benchmarks

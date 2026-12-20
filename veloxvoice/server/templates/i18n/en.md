@@ -201,7 +201,27 @@
 | staff.lane.bassGenerated | Bass · root/fifth |
 | staff.audition | Audition {notes} · {time} · {lane} |
 | staff.bassCount | {count} notes |
+| staff.trackDetails | Track details |
+| staff.detailCount | {count} events |
+| staff.fretLegendTitle | Fret depth |
+| staff.fretFamily.red | Red |
+| staff.fretFamily.yellow | Yellow |
+| staff.fretFamily.green | Green |
+| staff.fretFamily.blue | Blue |
+| staff.fretLegendHint | light → deep within each color family |
+| staff.detail.note | Note |
+| staff.detail.position | String/Fret |
+| staff.detail.hand | Hand |
+| staff.detail.drum | Drum |
+| staff.detail.midi | MIDI |
+| staff.detail.velocity | Velocity |
+| staff.detail.guitarLegend | Guitar notes from the recognized guitar stem / SheetSage Ins; String/Fret maps to the 6-line TAB. |
+| staff.detail.pianoLegend | Piano notes from the piano stem / SheetSage melody (RH + LH); chord labels come from chord.lab. |
+| staff.detail.drumsLegend | Drum events from the separated drum stem (TCN / band-flux); velocity is the normalized onset strength. |
+| staff.detail.vocalLegend | Vocal notes from the vocal stem / SheetSage melody. |
+| staff.detail.electronicLegend | Electronic notes transcribed from the Demucs other stem. |
 | staff.error.playbackFailed | Playback failed: {error} |
+| staff.error.stemFailed | Stem playback failed; keeping the original mix: {error} |
 | staff.error.audioFailed | Audio load failed: {error} |
 | staff.error.staffFailed | Staff view failed: {error} |
 | staff.error.abcFailed | ABC render failed |

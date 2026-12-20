@@ -262,8 +262,29 @@ def test_studio_guitar_tab_toggle_and_solo_stems(tmp_path, monkeypatch):
     html = client.get("/piano-staff?session=abcdef123456&mode=studio").text
     assert "renderStudioGuitarTab" in html
     assert "renderStudioDrums" in html
+    assert "cellLeft" in html and "cellRight" in html
+    assert "fretLegend" in html and "fretColors" in html
+    assert "0 0 340 64" in html and "rotate(-45)" in html
+    assert "45°" in html
+    assert "tab-note-depth" in html
+    assert "pointer-events:none" in html
+    assert "pluck-string-wave" in html
     assert "solo-bar" not in html
     assert "renderSoloBar" not in html
+    info = client.get("/v1/audio/music/session/abcdef123456").json()
+    assert "studio_mix" in info["midi_files"]
+    assert "studio_guitar" in info["midi_files"]
+    assert "studio_bass" in info["midi_files"]
+    assert "studio_drums" in info["midi_files"]
+    # Mute buttons are filtered by recognized lanes and stem playback keeps
+    # the original mix audible until the audible stems are ready.
+    assert "availableMuteTracks" in html
+    assert "playableStemUrls" in html
+    assert "stemModeActive" in html
+    client_html = client.get("/client").text
+    assert "studioAvailableTracks" in client_html
+    assert "button.hidden = !available" in client_html
+    assert "__veloxStaffMute" in client_html
 
 
 def test_studio_stale_generated_guitar_lane_is_hidden(tmp_path, monkeypatch):

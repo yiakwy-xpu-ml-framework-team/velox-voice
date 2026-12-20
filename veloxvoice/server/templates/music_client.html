@@ -706,6 +706,7 @@ function musicSetPlayer(session, audioUrl) {
 // this page so the lyrics timeline below stays locked to the same clock.
 let embeddedStaffTime = 0;
 let studioMutedTracks = new Set();
+let studioAvailableTracks = new Set();
 const STUDIO_MUTE_TRACKS = ['piano', 'guitar', 'bass', 'drums'];
 window.addEventListener('message', event => {
   const message = event.data;
@@ -719,45 +720,67 @@ window.addEventListener('message', event => {
       frame.style.height = Math.max(
         360, Math.min(900, Number(message.height) || 0)) + 'px';
     }
+  } else if (message.type === 'velox-staff-fret-legend') {
+    const slot = document.getElementById('fretLegendSlot');
+    if (slot) {
+      if (message.visible && message.svg) {
+        slot.innerHTML = message.svg;
+        slot.style.display = 'inline-flex';
+      } else {
+        slot.innerHTML = '';
+        slot.style.display = 'none';
+      }
+    }
   } else if (message.type === 'velox-staff-mute-state') {
     const muted = Array.isArray(message.muted) ? message.muted : [];
     studioMutedTracks = new Set(muted.map(String).filter(
       key => STUDIO_MUTE_TRACKS.includes(key)));
-    updateStudioMuteButtons(
-      Array.isArray(message.stems) ? message.stems.map(String) : null);
+    studioAvailableTracks = Array.isArray(message.stems)
+      ? new Set(message.stems.map(String).filter(
+          key => STUDIO_MUTE_TRACKS.includes(key)))
+      : new Set();
+    updateStudioMuteButtons();
   }
 });
 
-function updateStudioMuteButtons(availableStems) {
+function updateStudioMuteButtons() {
   const buttons = document.querySelectorAll('#scoreTitle .studio-mute-btn');
   for (const button of buttons) {
     const key = button.dataset.track;
+    const available = studioAvailableTracks.has(key);
     const muted = studioMutedTracks.has(key);
+    // Hide lanes that were not recognized (e.g. no Piano notes -> no Piano
+    // button) instead of showing a dead disabled button.
+    button.hidden = !available;
+    button.style.display = available ? '' : 'none';
+    button.disabled = !available;
     button.classList.toggle('muted', muted);
     button.setAttribute('aria-pressed', muted ? 'true' : 'false');
-    if (Array.isArray(availableStems)) {
-      const available = availableStems.includes(key);
-      button.disabled = !available;
-      button.title = available
-        ? tr('music.muteTrackHint', {name: button.textContent})
-        : tr('music.stemUnavailable');
-    }
+    button.title = available
+      ? tr('music.muteTrackHint', {name: button.textContent})
+      : tr('music.stemUnavailable');
   }
 }
 
 function toggleStudioMute(track) {
   if (!STUDIO_MUTE_TRACKS.includes(track)) return;
+  if (!studioAvailableTracks.has(track)) return;
   if (studioMutedTracks.has(track)) studioMutedTracks.delete(track);
   else studioMutedTracks.add(track);
-  updateStudioMuteButtons(null);
+  updateStudioMuteButtons();
   const frame = document.getElementById('staffFrame');
-  if (frame && frame.contentWindow) {
-    frame.contentWindow.postMessage({
-      type: 'velox-staff-mute',
-      track,
-      muted: studioMutedTracks.has(track),
-    }, '*');
-  }
+  const target = frame && frame.contentWindow;
+  if (!target) return;
+  const muted = studioMutedTracks.has(track);
+  // Prefer the synchronous same-origin hook so stem playback inherits the
+  // click's user activation; fall back to postMessage for standalone embeds.
+  try {
+    if (typeof target.__veloxStaffMute === 'function') {
+      target.__veloxStaffMute(track, muted);
+      return;
+    }
+  } catch (e) { /* cross-origin or not ready: fall through */ }
+  target.postMessage({type: 'velox-staff-mute', track, muted}, '*');
 }
 
 function setScoreTitleForMode(mode) {
@@ -774,6 +797,7 @@ function setScoreTitleForMode(mode) {
     const group = document.createElement('span');
     group.className = 'studio-mute-group';
     studioMutedTracks = new Set();
+    studioAvailableTracks = new Set();
     for (const key of STUDIO_MUTE_TRACKS) {
       const button = document.createElement('button');
       button.type = 'button';
@@ -782,10 +806,18 @@ function setScoreTitleForMode(mode) {
       button.setAttribute('aria-pressed', 'false');
       button.textContent = tr('staff.track.' + key);
       button.title = tr('music.muteTrackHint', {name: button.textContent});
+      button.hidden = true;
+      button.style.display = 'none';
       button.onclick = () => toggleStudioMute(key);
       group.appendChild(button);
     }
     title.appendChild(group);
+    const legendSlot = document.createElement('span');
+    legendSlot.id = 'fretLegendSlot';
+    legendSlot.className = 'studio-fret-legend';
+    legendSlot.style.display = 'none';
+    title.appendChild(legendSlot);
+    updateStudioMuteButtons();
     return;
   }
   const titleKey = mode === 'sheet' ? 'music.staffTitleSheet'
@@ -810,6 +842,7 @@ function embedStaff(session, mode) {
   $m('songPlayer').style.display = 'none';
   const audio = $m('songAudio'); if (audio) audio.pause();
   studioMutedTracks = new Set();
+  studioAvailableTracks = new Set();
   const lang = window.VeloxI18n ? window.VeloxI18n.lang : 'zh';
   const src = '/piano-staff?session=' + encodeURIComponent(session) +
     '&mode=' + encodeURIComponent(mode) + '&embed=1&lang=' +
@@ -1709,6 +1742,21 @@ document.addEventListener('DOMContentLoaded', async () => {
     #scoreTitle .studio-mute-btn.muted { background:#f1f5f9; color:#94a3b8;
       border-color:#cbd5e1; text-decoration:line-through; }
     #scoreTitle .studio-mute-btn:disabled { opacity:.45; cursor:not-allowed; }
+    #scoreTitle .studio-fret-legend { display:none; align-items:center;
+      margin-left:auto; padding:2px 8px; border:1px solid #dbe2ea;
+      border-radius:10px; background:#f8fafc; pointer-events:none; }
+    #scoreTitle .studio-fret-legend svg { display:block; width:330px;
+      height:62px; overflow:visible; }
+    #scoreTitle .studio-fret-legend .fret-legend-title {
+      font:800 10px system-ui,sans-serif; fill:#475569; }
+    #scoreTitle .studio-fret-legend .fret-legend-note {
+      font:600 8.5px system-ui,sans-serif; fill:#64748b; }
+    #scoreTitle .studio-fret-legend .fret-ruler-axis {
+      stroke:#94a3b8; stroke-width:1; }
+    #scoreTitle .studio-fret-legend .fret-ruler-label {
+      font:700 8px system-ui,sans-serif; fill:#64748b; }
+    #scoreTitle .studio-fret-legend .fret-scale-label {
+      font:600 8px system-ui,sans-serif; fill:#64748b; }
     #musicPanel .score-viewer svg [data-on="1"],
     #musicPanel .score-viewer svg [data-on="1"] * {
       fill: #38bdf8 !important; stroke: #0284c7 !important;

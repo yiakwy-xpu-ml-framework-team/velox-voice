@@ -136,3 +136,27 @@ def test_map_tab_notes_transposes_and_rejects_bad_tuning():
         hc.map_tab_notes([{"pitch": 200}], hc.GUITAR_TUNING)
     with pytest.raises(ValueError):
         hc.transcribe_stem(np.zeros(2205, dtype=np.float32), instrument="violin")
+
+
+def test_guitar_extra_candidate_requires_own_fundamental_attack(monkeypatch):
+    # Simulate the comb picking G#4 plus a C#4 fifth ghost; only the pitch with
+    # an actual fundamental attack should survive the secondary-candidate gate.
+    sr = 22050
+    t = np.arange(sr, dtype=np.float32) / sr
+    x = (0.35 * np.sin(2 * np.pi * 415.3 * t)).astype(np.float32)
+    monkeypatch.setattr(
+        hc, "detect_onsets",
+        lambda arr, rate, max_onsets=1400: ([0.1], np.ones(100, dtype=np.float32)))
+    monkeypatch.setattr(
+        hc, "_pitch_candidates_batch",
+        lambda *args, **kwargs: [[(68, 1.0), (61, 0.95)]])
+    plain = hc.transcribe_notes(
+        x, sr=sr, instrument="guitar", top_k=2,
+        extra_candidate_conf=0.5, max_notes_per_onset=2)
+    assert sorted(n["pitch"] for n in plain["notes"]) == [61, 68]
+    gated = hc.transcribe_notes(
+        x, sr=sr, instrument="guitar", top_k=2,
+        extra_candidate_conf=0.5, max_notes_per_onset=2,
+        min_candidate_fundamental_rise=1.25,
+        min_candidate_fundamental_ratio=0.25)
+    assert [n["pitch"] for n in gated["notes"]] == [68]

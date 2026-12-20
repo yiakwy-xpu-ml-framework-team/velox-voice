@@ -37,7 +37,7 @@ from wer_metrics import cer, cpwer, normalize, wer  # noqa: E402
 
 from veloxvoice.audio.text_tokenizer import TextTokenizer
 
-OUT_DIR = ROOT / "benchmark" / "accuracy"
+OUT_DIR = ROOT / "benchmark" / "accuracy" / "asr"
 HF_TOKEN = (
     open(ROOT / "logs" / "token.txt").read().strip()
     if os.path.exists(ROOT / "logs" / "token.txt")

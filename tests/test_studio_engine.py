@@ -513,3 +513,42 @@ def test_clean_guitar_lane_merges_repeats_and_keeps_few_main_notes_per_bar():
     first = next(n for n in cleaned if n["pitch"] == 60)
     assert first["start"] == pytest.approx(0.10)
     assert first["end"] == pytest.approx(0.52)
+
+
+def test_studio_midi_exports_per_lane_and_mix():
+    from io import BytesIO
+
+    import pretty_midi
+
+    from veloxvoice.audio.music import studio_midi
+
+    lanes = {
+        "vocal": [],
+        "piano_r": [{"pitch": 64, "start": 0.1, "end": 0.5, "velocity": 0.7}],
+        "piano_l": [{"pitch": 48, "start": 0.1, "end": 0.5, "velocity": 0.6}],
+        "guitar": [{"pitch": 60, "start": 0.0, "end": 0.4, "velocity": 0.8}],
+        "bass": [{"pitch": 36, "start": 0.0, "end": 0.6, "velocity": 0.9}],
+        "electronic": [],
+    }
+    drums = {
+        "events": [
+            {"lane": "kick", "time": 0.0, "midi": 36, "velocity": 0.9},
+            {"lane": "closed_hat", "time": 0.25, "midi": 42, "velocity": 0.7},
+        ]
+    }
+    blobs = studio_midi.build_studio_midis(lanes, drums)
+    assert {"studio_mix", "studio_piano", "studio_guitar",
+            "studio_bass", "studio_drums"} <= set(blobs)
+    parsed = {
+        key: pretty_midi.PrettyMIDI(BytesIO(data))
+        for key, data in blobs.items()
+    }
+    assert len(parsed["studio_piano"].instruments) == 1
+    assert len(parsed["studio_piano"].instruments[0].notes) == 2
+    assert parsed["studio_guitar"].instruments[0].program == 25
+    assert parsed["studio_bass"].instruments[0].program == 32
+    drum_inst = parsed["studio_drums"].instruments[0]
+    assert drum_inst.is_drum and len(drum_inst.notes) == 2
+    mix = parsed["studio_mix"].instruments
+    assert {inst.name for inst in mix} >= {"Piano", "Guitar", "Bass", "Drums"}
+    assert any(inst.is_drum for inst in mix)

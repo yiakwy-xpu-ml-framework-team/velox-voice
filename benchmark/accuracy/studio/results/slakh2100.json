@@ -1,0 +1,2959 @@
+{
+  "dataset": "Slakh2100 test split (deterministic 12-track subset)",
+  "subset": {
+    "dataset": "Slakh2100 test (flac-redux-reduced mirror)",
+    "seed": 20261218,
+    "num_tracks": 12,
+    "tracks": [
+      "Track01876",
+      "Track01880",
+      "Track01886",
+      "Track01929",
+      "Track01967",
+      "Track01973",
+      "Track01976",
+      "Track01978",
+      "Track02016",
+      "Track02040",
+      "Track02047",
+      "Track02094"
+    ],
+    "source_audio_midi": "https://huggingface.co/datasets/DreamyWanderer/Slakh2100-FLAC-Redux-Reduced",
+    "source_meta": "https://huggingface.co/datasets/aashishbishow/slakh2100_midi_only_redux"
+  },
+  "tracks_evaluated": 12,
+  "tracks_attempted": 12,
+  "protocol": {
+    "pipeline": "production HTTP API /v1/audio/music/transcriptions?engine=studio (SheetSage2 + htdemucs_6s + Basic Pitch on guitar/bass/piano stems (harmonic-comb/ByteDance fallback) + TCN drums + chord/harmony)",
+    "outputs": "guitar scored on raw recognized notes (lanes.guitar_raw); piano/bass recognized notes; drums onset+offset uses event duration (50 ms)",
+    "supported_classes": [
+      "piano",
+      "guitar",
+      "bass",
+      "drums"
+    ],
+    "excluded": [
+      "studio generated accompaniment (source=generated-chords)",
+      "unsupported Slakh instrument classes outside Piano/Guitar/Bass/Drums",
+      "unmapped GM percussion pitches outside kick/snare/closed_hat/open_hat/crash"
+    ],
+    "notes_metric": "mir_eval onset+pitch F1, onset tol 50 ms, pitch tol 50 cents, offsets ignored",
+    "onset_offset_metric": "mir_eval onset+pitch+offset F1 (offset ratio 0.2)",
+    "frame_metric": "10 ms frame-level multi-pitch F1 (MIDI 21..108 for pitched lanes, lane id 0..4 for drums)",
+    "drums_metric": "same note F1 with drum lane as pitch class; per_lane scores also reported",
+    "speed": "transcribe_wall_seconds includes upload->SheetSage2->Demucs->postprocess->response; RTF = audio seconds / wall seconds; studio_elapsed_seconds is server studio bundle elapsed",
+    "hardware": "NVIDIA GB10 (CUDA), 20 CPU cores"
+  },
+  "processing_time": {
+    "total_wall_seconds": 290.567,
+    "transcribe_wall_seconds_sum": 286.5,
+    "transcribe_wall_seconds_mean": 23.88,
+    "studio_elapsed_seconds_sum": 214.02,
+    "separation_seconds_sum": 132.98,
+    "audio_seconds_total": 3250.28,
+    "overall_rtf": 0.0881,
+    "per_track": [
+      {
+        "track": "Track01876",
+        "audio_seconds": 258.984,
+        "upload_seconds": 0.037,
+        "transcribe_wall_seconds": 22.468,
+        "studio_elapsed_seconds": 17.19,
+        "separation_seconds": 10.51,
+        "rtf": 11.527,
+        "studio_rtf": 15.066,
+        "session": "d6317d4cf320"
+      },
+      {
+        "track": "Track01880",
+        "audio_seconds": 246.503,
+        "upload_seconds": 0.031,
+        "transcribe_wall_seconds": 26.675,
+        "studio_elapsed_seconds": 17.96,
+        "separation_seconds": 10.5,
+        "rtf": 9.241,
+        "studio_rtf": 13.725,
+        "session": "9d03e4ee4971"
+      },
+      {
+        "track": "Track01886",
+        "audio_seconds": 268.887,
+        "upload_seconds": 0.032,
+        "transcribe_wall_seconds": 19.611,
+        "studio_elapsed_seconds": 15.08,
+        "separation_seconds": 9.16,
+        "rtf": 13.711,
+        "studio_rtf": 17.831,
+        "session": "198dddcf72ec"
+      },
+      {
+        "track": "Track01929",
+        "audio_seconds": 244.924,
+        "upload_seconds": 0.023,
+        "transcribe_wall_seconds": 19.829,
+        "studio_elapsed_seconds": 14.82,
+        "separation_seconds": 8.76,
+        "rtf": 12.352,
+        "studio_rtf": 16.527,
+        "session": "3205d3689064"
+      },
+      {
+        "track": "Track01967",
+        "audio_seconds": 252.192,
+        "upload_seconds": 0.028,
+        "transcribe_wall_seconds": 20.22,
+        "studio_elapsed_seconds": 15.25,
+        "separation_seconds": 9.43,
+        "rtf": 12.472,
+        "studio_rtf": 16.537,
+        "session": "fee953526d69"
+      },
+      {
+        "track": "Track01973",
+        "audio_seconds": 267.401,
+        "upload_seconds": 0.044,
+        "transcribe_wall_seconds": 21.864,
+        "studio_elapsed_seconds": 17.5,
+        "separation_seconds": 11.27,
+        "rtf": 12.23,
+        "studio_rtf": 15.28,
+        "session": "89780b5ee38e"
+      },
+      {
+        "track": "Track01976",
+        "audio_seconds": 262.815,
+        "upload_seconds": 0.047,
+        "transcribe_wall_seconds": 23.763,
+        "studio_elapsed_seconds": 17.4,
+        "separation_seconds": 10.72,
+        "rtf": 11.06,
+        "studio_rtf": 15.104,
+        "session": "268ecae9e60c"
+      },
+      {
+        "track": "Track01978",
+        "audio_seconds": 303.183,
+        "upload_seconds": 0.041,
+        "transcribe_wall_seconds": 26.817,
+        "studio_elapsed_seconds": 21.49,
+        "separation_seconds": 14.01,
+        "rtf": 11.306,
+        "studio_rtf": 14.108,
+        "session": "c1bbfff3e3e6"
+      },
+      {
+        "track": "Track02016",
+        "audio_seconds": 253.26,
+        "upload_seconds": 0.046,
+        "transcribe_wall_seconds": 25.163,
+        "studio_elapsed_seconds": 18.56,
+        "separation_seconds": 11.53,
+        "rtf": 10.065,
+        "studio_rtf": 13.645,
+        "session": "24f9906fcdf5"
+      },
+      {
+        "track": "Track02040",
+        "audio_seconds": 236.785,
+        "upload_seconds": 0.034,
+        "transcribe_wall_seconds": 20.223,
+        "studio_elapsed_seconds": 14.82,
+        "separation_seconds": 9.09,
+        "rtf": 11.709,
+        "studio_rtf": 15.977,
+        "session": "bd82a22881f0"
+      },
+      {
+        "track": "Track02047",
+        "audio_seconds": 367.328,
+        "upload_seconds": 0.054,
+        "transcribe_wall_seconds": 34.799,
+        "studio_elapsed_seconds": 25.89,
+        "separation_seconds": 15.68,
+        "rtf": 10.556,
+        "studio_rtf": 14.188,
+        "session": "348903ae4bf8"
+      },
+      {
+        "track": "Track02094",
+        "audio_seconds": 288.02,
+        "upload_seconds": 0.049,
+        "transcribe_wall_seconds": 25.071,
+        "studio_elapsed_seconds": 18.06,
+        "separation_seconds": 12.32,
+        "rtf": 11.488,
+        "studio_rtf": 15.948,
+        "session": "eac105f73672"
+      }
+    ]
+  },
+  "overall": {
+    "classes": {
+      "piano": {
+        "precision": 0.47489,
+        "recall": 0.42039,
+        "f1": 0.44598,
+        "tp": 4927,
+        "fp": 5448,
+        "fn": 6793
+      },
+      "guitar": {
+        "precision": 0.51848,
+        "recall": 0.32573,
+        "f1": 0.4001,
+        "tp": 7168,
+        "fp": 6657,
+        "fn": 14838
+      },
+      "bass": {
+        "precision": 0.37041,
+        "recall": 0.25965,
+        "f1": 0.3053,
+        "tp": 1412,
+        "fp": 2400,
+        "fn": 4026
+      },
+      "drums": {
+        "precision": 0.6766,
+        "recall": 0.62267,
+        "f1": 0.64851,
+        "tp": 9335,
+        "fp": 4462,
+        "fn": 5657
+      }
+    },
+    "micro_f1": 0.47605,
+    "macro_f1": 0.44997,
+    "by_lane": {
+      "piano": {
+        "precision": 0.47489,
+        "recall": 0.42039,
+        "f1": 0.44598,
+        "tp": 4927,
+        "fp": 5448,
+        "fn": 6793
+      },
+      "guitar": {
+        "precision": 0.51848,
+        "recall": 0.32573,
+        "f1": 0.4001,
+        "tp": 7168,
+        "fp": 6657,
+        "fn": 14838
+      },
+      "bass": {
+        "precision": 0.37041,
+        "recall": 0.25965,
+        "f1": 0.3053,
+        "tp": 1412,
+        "fp": 2400,
+        "fn": 4026
+      },
+      "drums": {
+        "precision": 0.6766,
+        "recall": 0.62267,
+        "f1": 0.64851,
+        "tp": 9335,
+        "fp": 4462,
+        "fn": 5657
+      }
+    },
+    "onset_offset_by_lane": {
+      "piano": {
+        "precision": 0.13214,
+        "recall": 0.11698,
+        "f1": 0.1241,
+        "tp": 1371,
+        "fp": 9004,
+        "fn": 10349
+      },
+      "guitar": {
+        "precision": 0.22821,
+        "recall": 0.14337,
+        "f1": 0.1761,
+        "tp": 3155,
+        "fp": 10670,
+        "fn": 18851
+      },
+      "bass": {
+        "precision": 0.27886,
+        "recall": 0.19548,
+        "f1": 0.22984,
+        "tp": 1063,
+        "fp": 2749,
+        "fn": 4375
+      },
+      "drums": {
+        "precision": 0.57418,
+        "recall": 0.52842,
+        "f1": 0.55035,
+        "tp": 7922,
+        "fp": 5875,
+        "fn": 7070
+      }
+    },
+    "frame_by_lane": {
+      "piano": {
+        "mean_f1": 0.36238,
+        "median_f1": 0.36682
+      },
+      "guitar": {
+        "mean_f1": 0.45679,
+        "median_f1": 0.50357
+      },
+      "bass": {
+        "mean_f1": 0.36108,
+        "median_f1": 0.36053
+      },
+      "drums": {
+        "mean_f1": 0.38246,
+        "median_f1": 0.38381
+      }
+    },
+    "onset_offset_macro_f1": 0.2701,
+    "frame_macro_f1": 0.39068
+  },
+  "per_track": [
+    {
+      "track": "Track01876",
+      "audio_seconds": 258.984,
+      "upload_seconds": 0.037,
+      "session": "d6317d4cf320",
+      "transcribe_wall_seconds": 22.468,
+      "api_processing": {
+        "elapsed_seconds": 5.002,
+        "audio_duration_seconds": 258.984,
+        "rtf": 0.01931,
+        "wall_time_seconds": 22.462,
+        "staff_elapsed_seconds": 17.45,
+        "num_tokens": 2536,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 17.19,
+      "separation_seconds": 10.51,
+      "gt": {
+        "sources": 15,
+        "ignored_notes": 843,
+        "classes": [
+          "Bass",
+          "Drums",
+          "Guitar",
+          "Organ",
+          "Piano",
+          "Sound effects",
+          "Strings (continued)",
+          "Synth Pad"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.31857,
+          "recall": 0.34046,
+          "f1": 0.32915,
+          "ref": 655,
+          "est": 700,
+          "tp": 223,
+          "fp": 477,
+          "fn": 432,
+          "onset_offset": {
+            "precision": 0.11143,
+            "recall": 0.11908,
+            "f1": 0.11513,
+            "ref": 655,
+            "est": 700,
+            "tp": 78,
+            "fp": 622,
+            "fn": 577
+          },
+          "frame": {
+            "frame_f1": 0.37087,
+            "precision": 0.54563,
+            "recall": 0.2809,
+            "tp": 14115,
+            "fp": 11754,
+            "fn": 36135,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.59934,
+          "recall": 0.48757,
+          "f1": 0.53771,
+          "ref": 1126,
+          "est": 916,
+          "tp": 549,
+          "fp": 367,
+          "fn": 577,
+          "onset_offset": {
+            "precision": 0.30349,
+            "recall": 0.24689,
+            "f1": 0.27228,
+            "ref": 1126,
+            "est": 916,
+            "tp": 278,
+            "fp": 638,
+            "fn": 848
+          },
+          "frame": {
+            "frame_f1": 0.56818,
+            "precision": 0.58277,
+            "recall": 0.55431,
+            "tp": 26957,
+            "fp": 19300,
+            "fn": 21675,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.44674,
+          "recall": 0.42345,
+          "f1": 0.43478,
+          "ref": 307,
+          "est": 291,
+          "tp": 130,
+          "fp": 161,
+          "fn": 177,
+          "onset_offset": {
+            "precision": 0.41581,
+            "recall": 0.39414,
+            "f1": 0.40468,
+            "ref": 307,
+            "est": 291,
+            "tp": 121,
+            "fp": 170,
+            "fn": 186
+          },
+          "frame": {
+            "frame_f1": 0.48206,
+            "precision": 0.49129,
+            "recall": 0.47316,
+            "tp": 9476,
+            "fp": 9812,
+            "fn": 10551,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.80257,
+          "recall": 0.74637,
+          "f1": 0.77345,
+          "ref": 1171,
+          "est": 1089,
+          "tp": 874,
+          "fp": 215,
+          "fn": 297,
+          "per_lane": {
+            "kick": {
+              "precision": 0.88358,
+              "recall": 1.0,
+              "f1": 0.93819,
+              "ref": 296,
+              "est": 335,
+              "tp": 296,
+              "fp": 39,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.91071,
+              "recall": 1.0,
+              "f1": 0.95327,
+              "ref": 204,
+              "est": 224,
+              "tp": 204,
+              "fp": 20,
+              "fn": 0
+            },
+            "closed_hat": {
+              "precision": 0.77778,
+              "recall": 0.69737,
+              "f1": 0.73538,
+              "ref": 532,
+              "est": 477,
+              "tp": 371,
+              "fp": 106,
+              "fn": 161
+            },
+            "open_hat": {
+              "precision": 0.07317,
+              "recall": 0.03448,
+              "f1": 0.04687,
+              "ref": 87,
+              "est": 41,
+              "tp": 3,
+              "fp": 38,
+              "fn": 84
+            },
+            "crash": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "ref": 52,
+              "est": 12,
+              "tp": 0,
+              "fp": 12,
+              "fn": 52
+            }
+          },
+          "onset_offset": {
+            "precision": 0.78972,
+            "recall": 0.73442,
+            "f1": 0.76106,
+            "ref": 1171,
+            "est": 1089,
+            "tp": 860,
+            "fp": 229,
+            "fn": 311
+          },
+          "frame": {
+            "frame_f1": 0.32013,
+            "precision": 0.23011,
+            "recall": 0.52581,
+            "tp": 1487,
+            "fp": 4975,
+            "fn": 1341,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 11.527,
+      "studio_rtf": 15.066
+    },
+    {
+      "track": "Track01880",
+      "audio_seconds": 246.503,
+      "upload_seconds": 0.031,
+      "session": "9d03e4ee4971",
+      "transcribe_wall_seconds": 26.675,
+      "api_processing": {
+        "elapsed_seconds": 8.47,
+        "audio_duration_seconds": 246.503,
+        "rtf": 0.03436,
+        "wall_time_seconds": 26.672,
+        "staff_elapsed_seconds": 18.186,
+        "num_tokens": 4587,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 17.96,
+      "separation_seconds": 10.5,
+      "gt": {
+        "sources": 14,
+        "ignored_notes": 3734,
+        "classes": [
+          "Bass",
+          "Chromatic Percussion",
+          "Drums",
+          "Guitar",
+          "Organ",
+          "Piano",
+          "Strings (continued)",
+          "Synth Pad"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.52479,
+          "recall": 0.587,
+          "f1": 0.55415,
+          "ref": 523,
+          "est": 585,
+          "tp": 307,
+          "fp": 278,
+          "fn": 216,
+          "onset_offset": {
+            "precision": 0.05128,
+            "recall": 0.05736,
+            "f1": 0.05415,
+            "ref": 523,
+            "est": 585,
+            "tp": 30,
+            "fp": 555,
+            "fn": 493
+          },
+          "frame": {
+            "frame_f1": 0.36628,
+            "precision": 0.3495,
+            "recall": 0.38477,
+            "tp": 10214,
+            "fp": 19011,
+            "fn": 16332,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.06216,
+          "recall": 0.03952,
+          "f1": 0.04832,
+          "ref": 582,
+          "est": 370,
+          "tp": 23,
+          "fp": 347,
+          "fn": 559,
+          "onset_offset": {
+            "precision": 0.02432,
+            "recall": 0.01546,
+            "f1": 0.01891,
+            "ref": 582,
+            "est": 370,
+            "tp": 9,
+            "fp": 361,
+            "fn": 573
+          },
+          "frame": {
+            "frame_f1": 0.11713,
+            "precision": 0.11524,
+            "recall": 0.11909,
+            "tp": 1375,
+            "fp": 10557,
+            "fn": 10171,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.38835,
+          "recall": 0.0346,
+          "f1": 0.06354,
+          "ref": 1156,
+          "est": 103,
+          "tp": 40,
+          "fp": 63,
+          "fn": 1116,
+          "onset_offset": {
+            "precision": 0.08738,
+            "recall": 0.00779,
+            "f1": 0.0143,
+            "ref": 1156,
+            "est": 103,
+            "tp": 9,
+            "fp": 94,
+            "fn": 1147
+          },
+          "frame": {
+            "frame_f1": 0.15107,
+            "precision": 0.32657,
+            "recall": 0.09826,
+            "tp": 1142,
+            "fp": 2355,
+            "fn": 10480,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.76229,
+          "recall": 0.62043,
+          "f1": 0.68408,
+          "ref": 2300,
+          "est": 1872,
+          "tp": 1427,
+          "fp": 445,
+          "fn": 873,
+          "per_lane": {
+            "kick": {
+              "precision": 0.82882,
+              "recall": 0.98971,
+              "f1": 0.90214,
+              "ref": 680,
+              "est": 812,
+              "tp": 673,
+              "fp": 139,
+              "fn": 7
+            },
+            "snare": {
+              "precision": 0.61708,
+              "recall": 0.69136,
+              "f1": 0.65211,
+              "ref": 324,
+              "est": 363,
+              "tp": 224,
+              "fp": 139,
+              "fn": 100
+            },
+            "closed_hat": {
+              "precision": 0.77713,
+              "recall": 0.40895,
+              "f1": 0.53589,
+              "ref": 1296,
+              "est": 682,
+              "tp": 530,
+              "fp": 152,
+              "fn": 766
+            },
+            "open_hat": {
+              "precision": 0.0,
+              "recall": 1.0,
+              "f1": 0.0,
+              "ref": 0,
+              "est": 15,
+              "tp": 0,
+              "fp": 15,
+              "fn": 0
+            },
+            "crash": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "ref": 0,
+              "est": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "onset_offset": {
+            "precision": 0.70246,
+            "recall": 0.57174,
+            "f1": 0.63039,
+            "ref": 2300,
+            "est": 1872,
+            "tp": 1315,
+            "fp": 557,
+            "fn": 985
+          },
+          "frame": {
+            "frame_f1": 0.49789,
+            "precision": 0.77314,
+            "recall": 0.36717,
+            "tp": 8663,
+            "fp": 2542,
+            "fn": 14931,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 9.241,
+      "studio_rtf": 13.725
+    },
+    {
+      "track": "Track01886",
+      "audio_seconds": 268.887,
+      "upload_seconds": 0.032,
+      "session": "198dddcf72ec",
+      "transcribe_wall_seconds": 19.611,
+      "api_processing": {
+        "elapsed_seconds": 4.332,
+        "audio_duration_seconds": 268.887,
+        "rtf": 0.01611,
+        "wall_time_seconds": 19.608,
+        "staff_elapsed_seconds": 15.266,
+        "num_tokens": 2131,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 15.08,
+      "separation_seconds": 9.16,
+      "gt": {
+        "sources": 8,
+        "ignored_notes": 797,
+        "classes": [
+          "Bass",
+          "Drums",
+          "Guitar",
+          "Organ",
+          "Piano"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.26149,
+          "recall": 0.3193,
+          "f1": 0.28752,
+          "ref": 285,
+          "est": 348,
+          "tp": 91,
+          "fp": 257,
+          "fn": 194,
+          "onset_offset": {
+            "precision": 0.12644,
+            "recall": 0.15439,
+            "f1": 0.13902,
+            "ref": 285,
+            "est": 348,
+            "tp": 44,
+            "fp": 304,
+            "fn": 241
+          },
+          "frame": {
+            "frame_f1": 0.21726,
+            "precision": 0.41574,
+            "recall": 0.14706,
+            "tp": 4147,
+            "fp": 5828,
+            "fn": 24053,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.66061,
+          "recall": 0.62196,
+          "f1": 0.6407,
+          "ref": 1521,
+          "est": 1432,
+          "tp": 946,
+          "fp": 486,
+          "fn": 575,
+          "onset_offset": {
+            "precision": 0.26536,
+            "recall": 0.24984,
+            "f1": 0.25737,
+            "ref": 1521,
+            "est": 1432,
+            "tp": 380,
+            "fp": 1052,
+            "fn": 1141
+          },
+          "frame": {
+            "frame_f1": 0.61219,
+            "precision": 0.68353,
+            "recall": 0.55433,
+            "tp": 54864,
+            "fp": 25402,
+            "fn": 44109,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.12903,
+          "recall": 0.07407,
+          "f1": 0.09412,
+          "ref": 162,
+          "est": 93,
+          "tp": 12,
+          "fp": 81,
+          "fn": 150,
+          "onset_offset": {
+            "precision": 0.02151,
+            "recall": 0.01235,
+            "f1": 0.01569,
+            "ref": 162,
+            "est": 93,
+            "tp": 2,
+            "fp": 91,
+            "fn": 160
+          },
+          "frame": {
+            "frame_f1": 0.09602,
+            "precision": 0.37846,
+            "recall": 0.05499,
+            "tp": 1012,
+            "fp": 1662,
+            "fn": 17392,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.11957,
+          "recall": 0.42969,
+          "f1": 0.18707,
+          "ref": 128,
+          "est": 460,
+          "tp": 55,
+          "fp": 405,
+          "fn": 73,
+          "per_lane": {
+            "kick": {
+              "precision": 0.0,
+              "recall": 1.0,
+              "f1": 0.0,
+              "ref": 0,
+              "est": 3,
+              "tp": 0,
+              "fp": 3,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.0,
+              "recall": 1.0,
+              "f1": 0.0,
+              "ref": 0,
+              "est": 341,
+              "tp": 0,
+              "fp": 341,
+              "fn": 0
+            },
+            "closed_hat": {
+              "precision": 0.55,
+              "recall": 0.42969,
+              "f1": 0.48246,
+              "ref": 128,
+              "est": 100,
+              "tp": 55,
+              "fp": 45,
+              "fn": 73
+            },
+            "open_hat": {
+              "precision": 0.0,
+              "recall": 1.0,
+              "f1": 0.0,
+              "ref": 0,
+              "est": 7,
+              "tp": 0,
+              "fp": 7,
+              "fn": 0
+            },
+            "crash": {
+              "precision": 0.0,
+              "recall": 1.0,
+              "f1": 0.0,
+              "ref": 0,
+              "est": 9,
+              "tp": 0,
+              "fp": 9,
+              "fn": 0
+            }
+          },
+          "onset_offset": {
+            "precision": 0.08478,
+            "recall": 0.30469,
+            "f1": 0.13265,
+            "ref": 128,
+            "est": 460,
+            "tp": 39,
+            "fp": 421,
+            "fn": 89
+          },
+          "frame": {
+            "frame_f1": 0.06087,
+            "precision": 0.03525,
+            "recall": 0.22299,
+            "tp": 97,
+            "fp": 2655,
+            "fn": 338,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 13.711,
+      "studio_rtf": 17.831
+    },
+    {
+      "track": "Track01929",
+      "audio_seconds": 244.924,
+      "upload_seconds": 0.023,
+      "session": "3205d3689064",
+      "transcribe_wall_seconds": 19.829,
+      "api_processing": {
+        "elapsed_seconds": 4.816,
+        "audio_duration_seconds": 244.924,
+        "rtf": 0.01966,
+        "wall_time_seconds": 19.827,
+        "staff_elapsed_seconds": 15.002,
+        "num_tokens": 2432,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 14.82,
+      "separation_seconds": 8.76,
+      "gt": {
+        "sources": 6,
+        "ignored_notes": 1076,
+        "classes": [
+          "Bass",
+          "Chromatic Percussion",
+          "Drums",
+          "Guitar",
+          "Piano"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.49735,
+          "recall": 0.41228,
+          "f1": 0.45084,
+          "ref": 912,
+          "est": 756,
+          "tp": 376,
+          "fp": 380,
+          "fn": 536,
+          "onset_offset": {
+            "precision": 0.12698,
+            "recall": 0.10526,
+            "f1": 0.11511,
+            "ref": 912,
+            "est": 756,
+            "tp": 96,
+            "fp": 660,
+            "fn": 816
+          },
+          "frame": {
+            "frame_f1": 0.47838,
+            "precision": 0.62587,
+            "recall": 0.38714,
+            "tp": 29488,
+            "fp": 17627,
+            "fn": 46681,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.54175,
+          "recall": 0.6731,
+          "f1": 0.60032,
+          "ref": 829,
+          "est": 1030,
+          "tp": 558,
+          "fp": 472,
+          "fn": 271,
+          "onset_offset": {
+            "precision": 0.19223,
+            "recall": 0.23884,
+            "f1": 0.21302,
+            "ref": 829,
+            "est": 1030,
+            "tp": 198,
+            "fp": 832,
+            "fn": 631
+          },
+          "frame": {
+            "frame_f1": 0.61284,
+            "precision": 0.69126,
+            "recall": 0.55039,
+            "tp": 40761,
+            "fp": 18205,
+            "fn": 33297,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.57456,
+          "recall": 0.49434,
+          "f1": 0.53144,
+          "ref": 265,
+          "est": 228,
+          "tp": 131,
+          "fp": 97,
+          "fn": 134,
+          "onset_offset": {
+            "precision": 0.47807,
+            "recall": 0.41132,
+            "f1": 0.44219,
+            "ref": 265,
+            "est": 228,
+            "tp": 109,
+            "fp": 119,
+            "fn": 156
+          },
+          "frame": {
+            "frame_f1": 0.61259,
+            "precision": 0.73892,
+            "recall": 0.52315,
+            "tp": 12317,
+            "fp": 4352,
+            "fn": 11227,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.32272,
+          "recall": 0.72727,
+          "f1": 0.44706,
+          "ref": 418,
+          "est": 942,
+          "tp": 304,
+          "fp": 638,
+          "fn": 114,
+          "per_lane": {
+            "kick": {
+              "precision": 0.41954,
+              "recall": 0.98206,
+              "f1": 0.58792,
+              "ref": 223,
+              "est": 522,
+              "tp": 219,
+              "fp": 303,
+              "fn": 4
+            },
+            "snare": {
+              "precision": 0.0,
+              "recall": 1.0,
+              "f1": 0.0,
+              "ref": 0,
+              "est": 199,
+              "tp": 0,
+              "fp": 199,
+              "fn": 0
+            },
+            "closed_hat": {
+              "precision": 0.40796,
+              "recall": 0.45556,
+              "f1": 0.43045,
+              "ref": 180,
+              "est": 201,
+              "tp": 82,
+              "fp": 119,
+              "fn": 98
+            },
+            "open_hat": {
+              "precision": 0.0,
+              "recall": 1.0,
+              "f1": 0.0,
+              "ref": 0,
+              "est": 11,
+              "tp": 0,
+              "fp": 11,
+              "fn": 0
+            },
+            "crash": {
+              "precision": 0.33333,
+              "recall": 0.2,
+              "f1": 0.25,
+              "ref": 15,
+              "est": 9,
+              "tp": 3,
+              "fp": 6,
+              "fn": 12
+            }
+          },
+          "onset_offset": {
+            "precision": 0.21762,
+            "recall": 0.49043,
+            "f1": 0.30147,
+            "ref": 418,
+            "est": 942,
+            "tp": 205,
+            "fp": 737,
+            "fn": 213
+          },
+          "frame": {
+            "frame_f1": 0.35114,
+            "precision": 0.31994,
+            "recall": 0.38907,
+            "tp": 1808,
+            "fp": 3843,
+            "fn": 2839,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 12.352,
+      "studio_rtf": 16.527
+    },
+    {
+      "track": "Track01967",
+      "audio_seconds": 252.192,
+      "upload_seconds": 0.028,
+      "session": "fee953526d69",
+      "transcribe_wall_seconds": 20.22,
+      "api_processing": {
+        "elapsed_seconds": 4.785,
+        "audio_duration_seconds": 252.192,
+        "rtf": 0.01897,
+        "wall_time_seconds": 20.218,
+        "staff_elapsed_seconds": 15.422,
+        "num_tokens": 2404,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 15.25,
+      "separation_seconds": 9.43,
+      "gt": {
+        "sources": 10,
+        "ignored_notes": 2247,
+        "classes": [
+          "Bass",
+          "Drums",
+          "Guitar",
+          "Organ",
+          "Piano",
+          "Reed",
+          "Strings",
+          "Strings (continued)"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.01461,
+          "recall": 0.05072,
+          "f1": 0.02269,
+          "ref": 138,
+          "est": 479,
+          "tp": 7,
+          "fp": 472,
+          "fn": 131,
+          "onset_offset": {
+            "precision": 0.00418,
+            "recall": 0.01449,
+            "f1": 0.00648,
+            "ref": 138,
+            "est": 479,
+            "tp": 2,
+            "fp": 477,
+            "fn": 136
+          },
+          "frame": {
+            "frame_f1": 0.07138,
+            "precision": 0.06084,
+            "recall": 0.08635,
+            "tp": 606,
+            "fp": 9355,
+            "fn": 6412,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.83633,
+          "recall": 0.31254,
+          "f1": 0.45503,
+          "ref": 6540,
+          "est": 2444,
+          "tp": 2044,
+          "fp": 400,
+          "fn": 4496,
+          "onset_offset": {
+            "precision": 0.42308,
+            "recall": 0.1581,
+            "f1": 0.23019,
+            "ref": 6540,
+            "est": 2444,
+            "tp": 1034,
+            "fp": 1410,
+            "fn": 5506
+          },
+          "frame": {
+            "frame_f1": 0.73378,
+            "precision": 0.79102,
+            "recall": 0.68426,
+            "tp": 83571,
+            "fp": 22078,
+            "fn": 38562,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.36824,
+          "recall": 0.33956,
+          "f1": 0.35332,
+          "ref": 321,
+          "est": 296,
+          "tp": 109,
+          "fp": 187,
+          "fn": 212,
+          "onset_offset": {
+            "precision": 0.21284,
+            "recall": 0.19626,
+            "f1": 0.20421,
+            "ref": 321,
+            "est": 296,
+            "tp": 63,
+            "fp": 233,
+            "fn": 258
+          },
+          "frame": {
+            "frame_f1": 0.54774,
+            "precision": 0.5528,
+            "recall": 0.54277,
+            "tp": 7836,
+            "fp": 6339,
+            "fn": 6601,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.75914,
+          "recall": 0.53513,
+          "f1": 0.62775,
+          "ref": 854,
+          "est": 602,
+          "tp": 457,
+          "fp": 145,
+          "fn": 397,
+          "per_lane": {
+            "kick": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "ref": 195,
+              "est": 195,
+              "tp": 195,
+              "fp": 0,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.98519,
+              "recall": 0.91724,
+              "f1": 0.95,
+              "ref": 145,
+              "est": 135,
+              "tp": 133,
+              "fp": 2,
+              "fn": 12
+            },
+            "closed_hat": {
+              "precision": 0.55022,
+              "recall": 0.26087,
+              "f1": 0.35393,
+              "ref": 483,
+              "est": 229,
+              "tp": 126,
+              "fp": 103,
+              "fn": 357
+            },
+            "open_hat": {
+              "precision": 0.07692,
+              "recall": 0.15385,
+              "f1": 0.10256,
+              "ref": 13,
+              "est": 26,
+              "tp": 2,
+              "fp": 24,
+              "fn": 11
+            },
+            "crash": {
+              "precision": 0.05882,
+              "recall": 0.05556,
+              "f1": 0.05714,
+              "ref": 18,
+              "est": 17,
+              "tp": 1,
+              "fp": 16,
+              "fn": 17
+            }
+          },
+          "onset_offset": {
+            "precision": 0.72425,
+            "recall": 0.51054,
+            "f1": 0.5989,
+            "ref": 854,
+            "est": 602,
+            "tp": 436,
+            "fp": 166,
+            "fn": 418
+          },
+          "frame": {
+            "frame_f1": 0.28738,
+            "precision": 0.21183,
+            "recall": 0.44672,
+            "tp": 763,
+            "fp": 2839,
+            "fn": 945,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 12.472,
+      "studio_rtf": 16.537
+    },
+    {
+      "track": "Track01973",
+      "audio_seconds": 267.401,
+      "upload_seconds": 0.044,
+      "session": "89780b5ee38e",
+      "transcribe_wall_seconds": 21.864,
+      "api_processing": {
+        "elapsed_seconds": 4.117,
+        "audio_duration_seconds": 267.401,
+        "rtf": 0.0154,
+        "wall_time_seconds": 21.862,
+        "staff_elapsed_seconds": 17.736,
+        "num_tokens": 1953,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 17.5,
+      "separation_seconds": 11.27,
+      "gt": {
+        "sources": 9,
+        "ignored_notes": 1788,
+        "classes": [
+          "Bass",
+          "Brass",
+          "Drums",
+          "Guitar",
+          "Organ",
+          "Piano",
+          "Strings (continued)"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.60418,
+          "recall": 0.58357,
+          "f1": 0.59369,
+          "ref": 1436,
+          "est": 1387,
+          "tp": 838,
+          "fp": 549,
+          "fn": 598,
+          "onset_offset": {
+            "precision": 0.24441,
+            "recall": 0.23607,
+            "f1": 0.24017,
+            "ref": 1436,
+            "est": 1387,
+            "tp": 339,
+            "fp": 1048,
+            "fn": 1097
+          },
+          "frame": {
+            "frame_f1": 0.62796,
+            "precision": 0.77331,
+            "recall": 0.52861,
+            "tp": 53063,
+            "fp": 15555,
+            "fn": 47320,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.2619,
+          "recall": 0.23171,
+          "f1": 0.24588,
+          "ref": 1804,
+          "est": 1596,
+          "tp": 418,
+          "fp": 1178,
+          "fn": 1386,
+          "onset_offset": {
+            "precision": 0.08208,
+            "recall": 0.07262,
+            "f1": 0.07706,
+            "ref": 1804,
+            "est": 1596,
+            "tp": 131,
+            "fp": 1465,
+            "fn": 1673
+          },
+          "frame": {
+            "frame_f1": 0.46054,
+            "precision": 0.46756,
+            "recall": 0.45373,
+            "tp": 42838,
+            "fp": 48783,
+            "fn": 51575,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.17302,
+          "recall": 0.15775,
+          "f1": 0.16503,
+          "ref": 374,
+          "est": 341,
+          "tp": 59,
+          "fp": 282,
+          "fn": 315,
+          "onset_offset": {
+            "precision": 0.06158,
+            "recall": 0.05615,
+            "f1": 0.05874,
+            "ref": 374,
+            "est": 341,
+            "tp": 21,
+            "fp": 320,
+            "fn": 353
+          },
+          "frame": {
+            "frame_f1": 0.23901,
+            "precision": 0.23603,
+            "recall": 0.24208,
+            "tp": 3590,
+            "fp": 11620,
+            "fn": 11240,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.8466,
+          "recall": 0.6202,
+          "f1": 0.71593,
+          "ref": 703,
+          "est": 515,
+          "tp": 436,
+          "fp": 79,
+          "fn": 267,
+          "per_lane": {
+            "kick": {
+              "precision": 0.91111,
+              "recall": 1.0,
+              "f1": 0.95349,
+              "ref": 164,
+              "est": 180,
+              "tp": 164,
+              "fp": 16,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.88106,
+              "recall": 0.93897,
+              "f1": 0.90909,
+              "ref": 213,
+              "est": 227,
+              "tp": 200,
+              "fp": 27,
+              "fn": 13
+            },
+            "closed_hat": {
+              "precision": 0.71,
+              "recall": 0.23279,
+              "f1": 0.35062,
+              "ref": 305,
+              "est": 100,
+              "tp": 71,
+              "fp": 29,
+              "fn": 234
+            },
+            "open_hat": {
+              "precision": 0.33333,
+              "recall": 1.0,
+              "f1": 0.5,
+              "ref": 1,
+              "est": 3,
+              "tp": 1,
+              "fp": 2,
+              "fn": 0
+            },
+            "crash": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "ref": 20,
+              "est": 5,
+              "tp": 0,
+              "fp": 5,
+              "fn": 20
+            }
+          },
+          "onset_offset": {
+            "precision": 0.84272,
+            "recall": 0.61735,
+            "f1": 0.71264,
+            "ref": 703,
+            "est": 515,
+            "tp": 434,
+            "fp": 81,
+            "fn": 269
+          },
+          "frame": {
+            "frame_f1": 0.61648,
+            "precision": 0.71165,
+            "recall": 0.54377,
+            "tp": 2199,
+            "fp": 891,
+            "fn": 1845,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 12.23,
+      "studio_rtf": 15.28
+    },
+    {
+      "track": "Track01976",
+      "audio_seconds": 262.815,
+      "upload_seconds": 0.047,
+      "session": "268ecae9e60c",
+      "transcribe_wall_seconds": 23.763,
+      "api_processing": {
+        "elapsed_seconds": 6.167,
+        "audio_duration_seconds": 262.815,
+        "rtf": 0.02346,
+        "wall_time_seconds": 23.76,
+        "staff_elapsed_seconds": 17.583,
+        "num_tokens": 3252,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 17.4,
+      "separation_seconds": 10.72,
+      "gt": {
+        "sources": 10,
+        "ignored_notes": 666,
+        "classes": [
+          "Bass",
+          "Drums",
+          "Guitar",
+          "Piano",
+          "Pipe",
+          "Strings (continued)",
+          "Synth Pad"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.30715,
+          "recall": 0.32301,
+          "f1": 0.31488,
+          "ref": 678,
+          "est": 713,
+          "tp": 219,
+          "fp": 494,
+          "fn": 459,
+          "onset_offset": {
+            "precision": 0.04628,
+            "recall": 0.04867,
+            "f1": 0.04745,
+            "ref": 678,
+            "est": 713,
+            "tp": 33,
+            "fp": 680,
+            "fn": 645
+          },
+          "frame": {
+            "frame_f1": 0.27887,
+            "precision": 0.63206,
+            "recall": 0.1789,
+            "tp": 14997,
+            "fp": 8730,
+            "fn": 68830,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.58025,
+          "recall": 0.46356,
+          "f1": 0.51538,
+          "ref": 2168,
+          "est": 1732,
+          "tp": 1005,
+          "fp": 727,
+          "fn": 1163,
+          "onset_offset": {
+            "precision": 0.36432,
+            "recall": 0.29105,
+            "f1": 0.32359,
+            "ref": 2168,
+            "est": 1732,
+            "tp": 631,
+            "fp": 1101,
+            "fn": 1537
+          },
+          "frame": {
+            "frame_f1": 0.64615,
+            "precision": 0.63339,
+            "recall": 0.65943,
+            "tp": 51814,
+            "fp": 29990,
+            "fn": 26760,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.66834,
+          "recall": 0.63434,
+          "f1": 0.6509,
+          "ref": 629,
+          "est": 597,
+          "tp": 399,
+          "fp": 198,
+          "fn": 230,
+          "onset_offset": {
+            "precision": 0.48744,
+            "recall": 0.46264,
+            "f1": 0.47471,
+            "ref": 629,
+            "est": 597,
+            "tp": 291,
+            "fp": 306,
+            "fn": 338
+          },
+          "frame": {
+            "frame_f1": 0.63937,
+            "precision": 0.62251,
+            "recall": 0.65716,
+            "tp": 12327,
+            "fp": 7475,
+            "fn": 6431,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.87706,
+          "recall": 0.48577,
+          "f1": 0.62525,
+          "ref": 984,
+          "est": 545,
+          "tp": 478,
+          "fp": 67,
+          "fn": 506,
+          "per_lane": {
+            "kick": {
+              "precision": 0.87843,
+              "recall": 1.0,
+              "f1": 0.93528,
+              "ref": 224,
+              "est": 255,
+              "tp": 224,
+              "fp": 31,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.99187,
+              "recall": 0.71765,
+              "f1": 0.83276,
+              "ref": 170,
+              "est": 123,
+              "tp": 122,
+              "fp": 1,
+              "fn": 48
+            },
+            "closed_hat": {
+              "precision": 0.87248,
+              "recall": 0.24857,
+              "f1": 0.3869,
+              "ref": 523,
+              "est": 149,
+              "tp": 130,
+              "fp": 19,
+              "fn": 393
+            },
+            "open_hat": {
+              "precision": 0.125,
+              "recall": 0.05263,
+              "f1": 0.07407,
+              "ref": 38,
+              "est": 16,
+              "tp": 2,
+              "fp": 14,
+              "fn": 36
+            },
+            "crash": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "ref": 29,
+              "est": 2,
+              "tp": 0,
+              "fp": 2,
+              "fn": 29
+            }
+          },
+          "onset_offset": {
+            "precision": 0.87523,
+            "recall": 0.48476,
+            "f1": 0.62394,
+            "ref": 984,
+            "est": 545,
+            "tp": 477,
+            "fp": 68,
+            "fn": 507
+          },
+          "frame": {
+            "frame_f1": 0.48154,
+            "precision": 0.84236,
+            "recall": 0.33713,
+            "tp": 2752,
+            "fp": 515,
+            "fn": 5411,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 11.06,
+      "studio_rtf": 15.104
+    },
+    {
+      "track": "Track01978",
+      "audio_seconds": 303.183,
+      "upload_seconds": 0.041,
+      "session": "c1bbfff3e3e6",
+      "transcribe_wall_seconds": 26.817,
+      "api_processing": {
+        "elapsed_seconds": 5.018,
+        "audio_duration_seconds": 303.183,
+        "rtf": 0.01655,
+        "wall_time_seconds": 26.814,
+        "staff_elapsed_seconds": 21.786,
+        "num_tokens": 1461,
+        "num_windows": 2,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 21.49,
+      "separation_seconds": 14.01,
+      "gt": {
+        "sources": 14,
+        "ignored_notes": 2620,
+        "classes": [
+          "Bass",
+          "Brass",
+          "Drums",
+          "Guitar",
+          "Piano",
+          "Strings (continued)",
+          "Synth Lead",
+          "Synth Pad"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.52245,
+          "recall": 0.32542,
+          "f1": 0.40104,
+          "ref": 1180,
+          "est": 735,
+          "tp": 384,
+          "fp": 351,
+          "fn": 796,
+          "onset_offset": {
+            "precision": 0.07891,
+            "recall": 0.04915,
+            "f1": 0.06057,
+            "ref": 1180,
+            "est": 735,
+            "tp": 58,
+            "fp": 677,
+            "fn": 1122
+          },
+          "frame": {
+            "frame_f1": 0.24675,
+            "precision": 0.69126,
+            "recall": 0.15018,
+            "tp": 16472,
+            "fp": 7357,
+            "fn": 93212,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.61998,
+          "recall": 0.30372,
+          "f1": 0.40771,
+          "ref": 1880,
+          "est": 921,
+          "tp": 571,
+          "fp": 350,
+          "fn": 1309,
+          "onset_offset": {
+            "precision": 0.07383,
+            "recall": 0.03617,
+            "f1": 0.04855,
+            "ref": 1880,
+            "est": 921,
+            "tp": 68,
+            "fp": 853,
+            "fn": 1812
+          },
+          "frame": {
+            "frame_f1": 0.51593,
+            "precision": 0.49427,
+            "recall": 0.53956,
+            "tp": 33215,
+            "fp": 33985,
+            "fn": 28344,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.30798,
+          "recall": 0.34177,
+          "f1": 0.324,
+          "ref": 237,
+          "est": 263,
+          "tp": 81,
+          "fp": 182,
+          "fn": 156,
+          "onset_offset": {
+            "precision": 0.23954,
+            "recall": 0.26582,
+            "f1": 0.252,
+            "ref": 237,
+            "est": 263,
+            "tp": 63,
+            "fp": 200,
+            "fn": 174
+          },
+          "frame": {
+            "frame_f1": 0.53085,
+            "precision": 0.53668,
+            "recall": 0.52515,
+            "tp": 10879,
+            "fp": 9392,
+            "fn": 9837,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.25339,
+          "recall": 0.6793,
+          "f1": 0.3691,
+          "ref": 633,
+          "est": 1697,
+          "tp": 430,
+          "fp": 1267,
+          "fn": 203,
+          "per_lane": {
+            "kick": {
+              "precision": 0.15861,
+              "recall": 1.0,
+              "f1": 0.27379,
+              "ref": 141,
+              "est": 889,
+              "tp": 141,
+              "fp": 748,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.12724,
+              "recall": 0.7191,
+              "f1": 0.21622,
+              "ref": 89,
+              "est": 503,
+              "tp": 64,
+              "fp": 439,
+              "fn": 25
+            },
+            "closed_hat": {
+              "precision": 0.74419,
+              "recall": 0.6087,
+              "f1": 0.66966,
+              "ref": 368,
+              "est": 301,
+              "tp": 224,
+              "fp": 77,
+              "fn": 144
+            },
+            "open_hat": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "ref": 19,
+              "est": 1,
+              "tp": 0,
+              "fp": 1,
+              "fn": 19
+            },
+            "crash": {
+              "precision": 0.33333,
+              "recall": 0.0625,
+              "f1": 0.10526,
+              "ref": 16,
+              "est": 3,
+              "tp": 1,
+              "fp": 2,
+              "fn": 15
+            }
+          },
+          "onset_offset": {
+            "precision": 0.08427,
+            "recall": 0.22591,
+            "f1": 0.12275,
+            "ref": 633,
+            "est": 1697,
+            "tp": 143,
+            "fp": 1554,
+            "fn": 490
+          },
+          "frame": {
+            "frame_f1": 0.28187,
+            "precision": 0.27555,
+            "recall": 0.28849,
+            "tp": 2796,
+            "fp": 7351,
+            "fn": 6896,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 11.306,
+      "studio_rtf": 14.108
+    },
+    {
+      "track": "Track02016",
+      "audio_seconds": 253.26,
+      "upload_seconds": 0.046,
+      "session": "24f9906fcdf5",
+      "transcribe_wall_seconds": 25.163,
+      "api_processing": {
+        "elapsed_seconds": 6.38,
+        "audio_duration_seconds": 253.26,
+        "rtf": 0.02519,
+        "wall_time_seconds": 25.16,
+        "staff_elapsed_seconds": 18.767,
+        "num_tokens": 3307,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 18.56,
+      "separation_seconds": 11.53,
+      "gt": {
+        "sources": 7,
+        "ignored_notes": 389,
+        "classes": [
+          "Bass",
+          "Drums",
+          "Guitar",
+          "Piano",
+          "Strings (continued)"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.45182,
+          "recall": 0.27871,
+          "f1": 0.34476,
+          "ref": 1245,
+          "est": 768,
+          "tp": 347,
+          "fp": 421,
+          "fn": 898,
+          "onset_offset": {
+            "precision": 0.14974,
+            "recall": 0.09237,
+            "f1": 0.11426,
+            "ref": 1245,
+            "est": 768,
+            "tp": 115,
+            "fp": 653,
+            "fn": 1130
+          },
+          "frame": {
+            "frame_f1": 0.36735,
+            "precision": 0.6087,
+            "recall": 0.26305,
+            "tp": 12552,
+            "fp": 8069,
+            "fn": 35165,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.15277,
+          "recall": 0.73408,
+          "f1": 0.2529,
+          "ref": 267,
+          "est": 1283,
+          "tp": 196,
+          "fp": 1087,
+          "fn": 71,
+          "onset_offset": {
+            "precision": 0.08807,
+            "recall": 0.42322,
+            "f1": 0.14581,
+            "ref": 267,
+            "est": 1283,
+            "tp": 113,
+            "fp": 1170,
+            "fn": 154
+          },
+          "frame": {
+            "frame_f1": 0.27027,
+            "precision": 0.16749,
+            "recall": 0.69946,
+            "tp": 9931,
+            "fp": 49361,
+            "fn": 4267,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 1.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "ref": 319,
+          "est": 0,
+          "tp": 0,
+          "fp": 0,
+          "fn": 319,
+          "onset_offset": {
+            "precision": 1.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "ref": 319,
+            "est": 0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 319
+          },
+          "frame": {
+            "frame_f1": 0.0,
+            "precision": 0.0,
+            "recall": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 17660,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.91929,
+          "recall": 0.43297,
+          "f1": 0.58868,
+          "ref": 2499,
+          "est": 1177,
+          "tp": 1082,
+          "fp": 95,
+          "fn": 1417,
+          "per_lane": {
+            "kick": {
+              "precision": 0.99351,
+              "recall": 0.9792,
+              "f1": 0.9863,
+              "ref": 625,
+              "est": 616,
+              "tp": 612,
+              "fp": 4,
+              "fn": 13
+            },
+            "snare": {
+              "precision": 0.99482,
+              "recall": 0.91866,
+              "f1": 0.95522,
+              "ref": 209,
+              "est": 193,
+              "tp": 192,
+              "fp": 1,
+              "fn": 17
+            },
+            "closed_hat": {
+              "precision": 0.75543,
+              "recall": 0.16697,
+              "f1": 0.27349,
+              "ref": 1665,
+              "est": 368,
+              "tp": 278,
+              "fp": 90,
+              "fn": 1387
+            },
+            "open_hat": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "ref": 0,
+              "est": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            },
+            "crash": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0,
+              "ref": 0,
+              "est": 0,
+              "tp": 0,
+              "fp": 0,
+              "fn": 0
+            }
+          },
+          "onset_offset": {
+            "precision": 0.20816,
+            "recall": 0.09804,
+            "f1": 0.1333,
+            "ref": 2499,
+            "est": 1177,
+            "tp": 245,
+            "fp": 932,
+            "fn": 2254
+          },
+          "frame": {
+            "frame_f1": 0.30007,
+            "precision": 0.99036,
+            "recall": 0.17682,
+            "tp": 6986,
+            "fp": 68,
+            "fn": 32522,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 10.065,
+      "studio_rtf": 13.645
+    },
+    {
+      "track": "Track02040",
+      "audio_seconds": 236.785,
+      "upload_seconds": 0.034,
+      "session": "bd82a22881f0",
+      "transcribe_wall_seconds": 20.223,
+      "api_processing": {
+        "elapsed_seconds": 5.204,
+        "audio_duration_seconds": 236.786,
+        "rtf": 0.02198,
+        "wall_time_seconds": 20.22,
+        "staff_elapsed_seconds": 15.006,
+        "num_tokens": 2663,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 14.82,
+      "separation_seconds": 9.09,
+      "gt": {
+        "sources": 10,
+        "ignored_notes": 3400,
+        "classes": [
+          "Bass",
+          "Drums",
+          "Ethnic",
+          "Guitar",
+          "Percussive",
+          "Piano",
+          "Reed",
+          "Strings (continued)"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.68867,
+          "recall": 0.43069,
+          "f1": 0.52995,
+          "ref": 1284,
+          "est": 803,
+          "tp": 553,
+          "fp": 250,
+          "fn": 731,
+          "onset_offset": {
+            "precision": 0.19427,
+            "recall": 0.1215,
+            "f1": 0.1495,
+            "ref": 1284,
+            "est": 803,
+            "tp": 156,
+            "fp": 647,
+            "fn": 1128
+          },
+          "frame": {
+            "frame_f1": 0.43598,
+            "precision": 0.6564,
+            "recall": 0.32638,
+            "tp": 23432,
+            "fp": 12266,
+            "fn": 48362,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.46621,
+          "recall": 0.62593,
+          "f1": 0.53439,
+          "ref": 540,
+          "est": 725,
+          "tp": 338,
+          "fp": 387,
+          "fn": 202,
+          "onset_offset": {
+            "precision": 0.04414,
+            "recall": 0.05926,
+            "f1": 0.05059,
+            "ref": 540,
+            "est": 725,
+            "tp": 32,
+            "fp": 693,
+            "fn": 508
+          },
+          "frame": {
+            "frame_f1": 0.4912,
+            "precision": 0.351,
+            "recall": 0.81787,
+            "tp": 15434,
+            "fp": 28537,
+            "fn": 3437,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.5283,
+          "recall": 0.51852,
+          "f1": 0.52336,
+          "ref": 270,
+          "est": 265,
+          "tp": 140,
+          "fp": 125,
+          "fn": 130,
+          "onset_offset": {
+            "precision": 0.29434,
+            "recall": 0.28889,
+            "f1": 0.29159,
+            "ref": 270,
+            "est": 265,
+            "tp": 78,
+            "fp": 187,
+            "fn": 192
+          },
+          "frame": {
+            "frame_f1": 0.71133,
+            "precision": 0.69204,
+            "recall": 0.73172,
+            "tp": 9636,
+            "fp": 4288,
+            "fn": 3533,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.68201,
+          "recall": 0.77069,
+          "f1": 0.72364,
+          "ref": 846,
+          "est": 956,
+          "tp": 652,
+          "fp": 304,
+          "fn": 194,
+          "per_lane": {
+            "kick": {
+              "precision": 0.8764,
+              "recall": 0.99574,
+              "f1": 0.93227,
+              "ref": 235,
+              "est": 267,
+              "tp": 234,
+              "fp": 33,
+              "fn": 1
+            },
+            "snare": {
+              "precision": 0.99237,
+              "recall": 0.94891,
+              "f1": 0.97015,
+              "ref": 137,
+              "est": 131,
+              "tp": 130,
+              "fp": 1,
+              "fn": 7
+            },
+            "closed_hat": {
+              "precision": 0.55336,
+              "recall": 0.67633,
+              "f1": 0.6087,
+              "ref": 414,
+              "est": 506,
+              "tp": 280,
+              "fp": 226,
+              "fn": 134
+            },
+            "open_hat": {
+              "precision": 0.42105,
+              "recall": 0.16327,
+              "f1": 0.23529,
+              "ref": 49,
+              "est": 19,
+              "tp": 8,
+              "fp": 11,
+              "fn": 41
+            },
+            "crash": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "ref": 11,
+              "est": 33,
+              "tp": 0,
+              "fp": 33,
+              "fn": 11
+            }
+          },
+          "onset_offset": {
+            "precision": 0.68096,
+            "recall": 0.7695,
+            "f1": 0.72253,
+            "ref": 846,
+            "est": 956,
+            "tp": 651,
+            "fp": 305,
+            "fn": 195
+          },
+          "frame": {
+            "frame_f1": 0.41647,
+            "precision": 0.29548,
+            "recall": 0.70525,
+            "tp": 1694,
+            "fp": 4039,
+            "fn": 708,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 11.709,
+      "studio_rtf": 15.977
+    },
+    {
+      "track": "Track02047",
+      "audio_seconds": 367.328,
+      "upload_seconds": 0.054,
+      "session": "348903ae4bf8",
+      "transcribe_wall_seconds": 34.799,
+      "api_processing": {
+        "elapsed_seconds": 8.482,
+        "audio_duration_seconds": 367.328,
+        "rtf": 0.02309,
+        "wall_time_seconds": 34.796,
+        "staff_elapsed_seconds": 26.297,
+        "num_tokens": 2229,
+        "num_windows": 2,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 25.89,
+      "separation_seconds": 15.68,
+      "gt": {
+        "sources": 8,
+        "ignored_notes": 1284,
+        "classes": [
+          "Bass",
+          "Brass",
+          "Drums",
+          "Guitar",
+          "Piano",
+          "Reed",
+          "Strings (continued)"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.55649,
+          "recall": 0.50018,
+          "f1": 0.52683,
+          "ref": 2777,
+          "est": 2496,
+          "tp": 1389,
+          "fp": 1107,
+          "fn": 1388,
+          "onset_offset": {
+            "precision": 0.15825,
+            "recall": 0.14224,
+            "f1": 0.14982,
+            "ref": 2777,
+            "est": 2496,
+            "tp": 395,
+            "fp": 2101,
+            "fn": 2382
+          },
+          "frame": {
+            "frame_f1": 0.60994,
+            "precision": 0.92971,
+            "recall": 0.45384,
+            "tp": 77329,
+            "fp": 5846,
+            "fn": 93058,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.42826,
+          "recall": 0.10944,
+          "f1": 0.17434,
+          "ref": 3600,
+          "est": 920,
+          "tp": 394,
+          "fp": 526,
+          "fn": 3206,
+          "onset_offset": {
+            "precision": 0.24783,
+            "recall": 0.06333,
+            "f1": 0.10088,
+            "ref": 3600,
+            "est": 920,
+            "tp": 228,
+            "fp": 692,
+            "fn": 3372
+          },
+          "frame": {
+            "frame_f1": 0.19761,
+            "precision": 0.47958,
+            "recall": 0.12444,
+            "tp": 5614,
+            "fp": 6092,
+            "fn": 39499,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.2453,
+          "recall": 0.22996,
+          "f1": 0.23738,
+          "ref": 1135,
+          "est": 1064,
+          "tp": 261,
+          "fp": 803,
+          "fn": 874,
+          "onset_offset": {
+            "precision": 0.24342,
+            "recall": 0.22819,
+            "f1": 0.23556,
+            "ref": 1135,
+            "est": 1064,
+            "tp": 259,
+            "fp": 805,
+            "fn": 876
+          },
+          "frame": {
+            "frame_f1": 0.15355,
+            "precision": 0.14014,
+            "recall": 0.1698,
+            "tp": 2995,
+            "fp": 18376,
+            "fn": 14643,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.94337,
+          "recall": 0.65819,
+          "f1": 0.77539,
+          "ref": 3341,
+          "est": 2331,
+          "tp": 2199,
+          "fp": 132,
+          "fn": 1142,
+          "per_lane": {
+            "kick": {
+              "precision": 0.99696,
+              "recall": 1.0,
+              "f1": 0.99848,
+              "ref": 328,
+              "est": 329,
+              "tp": 328,
+              "fp": 1,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.8895,
+              "recall": 1.0,
+              "f1": 0.94152,
+              "ref": 322,
+              "est": 362,
+              "tp": 322,
+              "fp": 40,
+              "fn": 0
+            },
+            "closed_hat": {
+              "precision": 0.97188,
+              "recall": 0.57592,
+              "f1": 0.72325,
+              "ref": 2641,
+              "est": 1565,
+              "tp": 1521,
+              "fp": 44,
+              "fn": 1120
+            },
+            "open_hat": {
+              "precision": 0.46667,
+              "recall": 0.6087,
+              "f1": 0.5283,
+              "ref": 46,
+              "est": 60,
+              "tp": 28,
+              "fp": 32,
+              "fn": 18
+            },
+            "crash": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "ref": 4,
+              "est": 15,
+              "tp": 0,
+              "fp": 15,
+              "fn": 4
+            }
+          },
+          "onset_offset": {
+            "precision": 0.93393,
+            "recall": 0.6516,
+            "f1": 0.76763,
+            "ref": 3341,
+            "est": 2331,
+            "tp": 2177,
+            "fp": 154,
+            "fn": 1164
+          },
+          "frame": {
+            "frame_f1": 0.47493,
+            "precision": 0.38884,
+            "recall": 0.60997,
+            "tp": 5422,
+            "fp": 8522,
+            "fn": 3467,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 10.556,
+      "studio_rtf": 14.188
+    },
+    {
+      "track": "Track02094",
+      "audio_seconds": 288.02,
+      "upload_seconds": 0.049,
+      "session": "eac105f73672",
+      "transcribe_wall_seconds": 25.071,
+      "api_processing": {
+        "elapsed_seconds": 6.78,
+        "audio_duration_seconds": 288.02,
+        "rtf": 0.02354,
+        "wall_time_seconds": 25.068,
+        "staff_elapsed_seconds": 18.274,
+        "num_tokens": 3550,
+        "num_windows": 1,
+        "cached_transcription": false
+      },
+      "studio_elapsed_seconds": 18.06,
+      "separation_seconds": 12.32,
+      "gt": {
+        "sources": 14,
+        "ignored_notes": 2804,
+        "classes": [
+          "Bass",
+          "Drums",
+          "Guitar",
+          "Piano",
+          "Pipe",
+          "Sound effects",
+          "Strings",
+          "Strings (continued)",
+          "Synth Lead"
+        ]
+      },
+      "scores": {
+        "piano": {
+          "precision": 0.31901,
+          "recall": 0.31796,
+          "f1": 0.31848,
+          "ref": 607,
+          "est": 605,
+          "tp": 193,
+          "fp": 412,
+          "fn": 414,
+          "onset_offset": {
+            "precision": 0.04132,
+            "recall": 0.04119,
+            "f1": 0.04125,
+            "ref": 607,
+            "est": 605,
+            "tp": 25,
+            "fp": 580,
+            "fn": 582
+          },
+          "frame": {
+            "frame_f1": 0.2776,
+            "precision": 0.72152,
+            "recall": 0.17186,
+            "tp": 15385,
+            "fp": 5938,
+            "fn": 74136,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "guitar": {
+          "precision": 0.27632,
+          "recall": 0.10966,
+          "f1": 0.15701,
+          "ref": 1149,
+          "est": 456,
+          "tp": 126,
+          "fp": 330,
+          "fn": 1023,
+          "onset_offset": {
+            "precision": 0.11623,
+            "recall": 0.04613,
+            "f1": 0.06604,
+            "ref": 1149,
+            "est": 456,
+            "tp": 53,
+            "fp": 403,
+            "fn": 1096
+          },
+          "frame": {
+            "frame_f1": 0.25562,
+            "precision": 0.38374,
+            "recall": 0.19164,
+            "tp": 6367,
+            "fp": 10225,
+            "fn": 26857,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "bass": {
+          "precision": 0.1845,
+          "recall": 0.19011,
+          "f1": 0.18727,
+          "ref": 263,
+          "est": 271,
+          "tp": 50,
+          "fp": 221,
+          "fn": 213,
+          "onset_offset": {
+            "precision": 0.17343,
+            "recall": 0.17871,
+            "f1": 0.17603,
+            "ref": 263,
+            "est": 271,
+            "tp": 47,
+            "fp": 224,
+            "fn": 216
+          },
+          "frame": {
+            "frame_f1": 0.16935,
+            "precision": 0.172,
+            "recall": 0.16678,
+            "tp": 4163,
+            "fp": 20040,
+            "fn": 20798,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              21,
+              108
+            ]
+          }
+        },
+        "drums": {
+          "precision": 0.58411,
+          "recall": 0.84395,
+          "f1": 0.69039,
+          "ref": 1115,
+          "est": 1611,
+          "tp": 941,
+          "fp": 670,
+          "fn": 174,
+          "per_lane": {
+            "kick": {
+              "precision": 0.34336,
+              "recall": 1.0,
+              "f1": 0.5112,
+              "ref": 194,
+              "est": 565,
+              "tp": 194,
+              "fp": 371,
+              "fn": 0
+            },
+            "snare": {
+              "precision": 0.655,
+              "recall": 0.92908,
+              "f1": 0.76833,
+              "ref": 141,
+              "est": 200,
+              "tp": 131,
+              "fp": 69,
+              "fn": 10
+            },
+            "closed_hat": {
+              "precision": 0.73613,
+              "recall": 0.88314,
+              "f1": 0.80296,
+              "ref": 676,
+              "est": 811,
+              "tp": 597,
+              "fp": 214,
+              "fn": 79
+            },
+            "open_hat": {
+              "precision": 0.63333,
+              "recall": 0.26027,
+              "f1": 0.36893,
+              "ref": 73,
+              "est": 30,
+              "tp": 19,
+              "fp": 11,
+              "fn": 54
+            },
+            "crash": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0,
+              "ref": 31,
+              "est": 5,
+              "tp": 0,
+              "fp": 5,
+              "fn": 31
+            }
+          },
+          "onset_offset": {
+            "precision": 0.58349,
+            "recall": 0.84305,
+            "f1": 0.68966,
+            "ref": 1115,
+            "est": 1611,
+            "tp": 940,
+            "fp": 671,
+            "fn": 175
+          },
+          "frame": {
+            "frame_f1": 0.50078,
+            "precision": 0.38219,
+            "recall": 0.72609,
+            "tp": 3682,
+            "fp": 5952,
+            "fn": 1389,
+            "hop_seconds": 0.01,
+            "pitch_range": [
+              0,
+              4
+            ]
+          }
+        }
+      },
+      "rtf": 11.488,
+      "studio_rtf": 15.948
+    }
+  ]
+}

@@ -6,3 +6,7 @@ fastapi>=0.110
 uvicorn>=0.29
 python-multipart>=0.0.9
 websockets>=12
+# Basic Pitch ONNX backend (Studio guitar/bass/piano recognition).
+# On CUDA hosts replace with onnxruntime-gpu to enable CUDAExecutionProvider
+# automatically; the CPU build keeps the portable fallback.
+onnxruntime>=1.17

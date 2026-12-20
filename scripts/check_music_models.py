@@ -8,6 +8,7 @@ Core (checked and auto-downloaded when missing unless --no-download):
   * SheetSage2/{config.json,model.safetensors}   huggingface m-a-p/SheetSage2
   * MERT-v2-FullSong/model.safetensors           huggingface m-a-p/MERT-v2-FullSong
   * torch/hub/checkpoints/5c90dfd2-34c22ccb.th   Demucs htdemucs_6s
+  * basic_pitch/nmp.onnx                         Basic Pitch ONNX (warning fallback)
   * drum_onset_tcn.pt                            self-trained TCN
       Downloaded from VELOX_DRUM_TCN_URL or Hugging Face
       VELOX_MUSIC_MODELS_HF_REPO (repo root file) when configured; otherwise
@@ -68,6 +69,16 @@ PIANO_URL = (
     "CRNN_note_F1%3D0.9677_pedal_F1%3D0.9186.pth?download=1"
 )
 PIANO_MIN_BYTES = 160_000_000
+
+BASIC_PITCH_URL = (
+    "https://raw.githubusercontent.com/spotify/basic-pitch/"
+    "fa5997af0a8210982619003269994a1be25eddf3/"
+    "basic_pitch/saved_models/icassp_2022/nmp.onnx"
+)
+BASIC_PITCH_SHA256 = (
+    "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"
+)
+BASIC_PITCH_MIN_BYTES = 200_000
 ROFORMER_FILES = (
     "vocals_mel_band_roformer.ckpt",
     "vocals_mel_band_roformer.yaml",
@@ -81,7 +92,6 @@ REQUIRED_IMPORTS = (
     ("numpy", "numpy"),
     ("scipy", "scipy"),
     ("soundfile", "soundfile"),
-    ("librosa", "librosa"),
     ("torch", "torch"),
     ("safetensors", "safetensors"),
     ("fastapi", "fastapi"),
@@ -91,6 +101,7 @@ REQUIRED_IMPORTS = (
 )
 OPTIONAL_IMPORTS = (
     ("demucs", "requirements/vocal-separation.txt (default Studio stems)"),
+    ("onnxruntime", "requirements/server.txt (Basic Pitch guitar/bass/piano)"),
     ("mir_eval", "mir_eval"),
     ("pretty_midi", "pretty_midi"),
 )
@@ -261,6 +272,8 @@ def main() -> int:
     roformer_dir = _env_path("VELOX_ROFORMER_MODEL_DIR", root / "separators")
     piano_path = _env_path("VELOX_PIANO_CHECKPOINT",
                            root / "piano_transcription" / "note_pedal.pth")
+    basic_pitch_path = _env_path(
+        "VELOX_BASIC_PITCH_MODEL", root / "basic_pitch" / "nmp.onnx")
 
     print(f"VeloxVoice music model root: {root}")
     no_dl = args.no_download
@@ -332,6 +345,22 @@ def main() -> int:
             "VELOX_DRUM_TCN_URL once published on Hugging Face."
         )
     core["drum_onset_tcn.pt"] = (drum_status, drum_msg)
+
+    # Basic Pitch ONNX model: accuracy backend for Studio guitar/bass/piano;
+    # missing weights are a warning (the deterministic fallbacks still run).
+    basic_status, basic_msg = ensure(
+        basic_pitch_path, [BASIC_PITCH_URL], label="basic_pitch/nmp.onnx",
+        no_download=no_dl, verify_hashes=False,
+        sha256=BASIC_PITCH_SHA256, size=None,
+        min_bytes=BASIC_PITCH_MIN_BYTES)
+    if basic_status in ("missing", "failed"):
+        basic_status = "warn"
+        basic_msg = (
+            f"missing {basic_pitch_path}; Studio guitar/bass/piano fall back "
+            "to harmonic-comb/ByteDance. Copy Basic Pitch ICASSP 2022 nmp.onnx "
+            f"(sha256 {BASIC_PITCH_SHA256[:16]}...) or see data/model/music/README.md."
+        )
+    core["basic_pitch/nmp.onnx"] = (basic_status, basic_msg)
 
     # Optional backends.
     for model_name in ("htdemucs_ft", "htdemucs"):

@@ -1,6 +1,7 @@
 """Dependency-light 4096-point harmonic-comb pitch tracker for studio stems.
 
-This is the remote (DGX Spark) home of the deterministic onset + harmonic-comb
+This is the remote home of the deterministic onset + harmonic-comb
+
 "top-2 pitch candidates" tracker that originally lived in
 ``velox-forge/backend/apis/music_dsp.py``.
 
@@ -15,9 +16,10 @@ experiments with stronger polyphonic models (Basic Pitch / MT3 / etc.):
   note; used by ``piano_bytedance`` to adjudicate disagreements.
 * :func:`map_tab_notes` – greedy string/fret assignment for guitar and bass.
 
-Only numpy (+ librosa/scipy at call time for decoding and peak picking) is
-required.  Invalid paths, empty arrays, bad sample rates and out-of-range
-parameters raise ``ValueError`` instead of producing silent garbage.
+Only numpy (+ scipy at call time for peak picking and shared audio I/O for
+decoding) is required.  Invalid paths, empty arrays, bad sample rates and
+out-of-range parameters raise ``ValueError`` instead of producing silent
+garbage.
 """
 from __future__ import annotations
 
@@ -109,15 +111,54 @@ def validate_duration(duration) -> float | None:
 # ---------------------------------------------------------------------------
 # decoding / STFT / onset detection
 # ---------------------------------------------------------------------------
+def decode_mono(source, sr: int = SR, *, max_seconds: float | None = None) -> np.ndarray:
+    """Decode an audio path to mono float32 via ffmpeg (soundfile fallback)."""
+    import subprocess
+
+    target = int(sr)
+    cmd = ["ffmpeg", "-v", "error"]
+    if max_seconds is not None:
+        cmd += ["-t", str(max_seconds)]
+    cmd += ["-i", str(source), "-ac", "1", "-ar", str(target),
+            "-f", "f32le", "-"]
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, check=True,
+                              timeout=600)
+        return np.frombuffer(proc.stdout, dtype=np.float32)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired,
+            FileNotFoundError):
+        import soundfile as sf
+        from scipy.signal import resample_poly
+
+        data, rate = sf.read(str(source), dtype="float32", always_2d=True)
+        pcm = data.mean(axis=1)
+        if int(rate) != target:
+            g = math.gcd(int(rate), target)
+            pcm = resample_poly(pcm, target // g, int(rate) // g)
+        if max_seconds is not None:
+            pcm = pcm[: int(max_seconds * target)]
+        return pcm.astype(np.float32)
+
+
+def resample_pcm(x, orig_sr: int, target_sr: int) -> np.ndarray:
+    """Resample mono float PCM with scipy's rational polyphase filter."""
+    from scipy.signal import resample_poly
+
+    arr = np.asarray(x, dtype=np.float32)
+    if int(orig_sr) == int(target_sr):
+        return arr
+    g = math.gcd(int(orig_sr), int(target_sr))
+    return resample_poly(
+        arr, int(target_sr) // g, int(orig_sr) // g).astype(np.float32)
+
+
 def decode_audio(path: Path | str, sr: int = SR) -> np.ndarray:
     source = validate_audio_path(path)
     rate = int(sr)
     if rate < 4000 or rate > 192000:
         raise ValueError(f"sample rate out of range: {rate}")
     try:
-        import librosa  # lazy import: module stays importable without librosa
-
-        data, _ = librosa.load(str(source), sr=rate, mono=True)
+        data = decode_mono(source, rate)
     except Exception as exc:  # noqa: BLE001
         raise ValueError(f"audio decode failed for {source.name}: {exc}") from exc
     arr, _ = validate_signal(data, rate)
@@ -394,8 +435,13 @@ def _pitch_candidates_batch(
     return out
 
 
-def note_evidence(x, sr: int, start_s: float, pitch: int) -> dict:
-    """Audio evidence for one candidate note (used for piano validation)."""
+def note_evidence(x, sr: int, start_s: float, pitch: int, *,
+                  global_rms: float | None = None) -> dict:
+    """Audio evidence for one candidate note (used for piano validation).
+
+    Callers scoring many notes against one array can pass the precomputed
+    ``global_rms`` to avoid an O(len(audio)) scan per note.
+    """
     arr, rate = _signal_light(x, sr)
     try:
         t = float(start_s)
@@ -427,7 +473,10 @@ def note_evidence(x, sr: int, start_s: float, pitch: int) -> dict:
     # Short-window RMS near the onset, relative to the global RMS.
     near = arr[max(0, start - 128):min(len(arr), start + 2048)]
     rms = float(np.sqrt(np.mean(np.square(near)))) if near.size else 0.0
-    global_rms = float(np.sqrt(np.mean(np.square(arr)))) or 1e-9
+    if global_rms is None:
+        global_rms = float(np.sqrt(np.mean(np.square(arr)))) or 1e-9
+    else:
+        global_rms = float(global_rms) or 1e-9
     return {
         "salience": round(harmonic_score, 4),
         "rms": round(rms / global_rms, 4),
@@ -439,6 +488,28 @@ def note_evidence(x, sr: int, start_s: float, pitch: int) -> dict:
 # ---------------------------------------------------------------------------
 # transcription
 # ---------------------------------------------------------------------------
+def _onset_fundamental_strength(x: np.ndarray, rate: int, start: int,
+                                pitch: int, window: int = 1024) -> float:
+    """Magnitude of a pitch's fundamental near an onset (short Hann FFT)."""
+    if x is None or len(x) == 0 or start < 0 or start >= len(x):
+        return 0.0
+    seg = np.asarray(x[start:start + window], dtype=np.float32)
+    if seg.size < window:
+        seg = np.pad(seg, (0, window - seg.size))
+    if not np.any(seg):
+        return 0.0
+    spec = np.abs(np.fft.rfft(seg * np.hanning(window).astype(np.float32),
+                              n=8192))
+    f0 = 440.0 * (2.0 ** ((float(pitch) - 69.0) / 12.0))
+    df = float(rate) / 8192.0
+    center = int(round(f0 / df))
+    lo = max(1, center - 1)
+    hi = min(len(spec), center + 2)
+    if hi <= lo:
+        return 0.0
+    return float(spec[lo:hi].max() / max(1, seg.size))
+
+
 def transcribe_notes(
     source,
     *,
@@ -454,6 +525,8 @@ def transcribe_notes(
     extra_candidate_conf: float = 0.42,
     skip_octave_candidates: bool = False,
     max_notes_per_onset: int = 2,
+    min_candidate_fundamental_rise: float = 0.0,
+    min_candidate_fundamental_ratio: float = 0.0,
 ) -> dict:
     """Detect note events (seconds) using onset + 4096-point harmonic comb."""
     rate = int(sr)
@@ -482,6 +555,8 @@ def transcribe_notes(
             return {"notes": [], "duration": actual_duration, "onsets": [], "sampleRate": rate,
                     "bpm": bpm_value, "instrument": instrument}
     notes: list[dict] = []
+    min_rise = max(0.0, float(min_candidate_fundamental_rise or 0.0))
+    min_ratio = max(0.0, float(min_candidate_fundamental_ratio or 0.0))
     starts = [max(0, int(round((t + 0.012) * rate))) for t in onset_times]
     candidates_batch = _pitch_candidates_batch(
         arr, rate, starts, fmin_midi=fmin_midi, fmax_midi=fmax_midi, top_k=top_k,
@@ -496,6 +571,7 @@ def transcribe_notes(
         flux_value = float(flux[frame] if 0 <= frame < len(flux) else 0.5)
         velocity = float(np.clip(0.45 + 0.5 * flux_value, 0.3, 0.98))
         accepted_pitches: list[int] = []
+        top_post = None
         for rank, (pitch, confidence) in enumerate(candidates):
             if len(accepted_pitches) >= max(1, int(max_notes_per_onset)):
                 break
@@ -504,6 +580,23 @@ def transcribe_notes(
             if rank > 0 and skip_octave_candidates and any(
                     abs(int(pitch) - int(prev)) % 12 == 0 for prev in accepted_pitches):
                 continue
+            if rank > 0 and (min_rise > 0.0 or min_ratio > 0.0):
+                # Reject harmonic/fifth ghosts and ringing tails of the
+                # previous note: a secondary chord tone must have its own
+                # fundamental attack at this onset and be reasonably loud
+                # relative to the primary note.
+                s0 = starts[i]
+                post = _onset_fundamental_strength(arr, rate, s0, int(pitch))
+                pre = _onset_fundamental_strength(
+                    arr, rate, max(0, s0 - 1024), int(pitch))
+                if top_post is None:
+                    top_post = _onset_fundamental_strength(
+                        arr, rate, s0, int(candidates[0][0]))
+                rise = post / (pre + 1e-9)
+                ratio = post / (top_post + 1e-9)
+                if (min_rise > 0.0 and rise < min_rise) or (
+                        min_ratio > 0.0 and ratio < min_ratio):
+                    continue
             accepted_pitches.append(int(pitch))
             row = {
                 "pitch": int(pitch),
@@ -585,6 +678,7 @@ def transcribe_stem(
     if inst not in ("guitar", "bass", "piano", "electronic"):
         raise ValueError(
             f"instrument must be guitar|bass|piano|electronic, got {instrument!r}")
+    min_fund_rise, min_fund_ratio = 0.0, 0.0
     if inst == "bass":
         fmin, fmax, tuning = 28, 60, BASS_TUNING
         # Monophonic bass line: strongest comb candidate only, with a weak
@@ -594,8 +688,10 @@ def transcribe_stem(
         fmin, fmax, tuning = 40, 88, GUITAR_TUNING
         # Calibrated on guitar stems: reject weak onsets, reject octave ghosts
         # of an already-accepted pitch, accept a second distinct chord tone only
-        # when its comb confidence is high.
+        # when its comb confidence is high AND its fundamental has its own
+        # attack (rejects perfect-fifth harmonic ghosts and ringing tails).
         top_k, extra_conf, min_flux, skip_oct = 4, 0.80, 0.20, True
+        min_fund_rise, min_fund_ratio = 1.25, 0.25
     elif inst == "electronic":
         fmin, fmax, tuning = 28, 96, None
         top_k, extra_conf, min_flux, skip_oct = 2, 0.42, 0.0, False
@@ -607,6 +703,8 @@ def transcribe_stem(
         fmin_midi=fmin, fmax_midi=fmax, top_k=top_k, instrument=inst,
         min_onset_flux=min_flux, extra_candidate_conf=extra_conf,
         skip_octave_candidates=skip_oct, max_notes_per_onset=2,
+        min_candidate_fundamental_rise=min_fund_rise,
+        min_candidate_fundamental_ratio=min_fund_ratio,
     )
     rows = []
     for note in result["notes"]:

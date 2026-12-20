@@ -555,11 +555,17 @@ def create_app(
             "(music_model_dir + base_model_dir)"
         )
 
-    async def _do_music_transcribe(audio_path: str, out_dir: Path):
+    async def _do_music_transcribe(audio_path: str, out_dir: Path,
+                                   audio_source=None):
         from veloxvoice.models.sheetsage.v2 import api as sheetsage_api
 
+        # Keep audio I/O preparation off the event loop; pass the shared
+        # 24 kHz view as PCM to the unchanged SheetSage2 API.
+        target = audio_path
+        if audio_source is not None:
+            target = await asyncio.to_thread(audio_source.torch_mono, 24000)
         return await asyncio.to_thread(
-            sheetsage_api.transcribe, model_music, audio_path,
+            sheetsage_api.transcribe, model_music, target,
             output_dir=str(out_dir), serving=True)
 
     @app.on_event("startup")
@@ -945,6 +951,15 @@ def create_app(
         except Exception:
             return {}
 
+    _STUDIO_MIDI_NAMES = {
+        "studio_mix": "studio_mix.mid",
+        "studio_piano": "studio_piano.mid",
+        "studio_guitar": "studio_guitar.mid",
+        "studio_bass": "studio_bass.mid",
+        "studio_drums": "studio_drums.mid",
+        "studio_vocal": "studio_vocal.mid",
+        "studio_electronic": "studio_electronic.mid",
+    }
     _STAFF_ABC_NAMES = {
         "a": "piano_A_staff.abc",
         "b": "piano_B_staff.abc",
@@ -1240,6 +1255,12 @@ def create_app(
             raise HTTPException(400, f"engine must be one of {', '.join(allowed)}")
 
         from veloxvoice.audio.music import studio_engine
+
+        # The simple SheetSage/guitar music routes keep the mainline loader
+        # path.  Only the demo Studio/Piano-ByteDance cascades need the lazy
+        # single-decode source shared across their downstream models.
+        audio_source = (studio_engine.AudioSource(audio_path)
+                        if engine in ("studio", "piano_bytedance") else None)
         from veloxvoice.audio.music.piano_engine import (
             build_sheet_staff, run_bundle, session_duration, transcribe_a)
 
@@ -1254,8 +1275,10 @@ def create_app(
             # Requirement: ByteDance piano CRNN runs FIRST; comparison against
             # SheetSage + code evidence happens afterwards.
             try:
+                piano_pcm = await asyncio.to_thread(audio_source.mono, 16000)
                 bytedance_notes = await asyncio.to_thread(
-                    transcribe_a, str(audio_path))
+                    transcribe_a, str(audio_path), audio=piano_pcm,
+                    sample_rate=16000)
             except Exception as exc:  # noqa: BLE001
                 raise HTTPException(
                     500, f"ByteDance piano transcription failed: {type(exc).__name__}: {exc}")
@@ -1266,7 +1289,8 @@ def create_app(
             print(f"[music-timing] model: cached "
                   f"({(time.monotonic() - _t0) * 1000:.0f}ms)")
         else:
-            result = await _do_music_transcribe(str(audio_path), music_dir)
+            result = await _do_music_transcribe(
+                str(audio_path), music_dir, audio_source=audio_source)
         _t1 = time.monotonic()
         print(f"[music-timing] model: {(_t1-_t0)*1000:.0f}ms")
 
@@ -1286,7 +1310,8 @@ def create_app(
             _ta = time.monotonic()
             pbd_result = await asyncio.to_thread(
                 studio_engine.finish_piano_bytedance,
-                music_dir, bytedance_notes, audio_path=str(audio_path))
+                music_dir, bytedance_notes, audio_path=str(audio_path),
+                audio_source=audio_source)
             _tb = time.monotonic()
             print(f"[music-timing] piano_bytedance validate: {(_tb-_ta)*1000:.0f}ms")
             staff_mode = "piano_bytedance"
@@ -1300,7 +1325,8 @@ def create_app(
             _ta = time.monotonic()
             guitar_result = await asyncio.to_thread(
                 studio_engine.build_guitar_bundle,
-                music_dir, str(audio_path), run_stems=False)
+                music_dir, str(audio_path), run_stems=False,
+                audio_source=audio_source)
             _tb = time.monotonic()
             print(f"[music-timing] guitar engine: {(_tb-_ta)*1000:.0f}ms")
             staff_mode = "guitar"
@@ -1312,7 +1338,8 @@ def create_app(
             _ta = time.monotonic()
             studio_result = await asyncio.to_thread(
                 studio_engine.build_studio_bundle,
-                music_dir, str(audio_path), run_stems=True)
+                music_dir, str(audio_path), run_stems=True,
+                audio_source=audio_source)
             _tb = time.monotonic()
             print(f"[music-timing] studio engine: {(_tb-_ta)*1000:.0f}ms")
             staff_mode = "studio"
@@ -1370,6 +1397,11 @@ def create_app(
                 "vocal": _base + "/melody_vocal.mid",
                 "instrumental": _base + "/melody_instrumental.mid",
                 "chords": _base + "/chords.mid",
+                **{
+                    key: _base + "/" + name
+                    for key, name in _STUDIO_MIDI_NAMES.items()
+                    if (music_dir / name).is_file()
+                },
             },
             "piano_wav": _base + "/piano/mix",
             "piano_wavs": {
@@ -1468,6 +1500,12 @@ def create_app(
         music_dir = _music_output_dir / session
         if not music_dir.exists():
             raise HTTPException(404, f"Session {session} not found")
+        if (music_dir / "studio_tracks.json").is_file():
+            from veloxvoice.audio.music import studio_midi
+            try:
+                await asyncio.to_thread(studio_midi.ensure_studio_midis, music_dir)
+            except Exception:
+                pass
         audio_files = _original_audio_files(music_dir)
         if not audio_files:
             raise HTTPException(404, "No audio file in session")
@@ -1487,6 +1525,9 @@ def create_app(
                            ("chords", "chords.mid")):
             if (music_dir / name).exists():
                 midi[part] = f"{base}/{name}"
+        for key, name in _STUDIO_MIDI_NAMES.items():
+            if (music_dir / name).exists():
+                midi[key] = f"{base}/{name}"
         piano = {}
         for part in ("mix", "vocal", "instrumental"):
             if (music_dir / f"piano_{part}.wav").exists():
@@ -2109,6 +2150,16 @@ def create_app(
                             drums_path.read_text(encoding="utf-8"))
                     except Exception:
                         drums_payload = None
+                if drums_payload is not None:
+                    # Do not expose host absolute paths in the staff payload.
+                    raw_stems = drums_payload.get("stems")
+                    if isinstance(raw_stems, dict):
+                        drums_payload["stems"] = {
+                            lane: ({"name": info.get("name"),
+                                    "peak": info.get("peak")}
+                                   if isinstance(info, dict) else info)
+                            for lane, info in raw_stems.items()
+                        }
                 tracks_path = music_dir / "studio_tracks.json"
                 tracks = {}
                 if tracks_path.exists():

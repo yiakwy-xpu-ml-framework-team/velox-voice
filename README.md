@@ -17,7 +17,7 @@ This repository is porting our "Flash Float JIT Kernels" into audio tasks. Besid
 
 - Sep 10 2026, [🔥 Transcribing 1-hour candonese audio within few seconds on DGX Spark , RTF 0.001 (x1000 acceleration) 🚀 with almost good Condonese Recoginition 🎯!](#Transcribing-1-hrs-audio-in-seconds-on-dgx-spark)
 
-- Oct 16 2026, [📣 update rescore algorithm, prefix beam serach is 3999x faster 💥](https://github.com/yiakwy-xpu-ml-framework-team/velox-voice/pull/13), with 13.2% Corpus CER for AISHELL-4 and updated [accuracy coverage](https://github.com/yiakwy-xpu-ml-framework-team/velox-voice/blob/main/benchmark/accuracy/accuracy.md)
+- Oct 16 2026, [📣 update rescore algorithm, prefix beam serach is 3999x faster 💥](https://github.com/yiakwy-xpu-ml-framework-team/velox-voice/pull/13), with 13.2% Corpus CER for AISHELL-4 and updated [accuracy coverage](https://github.com/yiakwy-xpu-ml-framework-team/velox-voice/blob/main/benchmark/accuracy/asr/accuracy.md)
 
 - Nov 27 2026, [🎹 land our new ASR, i.e. Audio Symbol Recognition with CUDA backend; RTF 0.01 achieved in DGX Spark for 1600 steps, RTF 0.001 in Hopper](https://github.com/yiakwy-xpu-ml-framework-team/velox-voice/pull/21)
 
@@ -363,7 +363,7 @@ VENV_PY=/path/to/venv/bin/python bash scripts/run_music_server.sh  # runs check 
 | Cantonese (cantonese_daily)          | 23.26 | 23.26 | 23.26 |
 
 <picture>
-  <img alt="velox-voice-conformer-accuracy" src="benchmark/accuracy/accuracy_benchmark.png">
+  <img alt="velox-voice-conformer-accuracy" src="benchmark/accuracy/asr/accuracy_benchmark.png">
 </picture>
 
 We follow the [VibeVoice](https://github.com/microsoft/VibeVoice) project to produce the benchmark.

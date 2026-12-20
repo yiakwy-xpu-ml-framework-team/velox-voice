@@ -22,10 +22,13 @@ import re
 import threading
 from pathlib import Path
 
-import librosa
+from fractions import Fraction
+
 import mir_eval.chord
 import numpy as np
 import soundfile as sf
+
+from .harmonic_comb import decode_mono, resample_pcm
 
 SR = 48000
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -182,7 +185,10 @@ def session_duration(session_dir: Path, default: float = 60.0) -> float:
     try:
         audio = next(p for p in session_dir.iterdir()
                      if is_original_audio(p))
-        value = float(librosa.get_duration(path=str(audio)))
+        try:
+            value = float(sf.info(str(audio)).duration)
+        except Exception:
+            value = len(decode_mono(audio, 16000)) / 16000.0
         if value > 0:
             return value
     except Exception:
@@ -463,10 +469,16 @@ def _samples():
 @functools.lru_cache(maxsize=256)
 def _shifted(sample_m: int, target: int):
     path = next(p for m, p in _samples() if m == sample_m)
-    y, _ = librosa.load(path, sr=SR, mono=True)
+    y = decode_mono(path, SR)
     ratio = 2.0 ** ((target - sample_m) / 12.0)
     if abs(ratio - 1.0) > 1e-4:
-        y = librosa.resample(y, orig_sr=SR, target_sr=SR / ratio)
+        from scipy.signal import resample_poly
+
+        orig_len = len(y)
+        frac = Fraction(ratio).limit_denominator(2000)
+        y = resample_poly(y, frac.numerator, frac.denominator)
+        expected = max(1, int(round(orig_len * ratio)))
+        y = np.asarray(y[:expected], dtype=np.float32)
     return y.astype(np.float32)
 
 
@@ -540,18 +552,28 @@ def _bytedance_model():
     return _BYTEDANCE_MODEL
 
 
-def transcribe_a(audio_path: str, *, batch_size: int | None = None):
+def transcribe_a(audio_path: str, *, batch_size: int | None = None,
+                 audio: np.ndarray | None = None, sample_rate: int = 16000):
     """ByteDance high-resolution polyphonic piano transcription.
 
     Model is cached across calls and 10 s segments run batched (default 16)
     instead of one-by-one, which cuts a 4-minute piano stem from ~20 s to
     ~5-6 s on the GB10 while keeping identical post-processing thresholds.
+    ``audio`` may supply an already-decoded mono waveform at ``sample_rate``
+    to avoid re-reading a stem that the caller already holds in memory.
     """
     import torch
     from piano_transcription_inference.pytorch_utils import forward
     from piano_transcription_inference.utilities import RegressionPostProcessor
 
-    audio, _ = librosa.load(audio_path, sr=16000, mono=True)
+    if audio is not None:
+        audio = np.asarray(audio, dtype=np.float32)
+        if audio.ndim == 2:
+            audio = audio.mean(axis=0)
+        if int(sample_rate) != 16000:
+            audio = resample_pcm(audio, int(sample_rate), 16000)
+    else:
+        audio = decode_mono(audio_path, 16000)
     audio = np.asarray(audio, dtype=np.float32)
     with _BYTEDANCE_LOCK:
         transcription = _bytedance_model()
@@ -925,23 +947,110 @@ def build_sheet_staff(session_dir: Path) -> dict:
 # ---------------------------------------------------------------------------
 # metrics
 # ---------------------------------------------------------------------------
-def _chroma(path):
-    y, _ = librosa.load(str(path), sr=22050, mono=True)
-    c = librosa.feature.chroma_cqt(y=y, sr=22050, hop_length=512)
-    return c / (np.linalg.norm(c, axis=0, keepdims=True) + 1e-9)
+def _stft_chroma(y, sr: int = 22050, *, hop_length: int = 512, n_fft: int = 2048):
+    """Lightweight STFT-based 12-bin chroma (standalone DSP implementation)."""
+    from scipy.signal import stft
+
+    y = np.asarray(y, dtype=np.float32).reshape(-1)
+    if y.size == 0:
+        return np.zeros((12, 1), dtype=np.float32)
+    freqs, _times, spec = stft(
+        y, fs=sr, window="hann", nperseg=n_fft,
+        noverlap=max(0, n_fft - hop_length), boundary=None, padded=False,
+    )
+    mag = np.abs(spec).astype(np.float32)
+    chroma = np.zeros((12, mag.shape[1]), dtype=np.float32)
+    valid = (freqs >= 55.0) & (freqs <= 5000.0)
+    if np.any(valid):
+        midi = 69.0 + 12.0 * np.log2(np.maximum(freqs[valid], 1e-6) / 440.0)
+        nearest = np.rint(midi).astype(int)
+        pc = np.mod(nearest, 12)
+        # Give spectral bins near the equal-tempered pitch centre more weight.
+        weight = np.exp(-0.5 * ((midi - nearest) / 0.35) ** 2)
+        bins = mag[valid] * weight[:, None]
+        for cls in range(12):
+            rows = pc == cls
+            if np.any(rows):
+                chroma[cls] = bins[rows].sum(axis=0)
+    return chroma / (np.linalg.norm(chroma, axis=0, keepdims=True) + 1e-9)
+
+
+def _chroma(path, *, max_frames: int = 1200):
+    y = decode_mono(path, 22050)
+    c = _stft_chroma(y, 22050)
+    if c.shape[1] > max_frames:
+        idx = np.linspace(0, c.shape[1] - 1, max_frames).astype(int)
+        c = c[:, idx]
+    return c
+
+
+def _subsequence_dtw_cost(query, reference):
+    """Return (mean cost, warp length) for query as a subsequence of reference.
+
+    ``query``/``reference`` are chroma matrices of shape ``(12, frames)``.
+    ``D[0, :] = 0`` lets the query start at any reference frame; the path
+    must consume the entire query and may end anywhere in the reference.
+    """
+    query_t = np.asarray(query, dtype=np.float32).T  # [query_frames, 12]
+    ref_t = np.asarray(reference, dtype=np.float32).T  # [ref_frames, 12]
+    m, n = query_t.shape[0], ref_t.shape[0]
+    if m == 0 or n == 0:
+        return None, 0
+    # Cosine distance (both chroma matrices are column-normalised).
+    cost = 1.0 - np.clip(query_t @ ref_t.T, -1.0, 1.0)
+    # Keep memory bounded for very long tracks by coarsening both sides.
+    max_frames = 900
+    if m > max_frames or n > max_frames:
+        qi = np.linspace(0, m - 1, min(m, max_frames)).astype(int)
+        ri = np.linspace(0, n - 1, min(n, max_frames)).astype(int)
+        query_t, ref_t = query_t[qi], ref_t[ri]
+        m, n = query_t.shape[0], ref_t.shape[0]
+        cost = 1.0 - np.clip(query_t @ ref_t.T, -1.0, 1.0)
+    inf = np.float32(np.finfo(np.float32).max / 4.0)
+    dp = np.full((m + 1, n + 1), inf, dtype=np.float32)
+    dp[0, :] = 0.0  # free starting position in the reference
+    back = np.zeros((m + 1, n + 1), dtype=np.int8)
+    for i in range(1, m + 1):
+        row = cost[i - 1]
+        for j in range(1, n + 1):
+            a = dp[i - 1, j - 1]  # diagonal (normal)
+            b = dp[i - 1, j]      # query advance, hold reference
+            c = dp[i, j - 1]      # reference advance, hold query
+            if a <= b and a <= c:
+                dp[i, j] = a + row[j - 1]
+                back[i, j] = 0
+            elif b <= c:
+                dp[i, j] = b + row[j - 1]
+                back[i, j] = 1
+            else:
+                dp[i, j] = c + row[j - 1]
+                back[i, j] = 2
+    end_col = int(np.argmin(dp[m, 1:])) + 1
+    total = float(dp[m, end_col])
+    steps = 0
+    i, j = m, end_col
+    while i > 0 and j > 0:
+        move = int(back[i, j])
+        if move == 0:
+            i -= 1
+            j -= 1
+        elif move == 1:
+            i -= 1
+        else:
+            j -= 1
+        steps += 1
+    return total, max(1, steps)
 
 
 def _metrics(original, a_audio, b_audio):
-    from librosa.sequence import dtw
     co = _chroma(original)
     out = {}
     for key, path in (("A", a_audio), ("B", b_audio)):
         c = _chroma(path)
-        D, wp = dtw(co, c, subseq=True, metric="cosine")
-        end = int(np.argmin(D[-1]))
+        total, steps = _subsequence_dtw_cost(co, c)
         h1, h2 = co.mean(axis=1), c.mean(axis=1)
         out[key] = {
-            "chroma_dtw": round(float(D[-1, end] / len(wp)), 4),
+            "chroma_dtw": round(float(total / steps), 4) if total is not None else None,
             "chroma_hist": round(float(np.dot(h1, h2) /
                 (np.linalg.norm(h1) * np.linalg.norm(h2) + 1e-9)), 4),
         }

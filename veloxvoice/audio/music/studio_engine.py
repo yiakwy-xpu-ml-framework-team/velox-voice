@@ -29,12 +29,14 @@ import json
 import math
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import numpy as np
 
 from . import harmonic_comb as hc
 from . import piano_engine as pe
+from . import studio_midi
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
@@ -49,6 +51,7 @@ DRUM_LABELS = {
 DRUM_MIDI = {"kick": 36, "snare": 38, "closed_hat": 42, "open_hat": 46, "crash": 49}
 STUDIO_KIT_NAME = "Velox Studio Drum Kit"
 DRUM_KIT_VERSION = 1
+DRUM_EVENT_DURATION = 0.05
 
 # Our own original 5-line percussion layout (diatonic steps relative to the
 # middle staff line): crash sits highest, hats above the staff, snare in the
@@ -132,7 +135,7 @@ def _drum_event(lane: str, time_s: float, velocity: float = 0.8,
         "midi": midi,
         "time": round(t, 4),
         "start": round(t, 4),
-        "duration": 0.25,
+        "duration": DRUM_EVENT_DURATION,
         "velocity": round(max(0.05, min(1.0, float(velocity))), 3),
         "source": source,
         "position": key["step"],
@@ -594,10 +597,180 @@ def _load_drum_module():
     return _load_tool_module("drum_model.py", "velox_drum_model")
 
 
+def _load_basic_pitch_module():
+    return _load_tool_module("basic_pitch_model.py", "velox_basic_pitch_model")
+
+
+def _basic_pitch_stem_notes(stem_arrays, instrument: str, *, max_notes: int = 4000) -> list[dict]:
+    """Run the Basic Pitch ONNX backend on one active stem (empty on failure)."""
+    arr = (stem_arrays or {}).get(instrument)
+    if arr is None or not _stem_active(arr):
+        return []
+    try:
+        module = _load_basic_pitch_module()
+        if not module.available():
+            return []
+        rows = module.transcribe(
+            arr, sr=22050, instrument=instrument, max_notes=max_notes,
+        )
+        return list(rows or [])
+    except Exception:
+        return []
+
+
+_BASIC_PITCH_POOL: ThreadPoolExecutor | None = None
+
+
+def _basic_pitch_pool() -> ThreadPoolExecutor:
+    """Persistent worker pool so thread-local ONNX sessions are reused."""
+    global _BASIC_PITCH_POOL
+    if _BASIC_PITCH_POOL is None:
+        _BASIC_PITCH_POOL = ThreadPoolExecutor(
+            max_workers=3, thread_name_prefix="velox-basic-pitch")
+    return _BASIC_PITCH_POOL
+
+
+def _run_basic_pitch_lanes(stem_arrays, *, lanes=("piano", "guitar", "bass")):
+    """Transcribe active pitched stems in parallel with Basic Pitch."""
+    out: dict[str, list[dict]] = {lane: [] for lane in lanes}
+    timings: dict[str, float] = {lane: 0.0 for lane in lanes}
+    try:
+        module = _load_basic_pitch_module()
+        if not module.available():
+            return out, timings
+    except Exception:
+        return out, timings
+    tasks = {
+        lane: stem_arrays.get(lane)
+        for lane in lanes
+        if stem_arrays.get(lane) is not None and _stem_active(stem_arrays.get(lane))
+    }
+    if not tasks:
+        return out, timings
+
+    def _run(lane: str, arr):
+        started = time.monotonic()
+        try:
+            rows = module.transcribe(
+                arr, sr=22050, instrument=lane,
+                max_notes=4000,
+            ) or []
+        except Exception:
+            rows = []
+        return lane, list(rows), round(time.monotonic() - started, 3)
+
+    pool = _basic_pitch_pool()
+    futures = [pool.submit(_run, lane, arr) for lane, arr in tasks.items()]
+    for future in as_completed(futures):
+        try:
+            lane, rows, elapsed = future.result()
+        except Exception:
+            continue
+        out[lane] = rows
+        timings[lane] = elapsed
+    return out, timings
+
+
 def _resolve_studio_device(device: str | None) -> str:
     from veloxvoice.runtime.device import resolve_torch_device
 
     return resolve_torch_device(device, allow_mps=False)
+
+
+class AudioSource:
+    """Lazy single-decode audio cache for the demo Studio request.
+
+    Decodes the uploaded container once into native PCM and serves cached
+    mono/stereo views at each model's sample rate (24k SheetSage2, 44.1k
+    stereo Demucs, 22.05k/16k recognition lanes).
+    """
+
+    def __init__(self, source):
+        self.source = source
+        self._native = None
+        self._sr = None
+        self._channels = None
+        self._views = {}
+        self.decode_calls = 0
+
+    def _ensure_native(self):
+        if self._native is not None:
+            return
+        import os
+        import subprocess
+        import tempfile
+
+        source = self.source
+        tmp = None
+        try:
+            if not isinstance(source, (str, Path)):
+                data = source.read() if hasattr(source, "read") else bytes(source)
+                fd, name = tempfile.mkstemp(prefix="velox_audio_", suffix=".bin")
+                os.close(fd)
+                tmp = Path(name)
+                tmp.write_bytes(data if isinstance(data, bytes) else data.encode())
+                source = tmp
+            proc = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "a:0",
+                 "-show_entries", "stream=sample_rate,channels", "-of", "json",
+                 str(source)],
+                stdout=subprocess.PIPE, check=True, timeout=60)
+            stream = json.loads(proc.stdout)["streams"][0]
+            sr, channels = int(stream["sample_rate"]), int(stream["channels"])
+            raw = subprocess.run(
+                ["ffmpeg", "-v", "error", "-i", str(source), "-vn",
+                 "-f", "f32le", "-"],
+                stdout=subprocess.PIPE, check=True, timeout=600).stdout
+            pcm = np.frombuffer(raw, dtype="<f4").reshape(-1, channels).copy()
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
+        self._native, self._sr, self._channels = pcm, sr, channels
+        self.decode_calls += 1
+
+    def _view(self, sr: int, channels: int) -> np.ndarray:
+        key = (int(sr), int(channels))
+        if key in self._views:
+            return self._views[key]
+        self._ensure_native()
+        if self._sr == sr and self._channels == channels:
+            out = self._native.T.copy() if channels == 2 else self._native[:, 0].copy()
+        elif self._channels == 1 and channels == 2:
+            mono = self._view(sr, 1)
+            out = np.stack([mono, mono], axis=0)
+        else:
+            import subprocess
+
+            cmd = [
+                "ffmpeg", "-v", "error", "-f", "f32le",
+                "-ar", str(self._sr), "-ac", str(self._channels),
+                "-i", "pipe:0", "-vn", "-ac", str(channels),
+                "-ar", str(int(sr)), "-f", "f32le", "-",
+            ]
+            raw = subprocess.run(
+                cmd, input=np.ascontiguousarray(self._native, dtype="<f4").tobytes(),
+                stdout=subprocess.PIPE, check=True, timeout=600).stdout
+            arr = np.frombuffer(raw, dtype="<f4").copy()
+            out = (arr if channels == 1 else
+                   arr[: (arr.size // channels) * channels].reshape(-1, channels).T)
+        self._views[key] = out
+        return out
+
+    def mono(self, sr: int = 24000) -> np.ndarray:
+        return self._view(sr, 1)
+
+    def stereo(self, sr: int = 44100) -> np.ndarray:
+        return self._view(sr, 2)
+
+    def torch_mono(self, sr: int = 24000):
+        import torch
+
+        return torch.from_numpy(self.mono(sr).copy())
+
+    def torch_stereo(self, sr: int = 44100):
+        import torch
+
+        return torch.from_numpy(self.stereo(sr).copy())
 
 
 def ensure_stems(
@@ -607,15 +780,19 @@ def ensure_stems(
     model: str = "htdemucs_6s",
     force: bool = False,
     device: str = "auto",
+    audio_source=None,
 ) -> tuple[dict[str, Path], dict, str | None]:
     if not audio_path or not Path(audio_path).is_file():
         return {}, {}, f"audio file missing: {audio_path}"
     try:
         module = _load_separate_module()
-        result = module.separate_stems(
-            str(audio_path), str(session_dir),
-            device=_resolve_studio_device(device), model=model, force=force,
-        )
+        kwargs = {
+            "device": _resolve_studio_device(device), "model": model,
+            "force": force,
+        }
+        if audio_source is not None:
+            kwargs["audio_source"] = audio_source
+        result = module.separate_stems(str(audio_path), str(session_dir), **kwargs)
         stems = {name: Path(path) for name, path in (result.get("stems") or {}).items()}
         meta = {
             "model": result.get("model") or model,
@@ -731,7 +908,7 @@ def _classify_hat_lanes_from_model(
 
 
 def transcribe_drum_stem(
-    drum_path: Path | str,
+    drum_path: Path | str | np.ndarray,
     *,
     out_dir: Path | str | None = None,
     prefix: str = "studio_drum",
@@ -740,11 +917,18 @@ def transcribe_drum_stem(
     sr: int = 22050,
     method: str = "auto",
 ) -> dict:
-    """Transcribe a separated drum stem into our studio 5-lane events + WAVs."""
-    source = hc.validate_audio_path(drum_path)
+    """Transcribe a separated drum stem into our studio 5-lane events + WAVs.
+
+    ``drum_path`` may be a path or an already-decoded mono waveform at ``sr``;
+    the Studio cascade passes the cached stem array to avoid a second read.
+    """
     bpm_value = hc.validate_bpm(bpm)
     dur_value = hc.validate_duration(duration)
-    x = hc.decode_audio(source, sr)
+    if isinstance(drum_path, (str, Path)):
+        source = hc.validate_audio_path(drum_path)
+        x = hc.decode_audio(source, sr)
+    else:
+        x, sr = hc.validate_signal(drum_path, sr)
     duration = float(dur_value or (len(x) / float(sr)))
     if float(np.sqrt(np.mean(np.square(x)))) < 1e-4:
         return {
@@ -908,9 +1092,15 @@ def transcribe_drum_stem(
 # stem classification / transcription helpers
 # ---------------------------------------------------------------------------
 def _load_stem_arrays(stems: dict[str, Path] | None, sr: int = 22050) -> dict[str, np.ndarray]:
+    """Decode each used stem once into 22.05 kHz mono arrays.
+
+    ``vocals`` is deliberately skipped (the vocal lane comes from SheetSage2
+    playback), and downstream stages reuse these arrays instead of reopening
+    the WAV paths.
+    """
     out: dict[str, np.ndarray] = {}
     for name, path in (stems or {}).items():
-        if name not in ("piano", "guitar", "bass", "drums", "other", "vocals"):
+        if name not in ("piano", "guitar", "bass", "drums", "other"):
             continue
         try:
             out[name] = hc.decode_audio(path, sr)
@@ -951,6 +1141,8 @@ def classify_melody_notes(
     guitar_ok = _stem_active(guitar)
     piano_rms = float(np.sqrt(np.mean(np.square(piano)))) if piano_ok else 0.0
     guitar_rms = float(np.sqrt(np.mean(np.square(guitar)))) if guitar_ok else 0.0
+    piano_g = max(1e-9, piano_rms)
+    guitar_g = max(1e-9, guitar_rms)
     piano_notes, guitar_notes, details = [], [], []
     for raw in notes:
         note = pe.normalize_note(raw)
@@ -965,8 +1157,10 @@ def classify_melody_notes(
             end = max(start + 0.08, min(start + 1.0, float(note["end"])))
             p_rms = _window_rms(piano, sr, start, end) / max(1e-9, piano_rms)
             g_rms = _window_rms(guitar, sr, start, end) / max(1e-9, guitar_rms)
-            p_sal = hc.note_evidence(piano, sr, start, note["pitch"])["salience"]
-            g_sal = hc.note_evidence(guitar, sr, start, note["pitch"])["salience"]
+            p_sal = hc.note_evidence(
+                piano, sr, start, note["pitch"], global_rms=piano_g)["salience"]
+            g_sal = hc.note_evidence(
+                guitar, sr, start, note["pitch"], global_rms=guitar_g)["salience"]
             p_score = 0.55 * p_rms + 0.45 * p_sal
             g_score = 0.55 * g_rms + 0.45 * g_sal
             total = p_score + g_score
@@ -1008,6 +1202,36 @@ def classify_melody_notes(
         "details": details[:200],
     }
     return piano_notes, guitar_notes, report
+
+
+def recognize_guitar_raw_notes(
+    stem_arrays: dict[str, np.ndarray] | None,
+    guitar_ins: list[dict],
+    *,
+    bpm: float | None = None,
+    duration: float | None = None,
+    max_notes: int = 1500,
+    basic_pitch_notes: list[dict] | None = None,
+) -> list[dict]:
+    """Production raw guitar recognition (Basic Pitch primary, comb fallback)."""
+    notes = list(basic_pitch_notes or [])
+    if not notes:
+        notes = _basic_pitch_stem_notes(stem_arrays, "guitar", max_notes=max_notes)
+    if notes:
+        return _dedupe_notes(notes, onset_tol=0.04, max_notes=max_notes)
+    guitar_stem_notes: list[dict] = []
+    arr = (stem_arrays or {}).get("guitar")
+    if arr is not None and _stem_active(arr):
+        try:
+            guitar_stem_notes = hc.transcribe_stem(
+                arr, instrument="guitar", bpm=bpm, duration=duration,
+                max_onsets=1200, max_notes=1200,
+            )
+        except Exception:
+            guitar_stem_notes = []
+    return assemble_guitar_raw_notes(
+        guitar_ins, guitar_stem_notes, stem_arrays, max_notes=max_notes,
+    )
 
 
 def _dedupe_notes(rows: list[dict], *, onset_tol: float = 0.04, max_notes: int = 900) -> list[dict]:
@@ -1577,6 +1801,7 @@ def build_studio_bundle(
     stems_model: str = "htdemucs_6s",
     device: str = "auto",
     stem_paths: dict[str, Path] | None = None,
+    audio_source=None,
 ) -> dict:
     """Build the full studio bundle: RH/Guitar/LH/Bass staff + drums."""
     started = time.monotonic()
@@ -1584,12 +1809,15 @@ def build_studio_bundle(
     audio = Path(audio_path) if audio_path else _session_audio_path(session_dir)
     if not audio.is_file():
         raise ValueError(f"audio file missing: {audio}")
+    if audio_source is None:
+        audio_source = AudioSource(audio)
     stems: dict[str, Path] = dict(stem_paths or {})
     stems_meta: dict = {}
     stems_error: str | None = None
     if not stems and run_stems:
         stems, stems_meta, stems_error = ensure_stems(
             audio, session_dir, model=stems_model, force=force_stems, device=device,
+            audio_source=audio_source,
         )
     stem_arrays = _load_stem_arrays(stems)
     stems_ok = bool(stems) and stems_error is None
@@ -1604,66 +1832,86 @@ def build_studio_bundle(
     piano_ins, guitar_ins, classification = classify_melody_notes(ins, stem_arrays)
     stage_seconds["classification"] = round(time.monotonic() - t_stage, 3)
     bpm = float(context["tempo"])
+    bp_notes, bp_timings = (
+        _run_basic_pitch_lanes(stem_arrays) if stems_ok else ({}, {})
+    )
 
     # RH piano: when stems are available and the piano stem is active, use the
-    # ByteDance polyphonic CRNN (cached model, batched 10 s segments) instead
-    # of the SheetSage lead-sheet melody for recognized piano notes.  Weak
-    # low-velocity notes (raw velocity < 50) are dropped to control false
-    # positives; generated RH accompaniment is kept for the UI only.
+    # Basic Pitch polyphonic model (ONNX, ~200 ms/clip CPU) instead of the
+    # SheetSage lead-sheet melody.  ByteDance CRNN remains as fallback when the
+    # Basic Pitch model is unavailable; generated RH accompaniment stays UI-only.
     piano_bt_notes: list[dict] = []
     piano_stem = stems.get("piano")
     t_stage = time.monotonic()
-    if stems_ok and piano_stem and piano_active:
-        try:
-            for note in pe.transcribe_a(str(piano_stem)):
-                try:
-                    raw_vel = float(note.get("velocity", 0) or 0)
-                except (TypeError, ValueError):
-                    raw_vel = 0.0
-                if raw_vel < 50.0:
-                    continue
-                piano_bt_notes.append({
-                    **note,
-                    "instrument": "piano",
-                    "source": "piano-bytedance",
-                })
-        except Exception:
-            piano_bt_notes = []
-    stage_seconds["piano"] = round(time.monotonic() - t_stage, 3)
-    piano_recognized = piano_bt_notes if piano_bt_notes else piano_ins
+    bp_piano_notes = list(bp_notes.get("piano") or [])
+    if bp_piano_notes:
+        piano_recognized = bp_piano_notes
+        stage_seconds["piano"] = round(float(bp_timings.get("piano") or 0.0), 3)
+    else:
+        if stems_ok and piano_stem and piano_active:
+            try:
+                for note in pe.transcribe_a(
+                    str(piano_stem), audio=stem_arrays.get("piano"),
+                    sample_rate=22050,
+                ):
+                    try:
+                        raw_vel = float(note.get("velocity", 0) or 0)
+                    except (TypeError, ValueError):
+                        raw_vel = 0.0
+                    if raw_vel < 50.0:
+                        continue
+                    piano_bt_notes.append({
+                        **note,
+                        "instrument": "piano",
+                        "source": "piano-bytedance",
+                    })
+            except Exception:
+                piano_bt_notes = []
+        stage_seconds["piano"] = round(time.monotonic() - t_stage, 3)
+        piano_recognized = piano_bt_notes if piano_bt_notes else piano_ins
     piano_rh_raw = sorted(
         [*piano_recognized, *gen_rh],
         key=lambda n: (float(n.get("start", 0)), int(n.get("pitch", 0))),
     )
 
-    # Guitar: recognized guitar melody + generated guitar accompaniment +
-    # raw guitar-stem tracker while the guitar stem is active.
+    # Guitar: Basic Pitch on the separated guitar stem is the primary raw
+    # recognizer; deterministic harmonic-comb + SheetSage-Ins assembly remains
+    # as the fallback when the model is unavailable.
     guitar_stem_notes: list[dict] = []
     guitar_stem = stems.get("guitar")
     t_stage = time.monotonic()
-    if guitar_stem and _stem_active(stem_arrays.get("guitar")):
-        try:
-            guitar_stem_notes = hc.transcribe_stem(
-                stem_arrays["guitar"], instrument="guitar", bpm=bpm,
-                duration=duration, max_onsets=1200, max_notes=1200,
-            )
-        except Exception:
-            guitar_stem_notes = []
+    bp_guitar_notes = list(bp_notes.get("guitar") or [])
     # When separated stems succeeded they are authoritative: do not invent
     # guitar / bass / LH / drum parts for instruments that are silent in the
     # actual recording.  In particular, never layer the generated chord
     # arpeggio onto recognized guitar notes -- it duplicated the LH rhythm and
     # put low bass-register fret numbers into the guitar TAB row.
     if stems_ok:
-        guitar_raw = assemble_guitar_raw_notes(
-            guitar_ins, guitar_stem_notes, stem_arrays, max_notes=1500,
-        )
+        if bp_guitar_notes:
+            guitar_raw = recognize_guitar_raw_notes(
+                stem_arrays, guitar_ins, bpm=bpm, duration=duration,
+                max_notes=4000, basic_pitch_notes=bp_guitar_notes,
+            )
+            stage_seconds["guitar"] = round(float(bp_timings.get("guitar") or 0.0), 3)
+        else:
+            if guitar_stem and _stem_active(stem_arrays.get("guitar")):
+                try:
+                    guitar_stem_notes = hc.transcribe_stem(
+                        stem_arrays["guitar"], instrument="guitar", bpm=bpm,
+                        duration=duration, max_onsets=1200, max_notes=1200,
+                    )
+                except Exception:
+                    guitar_stem_notes = []
+            guitar_raw = assemble_guitar_raw_notes(
+                guitar_ins, guitar_stem_notes, stem_arrays, max_notes=4000,
+            )
+            stage_seconds["guitar"] = round(time.monotonic() - t_stage, 3)
     else:
         guitar_raw = _dedupe_notes(
             [*guitar_ins, *guitar_stem_notes, *gen_guitar],
             max_notes=700,
         )
-    stage_seconds["guitar"] = round(time.monotonic() - t_stage, 3)
+        stage_seconds["guitar"] = round(time.monotonic() - t_stage, 3)
 
     # LH piano: generated LH accompaniment when piano/accompaniment is present.
     if not stems_ok:
@@ -1679,22 +1927,28 @@ def build_studio_bundle(
     bass_source = "generated-chords" if not stems_ok else "bass-stem-silent"
     bass_stem = stems.get("bass")
     t_stage = time.monotonic()
-    if bass_stem and _stem_active(stem_arrays.get("bass")):
-        try:
-            bass_notes = hc.transcribe_stem(
-                stem_arrays["bass"], instrument="bass", bpm=bpm,
-                duration=duration, max_onsets=900, max_notes=1500,
-            )
-            if bass_notes:
-                bass_source = "bass-stem"
-        except Exception:
-            bass_notes = []
-    if not bass_notes and not stems_ok:
-        bass_notes = list(gen_bass)
-        bass_source = "generated-chords"
-    if not bass_notes and stems_ok:
-        bass_source = "bass-stem-silent"
-    stage_seconds["bass"] = round(time.monotonic() - t_stage, 3)
+    bp_bass_notes = list(bp_notes.get("bass") or [])
+    if bp_bass_notes:
+        bass_notes = bp_bass_notes
+        bass_source = "bass-basic-pitch"
+        stage_seconds["bass"] = round(float(bp_timings.get("bass") or 0.0), 3)
+    else:
+        if bass_stem and _stem_active(stem_arrays.get("bass")):
+            try:
+                bass_notes = hc.transcribe_stem(
+                    stem_arrays["bass"], instrument="bass", bpm=bpm,
+                    duration=duration, max_onsets=900, max_notes=1500,
+                )
+                if bass_notes:
+                    bass_source = "bass-stem"
+            except Exception:
+                bass_notes = []
+        if not bass_notes and not stems_ok:
+            bass_notes = list(gen_bass)
+            bass_source = "generated-chords"
+        if not bass_notes and stems_ok:
+            bass_source = "bass-stem-silent"
+        stage_seconds["bass"] = round(time.monotonic() - t_stage, 3)
 
     # Electronic / synth layer: Demucs puts synths, pads and other electric
     # keys in the residual ``other`` stem.  Keep it as a separate named lane
@@ -1723,7 +1977,7 @@ def build_studio_bundle(
     if drum_stem and _stem_active(stem_arrays.get("drums")):
         try:
             drum_result = transcribe_drum_stem(
-                drum_stem, out_dir=session_dir, prefix="studio_drum",
+                stem_arrays["drums"], out_dir=session_dir, prefix="studio_drum",
                 bpm=bpm, duration=duration,
             )
         except Exception:
@@ -1753,22 +2007,29 @@ def build_studio_bundle(
     stage_seconds["drums"] = round(time.monotonic() - t_stage, 3)
 
     t_stage = time.monotonic()
+    guitar_raw_norm = _normalize_lane_notes(
+        guitar_raw, instrument="guitar", tuning=hc.GUITAR_TUNING)
+    guitar_recognized = [
+        row for row in guitar_raw_norm
+        if str(row.get("source") or "").strip().lower() != "generated-chords"
+    ] or guitar_raw_norm
+    guitar_display = clean_guitar_lane(
+        [dict(row) for row in guitar_recognized],
+        stems_available=stems_ok,
+        bar_seconds=float(context["bar_seconds"]),
+        repeat_tol=0.06,
+        octave_tol=0.04,
+        cluster_tol=0.0,
+        max_notes_per_bar=7,
+        min_onset_gap=0.10,
+        max_notes_per_onset=2,
+    )
     lanes_out = {
         "vocal": _normalize_lane_notes(vocal, instrument="vocal"),
         "piano_r": _normalize_lane_notes(piano_rh_raw, instrument="piano"),
         "piano_l": _normalize_lane_notes(lh_notes, instrument="piano"),
-        "guitar": clean_guitar_lane(
-            _normalize_lane_notes(guitar_raw, instrument="guitar",
-                                  tuning=hc.GUITAR_TUNING),
-            stems_available=stems_ok,
-            bar_seconds=float(context["bar_seconds"]),
-            repeat_tol=0.06,
-            octave_tol=0.04,
-            cluster_tol=0.0,
-            max_notes_per_bar=7,
-            min_onset_gap=0.10,
-            max_notes_per_onset=2,
-        ),
+        "guitar": guitar_display,
+        "guitar_raw": guitar_recognized,
         "electronic": _normalize_lane_notes(electronic_notes, instrument="electronic"),
         "bass": _normalize_lane_notes(bass_notes, instrument="bass", tuning=hc.BASS_TUNING),
     }
@@ -1848,6 +2109,12 @@ def build_studio_bundle(
     _write_json(session_dir / "studio_drums.json", drums_out)
     (session_dir / "studio_staff.abc").write_text(abc, encoding="utf-8")
     _write_json(session_dir / "studio_staff_events.json", meta)
+    try:
+        studio_midi.ensure_studio_midis(
+            session_dir, tracks=tracks, lanes=lanes_out, drums=drums_out,
+            force=True)
+    except Exception as exc:  # noqa: BLE001 — MIDI export must not break staff
+        print(f"[studio] MIDI export failed: {type(exc).__name__}: {exc}")
     return {
         "abc": abc,
         "meta": meta,
@@ -1871,6 +2138,7 @@ def build_guitar_bundle(
     audio_path: Path | str | None = None,
     *,
     run_stems: bool = False,
+    audio_source=None,
 ) -> dict:
     """Guitar-focused engine: SheetSage Ins melody -> guitar + chord tab."""
     started = time.monotonic()
@@ -1878,7 +2146,8 @@ def build_guitar_bundle(
     audio = Path(audio_path) if audio_path else _session_audio_path(session_dir)
     stems: dict[str, Path] = {}
     if run_stems:
-        stems, _meta, _err = ensure_stems(audio, session_dir, model="htdemucs_6s")
+        stems, _meta, _err = ensure_stems(
+            audio, session_dir, model="htdemucs_6s", audio_source=audio_source)
     else:
         # Reuse an existing htdemucs_6s cache without paying for separation
         # again; this lets the Guitar engine enrich SheetSage melody with the
@@ -1902,13 +2171,20 @@ def build_guitar_bundle(
         try:
             arr = hc.decode_audio(stems["guitar"])
             if _stem_active(arr):
-                guitar_stem_notes = hc.transcribe_stem(
-                    arr, instrument="guitar", bpm=float(context["tempo"]),
-                    duration=duration, max_onsets=700, max_notes=450,
+                guitar_stem_notes = _basic_pitch_stem_notes(
+                    {"guitar": arr}, "guitar", max_notes=1200,
                 )
+                if not guitar_stem_notes:
+                    guitar_stem_notes = hc.transcribe_stem(
+                        arr, instrument="guitar", bpm=float(context["tempo"]),
+                        duration=duration, max_onsets=700, max_notes=450,
+                    )
         except Exception:
             guitar_stem_notes = []
-    guitar_raw = _dedupe_notes([*guitar_ins, *guitar_stem_notes, *gen_guitar], max_notes=700)
+    if guitar_stem_notes and str(guitar_stem_notes[0].get("source") or "").endswith("basic-pitch"):
+        guitar_raw = _dedupe_notes(guitar_stem_notes, onset_tol=0.04, max_notes=4000)
+    else:
+        guitar_raw = _dedupe_notes([*guitar_ins, *guitar_stem_notes, *gen_guitar], max_notes=700)
     guitar_lane = _normalize_lane_notes(guitar_raw, instrument="guitar", tuning=hc.GUITAR_TUNING)
     vocal_lane = _normalize_lane_notes(vocal, instrument="vocal")
     title = "Guitar - Acoustic / Tab"
@@ -1976,6 +2252,7 @@ def finish_piano_bytedance(
     bytedance_notes: list[dict],
     *,
     audio_path: Path | str | None = None,
+    audio_source=None,
 ) -> dict:
     """Compare ByteDance CRNN transcription with SheetSage melody.
 
@@ -1991,7 +2268,10 @@ def finish_piano_bytedance(
         raise ValueError(f"audio file missing: {audio}")
     sr = 22050
     try:
-        audio_arr = hc.decode_audio(audio, sr)
+        if audio_source is not None:
+            audio_arr = audio_source.mono(sr)
+        else:
+            audio_arr = hc.decode_audio(audio, sr)
     except Exception:
         audio_arr = None
 

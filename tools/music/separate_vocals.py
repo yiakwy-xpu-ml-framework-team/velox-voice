@@ -161,9 +161,58 @@ def _write_instrumental(stem_dir: Path) -> None:
              subtype="PCM_24")
 
 
+_DEMUCS_MODEL_CACHE = {}
+
+
+def _demucs_model(model_name: str):
+    """Load and cache a Demucs model for in-memory waveform separation."""
+    model = _DEMUCS_MODEL_CACHE.get(model_name)
+    if model is None:
+        from demucs.pretrained import get_model
+
+        model = get_model(name=model_name)
+        model.eval()
+        _DEMUCS_MODEL_CACHE[model_name] = model
+    return model
+
+
+def _save_demucs_stem(source, target: Path, sample_rate: int) -> None:
+    """Write one Demucs source with the CLI's 24-bit rescale contract."""
+    from demucs.audio import save_audio
+
+    save_audio(source, str(target), samplerate=int(sample_rate),
+               bits_per_sample=24, clip="rescale")
+
+
+def _run_demucs_waveform(model, wav, device: str):
+    """Run Demucs on a pre-decoded [channels, samples] waveform.
+
+    Mirrors ``demucs.separate.main`` normalization/apply_model settings so the
+    stem cache remains bit-compatible while avoiding a second file decode.
+    """
+    import torch
+    from demucs.apply import apply_model
+
+    if wav.dim() != 2:
+        raise ValueError(f"expected [channels, samples] waveform, got {tuple(wav.shape)}")
+    ref = wav.mean(0)
+    mean = ref.mean()
+    std = ref.std()
+    if not bool(torch.isfinite(std)) or float(std) <= 1e-12:
+        std = torch.ones_like(std)
+    normalized = (wav - mean) / std
+    with torch.no_grad():
+        sources = apply_model(
+            model, normalized[None], device=device, shifts=1, split=True,
+            overlap=0.25, progress=False,
+        )[0]
+    sources = sources * std + mean
+    return sources.detach().cpu().float()
+
+
 def separate_stems(audio: str | Path, out_dir: str | Path,
                    device: str = "auto", model: str = MODEL,
-                   force: bool = False) -> dict:
+                   force: bool = False, *, audio_source=None) -> dict:
     """Run Demucs and return all stems for ``model``.
 
     Layout:
@@ -181,6 +230,9 @@ def separate_stems(audio: str | Path, out_dir: str | Path,
     piano.  ``mel_band_roformer`` is dispatched to ``separate_roformer.py``
     and produces the best singing-vocal 2-stem result.  Results are cached
     by model and reused unless ``force`` is set.
+
+    ``audio_source`` may carry an already-decoded :class:`AudioSource` so the
+    Studio cascade decodes the uploaded container only once.
     """
     device = _resolve_device(device)
     if model in ROFORMER_MODELS:
@@ -220,53 +272,88 @@ def separate_stems(audio: str | Path, out_dir: str | Path,
         (stem_dir / f"{name}.wav").unlink(missing_ok=True)
     marker.unlink(missing_ok=True)
 
-    from demucs.separate import main as demucs_main
-
-    _patch_torchaudio_save()
-    # Keep this separate from the legacy 2-stem lyrics work dir; the two jobs
-    # may be started independently.
-    work = out_dir / "_demucs_work_stems" / f"{model}-{uuid4().hex[:8]}"
-    work.mkdir(parents=True, exist_ok=True)
     t0 = time.monotonic()
-    try:
-        if model == "htdemucs_6s":
-            demucs_main(["-n", model, "-d", device, "--int24",
-                         "-o", str(work), str(audio)])
-            raw_dir = work / model / audio.stem
-            for source in ("drums", "bass", "other", "vocals",
-                           "guitar", "piano"):
-                source_path = raw_dir / f"{source}.wav"
-                if not source_path.is_file():
-                    raise RuntimeError(
-                        f"demucs produced no {source} stem under {raw_dir}")
-                shutil.move(str(source_path), stem_dir / f"{source}.wav")
-            _write_instrumental(stem_dir)
-        else:
-            demucs_main(["--two-stems", "vocals", "-n", model, "-d", device,
-                         "--int24", "-o", str(work), str(audio)])
-            raw_dir = work / model / audio.stem
-            raw_vocals = raw_dir / "vocals.wav"
-            raw_instrumental = raw_dir / "no_vocals.wav"
-            if not raw_vocals.is_file() or not raw_instrumental.is_file():
-                raise RuntimeError(f"demucs produced no stems under {raw_dir}")
-            shutil.move(str(raw_vocals), stem_dir / "vocals.wav")
-            shutil.move(str(raw_instrumental), stem_dir / "instrumental.wav")
+    if audio_source is not None:
+        import numpy as np
+        import torch
 
-        elapsed = time.monotonic() - t0
-        marker.write_text(model + "\n", encoding="utf-8")
-        return {
-            "model": model,
-            "stems": {name: stem_dir / f"{name}.wav" for name in expected},
-            "sample_rate": _sample_rate(stem_dir / "vocals.wav"),
-            "separation_seconds": round(elapsed, 2),
-            "cache_hit": False,
-        }
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+        _patch_torchaudio_save()
+        demucs_model = _demucs_model(model)
+        with torch.no_grad():
+            waveform = audio_source.torch_stereo(demucs_model.samplerate)
+            sources = _run_demucs_waveform(demucs_model, waveform, device)
+        source_map = dict(zip(demucs_model.sources, sources))
+        if model == "htdemucs_6s":
+            for name in ("drums", "bass", "other", "vocals", "guitar", "piano"):
+                if name not in source_map:
+                    raise RuntimeError(f"demucs produced no {name} stem for {model}")
+                _save_demucs_stem(source_map[name], stem_dir / f"{name}.wav",
+                                  demucs_model.samplerate)
+            import soundfile as sf
+
+            mix = sum(source_map[name] for name in
+                      ("drums", "bass", "other", "guitar", "piano"))
+            arr = mix.detach().cpu().float().numpy().T
+            peak = float(np.max(np.abs(arr))) if arr.size else 0.0
+            if peak > 0.98:
+                arr = arr * (0.98 / peak)
+            sf.write(str(stem_dir / "instrumental.wav"), arr,
+                     int(demucs_model.samplerate), subtype="PCM_24")
+        else:
+            if "vocals" not in source_map:
+                raise RuntimeError(f"demucs produced no vocals stem for {model}")
+            _save_demucs_stem(source_map["vocals"], stem_dir / "vocals.wav",
+                              demucs_model.samplerate)
+            rest = [s for name, s in source_map.items() if name != "vocals"]
+            mix = rest[0] if len(rest) == 1 else sum(rest)
+            _save_demucs_stem(mix, stem_dir / "instrumental.wav",
+                              demucs_model.samplerate)
+    else:
+        # Preserve the existing CLI path for standalone / CLI callers.
+        from demucs.separate import main as demucs_main
+
+        _patch_torchaudio_save()
+        work = out_dir / "_demucs_work_stems" / f"{model}-{uuid4().hex[:8]}"
+        work.mkdir(parents=True, exist_ok=True)
         try:
-            (out_dir / "_demucs_work_stems").rmdir()
-        except OSError:
-            pass
+            if model == "htdemucs_6s":
+                demucs_main(["-n", model, "-d", device, "--int24",
+                             "-o", str(work), str(audio)])
+                raw_dir = work / model / audio.stem
+                for source in ("drums", "bass", "other", "vocals",
+                               "guitar", "piano"):
+                    source_path = raw_dir / f"{source}.wav"
+                    if not source_path.is_file():
+                        raise RuntimeError(
+                            f"demucs produced no {source} stem under {raw_dir}")
+                    shutil.move(str(source_path), stem_dir / f"{source}.wav")
+                _write_instrumental(stem_dir)
+            else:
+                demucs_main(["--two-stems", "vocals", "-n", model, "-d", device,
+                             "--int24", "-o", str(work), str(audio)])
+                raw_dir = work / model / audio.stem
+                raw_vocals = raw_dir / "vocals.wav"
+                raw_instrumental = raw_dir / "no_vocals.wav"
+                if not raw_vocals.is_file() or not raw_instrumental.is_file():
+                    raise RuntimeError(f"demucs produced no stems under {raw_dir}")
+                shutil.move(str(raw_vocals), stem_dir / "vocals.wav")
+                shutil.move(str(raw_instrumental), stem_dir / "instrumental.wav")
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+            try:
+                (out_dir / "_demucs_work_stems").rmdir()
+            except OSError:
+                pass
+
+    elapsed = time.monotonic() - t0
+    marker.write_text(model + "\n", encoding="utf-8")
+    return {
+        "model": model,
+        "stems": {name: stem_dir / f"{name}.wav" for name in expected},
+        "sample_rate": _sample_rate(stem_dir / "vocals.wav"),
+        "separation_seconds": round(elapsed, 2),
+        "cache_hit": False,
+    }
 
 
 def separate(audio: str | Path, out_dir: str | Path,

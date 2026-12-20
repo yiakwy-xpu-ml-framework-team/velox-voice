@@ -2,7 +2,7 @@
 
 Scores WER / CER of the VeloxVoice pipeline against test_data/testset/text
 
-Outputs (benchmark/accuracy/):
+Outputs (benchmark/accuracy/asr/):
   - aishell4_local_results.json  (aggregate stats + per-utterance records)
   - aishell4_local.png           (WER/CER bars + per-utterance CER histogram)
 
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from wer_metrics import _chars, _edit_distance, cer, normalize, wer  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "benchmark" / "accuracy"
+OUT_DIR = ROOT / "benchmark" / "accuracy" / "asr"
 
 
 # ---------------------------------------------------------------------------

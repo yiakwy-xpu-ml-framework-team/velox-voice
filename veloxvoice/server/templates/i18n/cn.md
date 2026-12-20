@@ -201,7 +201,27 @@
 | staff.lane.bassGenerated | Bass · 根音/五度 |
 | staff.audition | 试听 {notes} · {time} · {lane} |
 | staff.bassCount | {count} 个音符 |
+| staff.trackDetails | 轨道明细 |
+| staff.detailCount | {count} 条事件 |
+| staff.fretLegendTitle | 品位深度 |
+| staff.fretFamily.red | 红 |
+| staff.fretFamily.yellow | 黄 |
+| staff.fretFamily.green | 绿 |
+| staff.fretFamily.blue | 蓝 |
+| staff.fretLegendHint | 同色系由浅到深 |
+| staff.detail.note | 音名 |
+| staff.detail.position | 弦/品 |
+| staff.detail.hand | 手 |
+| staff.detail.drum | 鼓件 |
+| staff.detail.midi | MIDI |
+| staff.detail.velocity | 力度 |
+| staff.detail.guitarLegend | 吉他音符来自识别出的吉他分轨 / SheetSage Ins；弦/品对应六线谱位置。 |
+| staff.detail.pianoLegend | 钢琴音符来自钢琴分轨 / SheetSage 旋律（RH + LH）；和弦标签来自 chord.lab。 |
+| staff.detail.drumsLegend | 鼓事件来自分离鼓轨（TCN / band-flux）；力度为归一化起音强度。 |
+| staff.detail.vocalLegend | 人声音符来自人声分轨 / SheetSage 旋律。 |
+| staff.detail.electronicLegend | 电子音色来自 Demucs other 分轨转谱。 |
 | staff.error.playbackFailed | 播放失败：{error} |
+| staff.error.stemFailed | 分轨播放失败，已切回原始混音：{error} |
 | staff.error.audioFailed | 音频加载失败：{error} |
 | staff.error.staffFailed | 谱面加载失败：{error} |
 | staff.error.abcFailed | ABC 渲染失败 |

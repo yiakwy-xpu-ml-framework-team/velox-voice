@@ -189,6 +189,8 @@ work_dirs/
 *.csv
 
 !logo.png
+!benchmark/accuracy/asr/accuracy_benchmark.png
+!benchmark/accuracy/studio/accuracy_benchmark.png
 
 # Prerequisites
 *.d
@@ -242,5 +244,5 @@ data/model/music/*
 !data/model/music/README.md
 
 # Keep benchmark test-data CSV exports despite the global *.csv ignore
-!benchmark/studio/results/tables/*.csv
+!benchmark/accuracy/studio/results/tables/*.csv
 

@@ -9,11 +9,11 @@ Training setup (IDMT-SMT-Drums v2, CC-BY-NC-ND 4.0, research use):
   * Train a small dilated TCN to predict frame-level onset probabilities at
     100 fps over a 64-band log-mel spectrogram.
   * Evaluate on the 94 annotated MIX tracks with the benchmark protocol
-    (``benchmark/studio/eval_idmt_drums.py``).
+    (``python tools/bench_studio.py idmt``).
 
 Usage:
     python tools/music/train_drum_tcn.py \\
-        --data-dir benchmark/studio/data/idmt_drums/IDMT-SMT-DRUMS-V2 \\
+        --data-dir benchmark/accuracy/studio/data/idmt_drums/IDMT-SMT-DRUMS-V2 \\
         --out data/model/music/drum_onset_tcn.pt \\
         --epochs 80 --n-train 1500
 
@@ -272,7 +272,7 @@ def onset_prf(ref, est, tol=0.05):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data-dir", type=Path,
-                    default=ROOT / "benchmark/studio/data/idmt_drums/IDMT-SMT-DRUMS-V2")
+                    default=ROOT / "benchmark/accuracy/studio/data/idmt_drums/IDMT-SMT-DRUMS-V2")
     ap.add_argument("--out", type=Path, default=dm.MODEL_PATH)
     ap.add_argument("--epochs", type=int, default=80)
     ap.add_argument("--n-train", type=int, default=1500)

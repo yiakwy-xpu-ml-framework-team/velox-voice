@@ -57,7 +57,7 @@ Only promote after the optimized implementation exists:
 ## VeloxStudio components (status 2026-12-19)
 
 - `veloxvoice/audio/music/studio_engine.py` — first-party music orchestration /
-  arrangement / staff builder. Pure Python + NumPy/SciPy + lazy `librosa`; runs
+  arrangement / staff builder. Pure Python + NumPy/SciPy + shared audio I/O; runs
   on CPU on all targets. External Demucs stems resolve device via
   `resolve_torch_device` (CUDA on Hopper/GB10, CPU fallback elsewhere); no JIT
   hot loop yet.

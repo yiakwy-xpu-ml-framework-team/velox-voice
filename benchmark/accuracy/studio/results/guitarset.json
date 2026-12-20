@@ -1,0 +1,1423 @@
+{
+  "dataset": "GuitarSet v1.1.0 (audio_mono-mic, JAMS note_midi)",
+  "subset": {
+    "dataset": "GuitarSet v1.1.0 (audio_mono-mic + JAMS annotations)",
+    "selection": "4 clips per player (2 comp + 2 solo) = 24 clips; deterministic sorted indices 0 and middle",
+    "num_clips": 24,
+    "clips": [
+      "00_BN1-129-Eb_comp",
+      "00_Jazz2-187-F#_comp",
+      "00_BN1-129-Eb_solo",
+      "00_Jazz2-187-F#_solo",
+      "01_BN1-129-Eb_comp",
+      "01_Jazz2-187-F#_comp",
+      "01_BN1-129-Eb_solo",
+      "01_Jazz2-187-F#_solo",
+      "02_BN1-129-Eb_comp",
+      "02_Jazz2-187-F#_comp",
+      "02_BN1-129-Eb_solo",
+      "02_Jazz2-187-F#_solo",
+      "03_BN1-129-Eb_comp",
+      "03_Jazz2-187-F#_comp",
+      "03_BN1-129-Eb_solo",
+      "03_Jazz2-187-F#_solo",
+      "04_BN1-129-Eb_comp",
+      "04_Jazz2-187-F#_comp",
+      "04_BN1-129-Eb_solo",
+      "04_Jazz2-187-F#_solo",
+      "05_BN1-129-Eb_comp",
+      "05_Jazz2-187-F#_comp",
+      "05_BN1-129-Eb_solo",
+      "05_Jazz2-187-F#_solo"
+    ],
+    "source": "https://huggingface.co/datasets/Emulated-Inc/guitar-tablature-transcription (mirror of Zenodo record 3371780)"
+  },
+  "clips_evaluated": 24,
+  "clips_attempted": 24,
+  "protocol": {
+    "pipeline": "production HTTP API /v1/audio/music/transcriptions?engine=studio",
+    "outputs": {
+      "raw": "recognized guitar notes before clean_guitar_lane (Basic Pitch guitar stem primary; comb + RMS-validated Ins fallback)",
+      "final": "studio_tracks.json lanes.guitar after clean_guitar_lane (UI output)"
+    },
+    "gt": "all six string note_midi JAMS annotations merged; MIDI pitch rounded to int",
+    "metric": "mir_eval onset+pitch F1, onset tol 50 ms, pitch tol 50 cents, offsets ignored",
+    "speed": "transcribe_wall_seconds includes SheetSage2 + htdemucs_6s + postprocess; RTF = audio seconds / wall seconds",
+    "hardware": "NVIDIA GB10 (CUDA), 20 CPU cores"
+  },
+  "processing_time": {
+    "total_wall_seconds": 68.587,
+    "transcribe_wall_seconds_sum": 68.24,
+    "transcribe_wall_seconds_mean": 2.84,
+    "studio_elapsed_seconds_sum": 44.25,
+    "separation_seconds_sum": 36.74,
+    "audio_seconds_total": 514.27,
+    "overall_rtf": 0.1327,
+    "per_clip": [
+      {
+        "clip": "00_BN1-129-Eb_comp",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.013,
+        "transcribe_wall_seconds": 3.204,
+        "studio_elapsed_seconds": 2.13,
+        "separation_seconds": 1.56,
+        "rtf": 6.967,
+        "studio_rtf": 10.481,
+        "session": "f82123bb4058"
+      },
+      {
+        "clip": "00_Jazz2-187-F#_comp",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.007,
+        "transcribe_wall_seconds": 2.987,
+        "studio_elapsed_seconds": 2.04,
+        "separation_seconds": 1.73,
+        "rtf": 6.873,
+        "studio_rtf": 10.065,
+        "session": "ff5201c9f9d0"
+      },
+      {
+        "clip": "00_BN1-129-Eb_solo",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.006,
+        "transcribe_wall_seconds": 2.477,
+        "studio_elapsed_seconds": 1.6,
+        "separation_seconds": 1.3,
+        "rtf": 9.013,
+        "studio_rtf": 13.953,
+        "session": "3f170ecde479"
+      },
+      {
+        "clip": "00_Jazz2-187-F#_solo",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.006,
+        "transcribe_wall_seconds": 2.979,
+        "studio_elapsed_seconds": 2.05,
+        "separation_seconds": 1.75,
+        "rtf": 6.892,
+        "studio_rtf": 10.016,
+        "session": "24a0f2b2cd6f"
+      },
+      {
+        "clip": "01_BN1-129-Eb_comp",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.005,
+        "transcribe_wall_seconds": 2.752,
+        "studio_elapsed_seconds": 1.68,
+        "separation_seconds": 1.34,
+        "rtf": 8.111,
+        "studio_rtf": 13.288,
+        "session": "eba8add8e926"
+      },
+      {
+        "clip": "01_Jazz2-187-F#_comp",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.006,
+        "transcribe_wall_seconds": 2.462,
+        "studio_elapsed_seconds": 1.57,
+        "separation_seconds": 1.3,
+        "rtf": 8.339,
+        "studio_rtf": 13.078,
+        "session": "cb0aa3c6a29c"
+      },
+      {
+        "clip": "01_BN1-129-Eb_solo",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.006,
+        "transcribe_wall_seconds": 2.931,
+        "studio_elapsed_seconds": 1.9,
+        "separation_seconds": 1.61,
+        "rtf": 7.617,
+        "studio_rtf": 11.75,
+        "session": "8b38101de688"
+      },
+      {
+        "clip": "01_Jazz2-187-F#_solo",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.009,
+        "transcribe_wall_seconds": 2.966,
+        "studio_elapsed_seconds": 1.65,
+        "separation_seconds": 1.35,
+        "rtf": 6.922,
+        "studio_rtf": 12.444,
+        "session": "10fafd7171fc"
+      },
+      {
+        "clip": "02_BN1-129-Eb_comp",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.007,
+        "transcribe_wall_seconds": 2.884,
+        "studio_elapsed_seconds": 1.85,
+        "separation_seconds": 1.53,
+        "rtf": 7.741,
+        "studio_rtf": 12.067,
+        "session": "d05cfa8fc475"
+      },
+      {
+        "clip": "02_Jazz2-187-F#_comp",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.009,
+        "transcribe_wall_seconds": 2.57,
+        "studio_elapsed_seconds": 1.58,
+        "separation_seconds": 1.28,
+        "rtf": 7.989,
+        "studio_rtf": 12.995,
+        "session": "34d2275540a6"
+      },
+      {
+        "clip": "02_BN1-129-Eb_solo",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.009,
+        "transcribe_wall_seconds": 2.61,
+        "studio_elapsed_seconds": 1.57,
+        "separation_seconds": 1.28,
+        "rtf": 8.555,
+        "studio_rtf": 14.219,
+        "session": "3ca28ac1eff5"
+      },
+      {
+        "clip": "02_Jazz2-187-F#_solo",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.009,
+        "transcribe_wall_seconds": 2.647,
+        "studio_elapsed_seconds": 1.71,
+        "separation_seconds": 1.43,
+        "rtf": 7.756,
+        "studio_rtf": 12.007,
+        "session": "98cb1ab3628e"
+      },
+      {
+        "clip": "03_BN1-129-Eb_comp",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.012,
+        "transcribe_wall_seconds": 2.78,
+        "studio_elapsed_seconds": 1.73,
+        "separation_seconds": 1.41,
+        "rtf": 8.029,
+        "studio_rtf": 12.904,
+        "session": "05730e0fb128"
+      },
+      {
+        "clip": "03_Jazz2-187-F#_comp",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.009,
+        "transcribe_wall_seconds": 2.339,
+        "studio_elapsed_seconds": 1.59,
+        "separation_seconds": 1.33,
+        "rtf": 8.78,
+        "studio_rtf": 12.913,
+        "session": "96399f701b2e"
+      },
+      {
+        "clip": "03_BN1-129-Eb_solo",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.011,
+        "transcribe_wall_seconds": 3.175,
+        "studio_elapsed_seconds": 2.13,
+        "separation_seconds": 1.83,
+        "rtf": 7.031,
+        "studio_rtf": 10.481,
+        "session": "e9d4b0c624b4"
+      },
+      {
+        "clip": "03_Jazz2-187-F#_solo",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.009,
+        "transcribe_wall_seconds": 3.019,
+        "studio_elapsed_seconds": 2.09,
+        "separation_seconds": 1.78,
+        "rtf": 6.801,
+        "studio_rtf": 9.824,
+        "session": "645797cbbf46"
+      },
+      {
+        "clip": "04_BN1-129-Eb_comp",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.01,
+        "transcribe_wall_seconds": 2.613,
+        "studio_elapsed_seconds": 1.64,
+        "separation_seconds": 1.31,
+        "rtf": 8.544,
+        "studio_rtf": 13.612,
+        "session": "fb9022229447"
+      },
+      {
+        "clip": "04_Jazz2-187-F#_comp",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.008,
+        "transcribe_wall_seconds": 3.205,
+        "studio_elapsed_seconds": 2.07,
+        "separation_seconds": 1.76,
+        "rtf": 6.406,
+        "studio_rtf": 9.919,
+        "session": "f2d1fe20be8c"
+      },
+      {
+        "clip": "04_BN1-129-Eb_solo",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.008,
+        "transcribe_wall_seconds": 2.763,
+        "studio_elapsed_seconds": 1.82,
+        "separation_seconds": 1.51,
+        "rtf": 8.079,
+        "studio_rtf": 12.266,
+        "session": "9f747babef47"
+      },
+      {
+        "clip": "04_Jazz2-187-F#_solo",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.007,
+        "transcribe_wall_seconds": 3.08,
+        "studio_elapsed_seconds": 2.15,
+        "separation_seconds": 1.85,
+        "rtf": 6.666,
+        "studio_rtf": 9.55,
+        "session": "d2b54a6d2c5d"
+      },
+      {
+        "clip": "05_BN1-129-Eb_comp",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.008,
+        "transcribe_wall_seconds": 2.985,
+        "studio_elapsed_seconds": 1.88,
+        "separation_seconds": 1.56,
+        "rtf": 7.478,
+        "studio_rtf": 11.875,
+        "session": "2a6f28dbc6ba"
+      },
+      {
+        "clip": "05_Jazz2-187-F#_comp",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.007,
+        "transcribe_wall_seconds": 3.32,
+        "studio_elapsed_seconds": 2.22,
+        "separation_seconds": 1.94,
+        "rtf": 6.184,
+        "studio_rtf": 9.249,
+        "session": "c1d194480e50"
+      },
+      {
+        "clip": "05_BN1-129-Eb_solo",
+        "audio_seconds": 22.324,
+        "upload_seconds": 0.006,
+        "transcribe_wall_seconds": 2.742,
+        "studio_elapsed_seconds": 1.76,
+        "separation_seconds": 1.47,
+        "rtf": 8.142,
+        "studio_rtf": 12.684,
+        "session": "38c3748c7eaf"
+      },
+      {
+        "clip": "05_Jazz2-187-F#_solo",
+        "audio_seconds": 20.532,
+        "upload_seconds": 0.005,
+        "transcribe_wall_seconds": 2.752,
+        "studio_elapsed_seconds": 1.84,
+        "separation_seconds": 1.53,
+        "rtf": 7.462,
+        "studio_rtf": 11.159,
+        "session": "78220a1788a9"
+      }
+    ]
+  },
+  "overall": {
+    "raw": {
+      "precision": 0.86256,
+      "recall": 0.7842,
+      "f1": 0.82152,
+      "tp": 2115,
+      "fp": 337,
+      "fn": 582
+    },
+    "final": {
+      "precision": 0.94843,
+      "recall": 0.62736,
+      "f1": 0.75519,
+      "tp": 1692,
+      "fp": 92,
+      "fn": 1005
+    }
+  },
+  "per_clip": [
+    {
+      "clip": "00_BN1-129-Eb_comp",
+      "audio_seconds": 22.324,
+      "gt_notes": 133,
+      "upload_seconds": 0.013,
+      "session": "f82123bb4058",
+      "transcribe_wall_seconds": 3.204,
+      "studio_elapsed_seconds": 2.13,
+      "separation_seconds": 1.56,
+      "rtf": 6.967,
+      "studio_rtf": 10.481,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.83478,
+          "recall": 0.7218,
+          "f1": 0.77419,
+          "ref": 133,
+          "est": 115,
+          "tp": 96,
+          "fp": 19,
+          "fn": 37
+        },
+        "final": {
+          "precision": 0.95,
+          "recall": 0.57143,
+          "f1": 0.71362,
+          "ref": 133,
+          "est": 80,
+          "tp": 76,
+          "fp": 4,
+          "fn": 57
+        },
+        "counts": {
+          "gt": 133,
+          "raw": 115,
+          "final": 80
+        }
+      },
+      "counts": {
+        "gt": 133,
+        "raw": 115,
+        "final": 80
+      }
+    },
+    {
+      "clip": "00_Jazz2-187-F#_comp",
+      "audio_seconds": 20.532,
+      "gt_notes": 242,
+      "upload_seconds": 0.007,
+      "session": "ff5201c9f9d0",
+      "transcribe_wall_seconds": 2.987,
+      "studio_elapsed_seconds": 2.04,
+      "separation_seconds": 1.73,
+      "rtf": 6.873,
+      "studio_rtf": 10.065,
+      "raw_eval_seconds": 0.002,
+      "scores": {
+        "raw": {
+          "precision": 0.94022,
+          "recall": 0.71488,
+          "f1": 0.81221,
+          "ref": 242,
+          "est": 184,
+          "tp": 173,
+          "fp": 11,
+          "fn": 69
+        },
+        "final": {
+          "precision": 0.99091,
+          "recall": 0.45041,
+          "f1": 0.61932,
+          "ref": 242,
+          "est": 110,
+          "tp": 109,
+          "fp": 1,
+          "fn": 133
+        },
+        "counts": {
+          "gt": 242,
+          "raw": 184,
+          "final": 110
+        }
+      },
+      "counts": {
+        "gt": 242,
+        "raw": 184,
+        "final": 110
+      }
+    },
+    {
+      "clip": "00_BN1-129-Eb_solo",
+      "audio_seconds": 22.324,
+      "gt_notes": 71,
+      "upload_seconds": 0.006,
+      "session": "3f170ecde479",
+      "transcribe_wall_seconds": 2.477,
+      "studio_elapsed_seconds": 1.6,
+      "separation_seconds": 1.3,
+      "rtf": 9.013,
+      "studio_rtf": 13.953,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.86301,
+          "recall": 0.88732,
+          "f1": 0.875,
+          "ref": 71,
+          "est": 73,
+          "tp": 63,
+          "fp": 10,
+          "fn": 8
+        },
+        "final": {
+          "precision": 0.95385,
+          "recall": 0.87324,
+          "f1": 0.91176,
+          "ref": 71,
+          "est": 65,
+          "tp": 62,
+          "fp": 3,
+          "fn": 9
+        },
+        "counts": {
+          "gt": 71,
+          "raw": 73,
+          "final": 65
+        }
+      },
+      "counts": {
+        "gt": 71,
+        "raw": 73,
+        "final": 65
+      }
+    },
+    {
+      "clip": "00_Jazz2-187-F#_solo",
+      "audio_seconds": 20.532,
+      "gt_notes": 100,
+      "upload_seconds": 0.006,
+      "session": "24a0f2b2cd6f",
+      "transcribe_wall_seconds": 2.979,
+      "studio_elapsed_seconds": 2.05,
+      "separation_seconds": 1.75,
+      "rtf": 6.892,
+      "studio_rtf": 10.016,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.79167,
+          "recall": 0.76,
+          "f1": 0.77551,
+          "ref": 100,
+          "est": 96,
+          "tp": 76,
+          "fp": 20,
+          "fn": 24
+        },
+        "final": {
+          "precision": 0.86441,
+          "recall": 0.51,
+          "f1": 0.64151,
+          "ref": 100,
+          "est": 59,
+          "tp": 51,
+          "fp": 8,
+          "fn": 49
+        },
+        "counts": {
+          "gt": 100,
+          "raw": 96,
+          "final": 59
+        }
+      },
+      "counts": {
+        "gt": 100,
+        "raw": 96,
+        "final": 59
+      }
+    },
+    {
+      "clip": "01_BN1-129-Eb_comp",
+      "audio_seconds": 22.324,
+      "gt_notes": 105,
+      "upload_seconds": 0.005,
+      "session": "eba8add8e926",
+      "transcribe_wall_seconds": 2.752,
+      "studio_elapsed_seconds": 1.68,
+      "separation_seconds": 1.34,
+      "rtf": 8.111,
+      "studio_rtf": 13.288,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.76923,
+          "recall": 0.85714,
+          "f1": 0.81081,
+          "ref": 105,
+          "est": 117,
+          "tp": 90,
+          "fp": 27,
+          "fn": 15
+        },
+        "final": {
+          "precision": 0.93827,
+          "recall": 0.72381,
+          "f1": 0.8172,
+          "ref": 105,
+          "est": 81,
+          "tp": 76,
+          "fp": 5,
+          "fn": 29
+        },
+        "counts": {
+          "gt": 105,
+          "raw": 117,
+          "final": 81
+        }
+      },
+      "counts": {
+        "gt": 105,
+        "raw": 117,
+        "final": 81
+      }
+    },
+    {
+      "clip": "01_Jazz2-187-F#_comp",
+      "audio_seconds": 20.532,
+      "gt_notes": 166,
+      "upload_seconds": 0.006,
+      "session": "cb0aa3c6a29c",
+      "transcribe_wall_seconds": 2.462,
+      "studio_elapsed_seconds": 1.57,
+      "separation_seconds": 1.3,
+      "rtf": 8.339,
+      "studio_rtf": 13.078,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.9313,
+          "recall": 0.73494,
+          "f1": 0.82155,
+          "ref": 166,
+          "est": 131,
+          "tp": 122,
+          "fp": 9,
+          "fn": 44
+        },
+        "final": {
+          "precision": 0.97248,
+          "recall": 0.63855,
+          "f1": 0.77091,
+          "ref": 166,
+          "est": 109,
+          "tp": 106,
+          "fp": 3,
+          "fn": 60
+        },
+        "counts": {
+          "gt": 166,
+          "raw": 131,
+          "final": 109
+        }
+      },
+      "counts": {
+        "gt": 166,
+        "raw": 131,
+        "final": 109
+      }
+    },
+    {
+      "clip": "01_BN1-129-Eb_solo",
+      "audio_seconds": 22.324,
+      "gt_notes": 61,
+      "upload_seconds": 0.006,
+      "session": "8b38101de688",
+      "transcribe_wall_seconds": 2.931,
+      "studio_elapsed_seconds": 1.9,
+      "separation_seconds": 1.61,
+      "rtf": 7.617,
+      "studio_rtf": 11.75,
+      "raw_eval_seconds": 0.002,
+      "scores": {
+        "raw": {
+          "precision": 0.91803,
+          "recall": 0.91803,
+          "f1": 0.91803,
+          "ref": 61,
+          "est": 61,
+          "tp": 56,
+          "fp": 5,
+          "fn": 5
+        },
+        "final": {
+          "precision": 0.93333,
+          "recall": 0.91803,
+          "f1": 0.92562,
+          "ref": 61,
+          "est": 60,
+          "tp": 56,
+          "fp": 4,
+          "fn": 5
+        },
+        "counts": {
+          "gt": 61,
+          "raw": 61,
+          "final": 60
+        }
+      },
+      "counts": {
+        "gt": 61,
+        "raw": 61,
+        "final": 60
+      }
+    },
+    {
+      "clip": "01_Jazz2-187-F#_solo",
+      "audio_seconds": 20.532,
+      "gt_notes": 128,
+      "upload_seconds": 0.009,
+      "session": "10fafd7171fc",
+      "transcribe_wall_seconds": 2.966,
+      "studio_elapsed_seconds": 1.65,
+      "separation_seconds": 1.35,
+      "rtf": 6.922,
+      "studio_rtf": 12.444,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.79839,
+          "recall": 0.77344,
+          "f1": 0.78571,
+          "ref": 128,
+          "est": 124,
+          "tp": 99,
+          "fp": 25,
+          "fn": 29
+        },
+        "final": {
+          "precision": 0.88679,
+          "recall": 0.73438,
+          "f1": 0.80342,
+          "ref": 128,
+          "est": 106,
+          "tp": 94,
+          "fp": 12,
+          "fn": 34
+        },
+        "counts": {
+          "gt": 128,
+          "raw": 124,
+          "final": 106
+        }
+      },
+      "counts": {
+        "gt": 128,
+        "raw": 124,
+        "final": 106
+      }
+    },
+    {
+      "clip": "02_BN1-129-Eb_comp",
+      "audio_seconds": 22.324,
+      "gt_notes": 154,
+      "upload_seconds": 0.007,
+      "session": "d05cfa8fc475",
+      "transcribe_wall_seconds": 2.884,
+      "studio_elapsed_seconds": 1.85,
+      "separation_seconds": 1.53,
+      "rtf": 7.741,
+      "studio_rtf": 12.067,
+      "raw_eval_seconds": 0.003,
+      "scores": {
+        "raw": {
+          "precision": 0.93496,
+          "recall": 0.74675,
+          "f1": 0.83032,
+          "ref": 154,
+          "est": 123,
+          "tp": 115,
+          "fp": 8,
+          "fn": 39
+        },
+        "final": {
+          "precision": 0.98795,
+          "recall": 0.53247,
+          "f1": 0.69198,
+          "ref": 154,
+          "est": 83,
+          "tp": 82,
+          "fp": 1,
+          "fn": 72
+        },
+        "counts": {
+          "gt": 154,
+          "raw": 123,
+          "final": 83
+        }
+      },
+      "counts": {
+        "gt": 154,
+        "raw": 123,
+        "final": 83
+      }
+    },
+    {
+      "clip": "02_Jazz2-187-F#_comp",
+      "audio_seconds": 20.532,
+      "gt_notes": 130,
+      "upload_seconds": 0.009,
+      "session": "34d2275540a6",
+      "transcribe_wall_seconds": 2.57,
+      "studio_elapsed_seconds": 1.58,
+      "separation_seconds": 1.28,
+      "rtf": 7.989,
+      "studio_rtf": 12.995,
+      "raw_eval_seconds": 0.002,
+      "scores": {
+        "raw": {
+          "precision": 0.80208,
+          "recall": 0.59231,
+          "f1": 0.68142,
+          "ref": 130,
+          "est": 96,
+          "tp": 77,
+          "fp": 19,
+          "fn": 53
+        },
+        "final": {
+          "precision": 0.90123,
+          "recall": 0.56154,
+          "f1": 0.69194,
+          "ref": 130,
+          "est": 81,
+          "tp": 73,
+          "fp": 8,
+          "fn": 57
+        },
+        "counts": {
+          "gt": 130,
+          "raw": 96,
+          "final": 81
+        }
+      },
+      "counts": {
+        "gt": 130,
+        "raw": 96,
+        "final": 81
+      }
+    },
+    {
+      "clip": "02_BN1-129-Eb_solo",
+      "audio_seconds": 22.324,
+      "gt_notes": 57,
+      "upload_seconds": 0.009,
+      "session": "3ca28ac1eff5",
+      "transcribe_wall_seconds": 2.61,
+      "studio_elapsed_seconds": 1.57,
+      "separation_seconds": 1.28,
+      "rtf": 8.555,
+      "studio_rtf": 14.219,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.88333,
+          "recall": 0.92982,
+          "f1": 0.90598,
+          "ref": 57,
+          "est": 60,
+          "tp": 53,
+          "fp": 7,
+          "fn": 4
+        },
+        "final": {
+          "precision": 0.91379,
+          "recall": 0.92982,
+          "f1": 0.92174,
+          "ref": 57,
+          "est": 58,
+          "tp": 53,
+          "fp": 5,
+          "fn": 4
+        },
+        "counts": {
+          "gt": 57,
+          "raw": 60,
+          "final": 58
+        }
+      },
+      "counts": {
+        "gt": 57,
+        "raw": 60,
+        "final": 58
+      }
+    },
+    {
+      "clip": "02_Jazz2-187-F#_solo",
+      "audio_seconds": 20.532,
+      "gt_notes": 55,
+      "upload_seconds": 0.009,
+      "session": "98cb1ab3628e",
+      "transcribe_wall_seconds": 2.647,
+      "studio_elapsed_seconds": 1.71,
+      "separation_seconds": 1.43,
+      "rtf": 7.756,
+      "studio_rtf": 12.007,
+      "raw_eval_seconds": 0.002,
+      "scores": {
+        "raw": {
+          "precision": 0.86885,
+          "recall": 0.96364,
+          "f1": 0.91379,
+          "ref": 55,
+          "est": 61,
+          "tp": 53,
+          "fp": 8,
+          "fn": 2
+        },
+        "final": {
+          "precision": 0.88333,
+          "recall": 0.96364,
+          "f1": 0.92174,
+          "ref": 55,
+          "est": 60,
+          "tp": 53,
+          "fp": 7,
+          "fn": 2
+        },
+        "counts": {
+          "gt": 55,
+          "raw": 61,
+          "final": 60
+        }
+      },
+      "counts": {
+        "gt": 55,
+        "raw": 61,
+        "final": 60
+      }
+    },
+    {
+      "clip": "03_BN1-129-Eb_comp",
+      "audio_seconds": 22.324,
+      "gt_notes": 157,
+      "upload_seconds": 0.012,
+      "session": "05730e0fb128",
+      "transcribe_wall_seconds": 2.78,
+      "studio_elapsed_seconds": 1.73,
+      "separation_seconds": 1.41,
+      "rtf": 8.029,
+      "studio_rtf": 12.904,
+      "raw_eval_seconds": 0.003,
+      "scores": {
+        "raw": {
+          "precision": 0.82313,
+          "recall": 0.7707,
+          "f1": 0.79605,
+          "ref": 157,
+          "est": 147,
+          "tp": 121,
+          "fp": 26,
+          "fn": 36
+        },
+        "final": {
+          "precision": 1.0,
+          "recall": 0.52866,
+          "f1": 0.69167,
+          "ref": 157,
+          "est": 83,
+          "tp": 83,
+          "fp": 0,
+          "fn": 74
+        },
+        "counts": {
+          "gt": 157,
+          "raw": 147,
+          "final": 83
+        }
+      },
+      "counts": {
+        "gt": 157,
+        "raw": 147,
+        "final": 83
+      }
+    },
+    {
+      "clip": "03_Jazz2-187-F#_comp",
+      "audio_seconds": 20.532,
+      "gt_notes": 102,
+      "upload_seconds": 0.009,
+      "session": "96399f701b2e",
+      "transcribe_wall_seconds": 2.339,
+      "studio_elapsed_seconds": 1.59,
+      "separation_seconds": 1.33,
+      "rtf": 8.78,
+      "studio_rtf": 12.913,
+      "raw_eval_seconds": 0.002,
+      "scores": {
+        "raw": {
+          "precision": 0.94048,
+          "recall": 0.77451,
+          "f1": 0.84946,
+          "ref": 102,
+          "est": 84,
+          "tp": 79,
+          "fp": 5,
+          "fn": 23
+        },
+        "final": {
+          "precision": 1.0,
+          "recall": 0.54902,
+          "f1": 0.70886,
+          "ref": 102,
+          "est": 56,
+          "tp": 56,
+          "fp": 0,
+          "fn": 46
+        },
+        "counts": {
+          "gt": 102,
+          "raw": 84,
+          "final": 56
+        }
+      },
+      "counts": {
+        "gt": 102,
+        "raw": 84,
+        "final": 56
+      }
+    },
+    {
+      "clip": "03_BN1-129-Eb_solo",
+      "audio_seconds": 22.324,
+      "gt_notes": 58,
+      "upload_seconds": 0.011,
+      "session": "e9d4b0c624b4",
+      "transcribe_wall_seconds": 3.175,
+      "studio_elapsed_seconds": 2.13,
+      "separation_seconds": 1.83,
+      "rtf": 7.031,
+      "studio_rtf": 10.481,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.91525,
+          "recall": 0.93103,
+          "f1": 0.92308,
+          "ref": 58,
+          "est": 59,
+          "tp": 54,
+          "fp": 5,
+          "fn": 4
+        },
+        "final": {
+          "precision": 0.94643,
+          "recall": 0.91379,
+          "f1": 0.92982,
+          "ref": 58,
+          "est": 56,
+          "tp": 53,
+          "fp": 3,
+          "fn": 5
+        },
+        "counts": {
+          "gt": 58,
+          "raw": 59,
+          "final": 56
+        }
+      },
+      "counts": {
+        "gt": 58,
+        "raw": 59,
+        "final": 56
+      }
+    },
+    {
+      "clip": "03_Jazz2-187-F#_solo",
+      "audio_seconds": 20.532,
+      "gt_notes": 72,
+      "upload_seconds": 0.009,
+      "session": "645797cbbf46",
+      "transcribe_wall_seconds": 3.019,
+      "studio_elapsed_seconds": 2.09,
+      "separation_seconds": 1.78,
+      "rtf": 6.801,
+      "studio_rtf": 9.824,
+      "raw_eval_seconds": 0.002,
+      "scores": {
+        "raw": {
+          "precision": 0.88312,
+          "recall": 0.94444,
+          "f1": 0.91275,
+          "ref": 72,
+          "est": 77,
+          "tp": 68,
+          "fp": 9,
+          "fn": 4
+        },
+        "final": {
+          "precision": 0.95082,
+          "recall": 0.80556,
+          "f1": 0.87218,
+          "ref": 72,
+          "est": 61,
+          "tp": 58,
+          "fp": 3,
+          "fn": 14
+        },
+        "counts": {
+          "gt": 72,
+          "raw": 77,
+          "final": 61
+        }
+      },
+      "counts": {
+        "gt": 72,
+        "raw": 77,
+        "final": 61
+      }
+    },
+    {
+      "clip": "04_BN1-129-Eb_comp",
+      "audio_seconds": 22.324,
+      "gt_notes": 127,
+      "upload_seconds": 0.01,
+      "session": "fb9022229447",
+      "transcribe_wall_seconds": 2.613,
+      "studio_elapsed_seconds": 1.64,
+      "separation_seconds": 1.31,
+      "rtf": 8.544,
+      "studio_rtf": 13.612,
+      "raw_eval_seconds": 0.003,
+      "scores": {
+        "raw": {
+          "precision": 0.6962,
+          "recall": 0.86614,
+          "f1": 0.77193,
+          "ref": 127,
+          "est": 158,
+          "tp": 110,
+          "fp": 48,
+          "fn": 17
+        },
+        "final": {
+          "precision": 0.9759,
+          "recall": 0.6378,
+          "f1": 0.77143,
+          "ref": 127,
+          "est": 83,
+          "tp": 81,
+          "fp": 2,
+          "fn": 46
+        },
+        "counts": {
+          "gt": 127,
+          "raw": 158,
+          "final": 83
+        }
+      },
+      "counts": {
+        "gt": 127,
+        "raw": 158,
+        "final": 83
+      }
+    },
+    {
+      "clip": "04_Jazz2-187-F#_comp",
+      "audio_seconds": 20.532,
+      "gt_notes": 171,
+      "upload_seconds": 0.008,
+      "session": "f2d1fe20be8c",
+      "transcribe_wall_seconds": 3.205,
+      "studio_elapsed_seconds": 2.07,
+      "separation_seconds": 1.76,
+      "rtf": 6.406,
+      "studio_rtf": 9.919,
+      "raw_eval_seconds": 0.003,
+      "scores": {
+        "raw": {
+          "precision": 0.84444,
+          "recall": 0.66667,
+          "f1": 0.7451,
+          "ref": 171,
+          "est": 135,
+          "tp": 114,
+          "fp": 21,
+          "fn": 57
+        },
+        "final": {
+          "precision": 0.9375,
+          "recall": 0.52632,
+          "f1": 0.67416,
+          "ref": 171,
+          "est": 96,
+          "tp": 90,
+          "fp": 6,
+          "fn": 81
+        },
+        "counts": {
+          "gt": 171,
+          "raw": 135,
+          "final": 96
+        }
+      },
+      "counts": {
+        "gt": 171,
+        "raw": 135,
+        "final": 96
+      }
+    },
+    {
+      "clip": "04_BN1-129-Eb_solo",
+      "audio_seconds": 22.324,
+      "gt_notes": 42,
+      "upload_seconds": 0.008,
+      "session": "9f747babef47",
+      "transcribe_wall_seconds": 2.763,
+      "studio_elapsed_seconds": 1.82,
+      "separation_seconds": 1.51,
+      "rtf": 8.079,
+      "studio_rtf": 12.266,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.78723,
+          "recall": 0.88095,
+          "f1": 0.83146,
+          "ref": 42,
+          "est": 47,
+          "tp": 37,
+          "fp": 10,
+          "fn": 5
+        },
+        "final": {
+          "precision": 0.85714,
+          "recall": 0.85714,
+          "f1": 0.85714,
+          "ref": 42,
+          "est": 42,
+          "tp": 36,
+          "fp": 6,
+          "fn": 6
+        },
+        "counts": {
+          "gt": 42,
+          "raw": 47,
+          "final": 42
+        }
+      },
+      "counts": {
+        "gt": 42,
+        "raw": 47,
+        "final": 42
+      }
+    },
+    {
+      "clip": "04_Jazz2-187-F#_solo",
+      "audio_seconds": 20.532,
+      "gt_notes": 66,
+      "upload_seconds": 0.007,
+      "session": "d2b54a6d2c5d",
+      "transcribe_wall_seconds": 3.08,
+      "studio_elapsed_seconds": 2.15,
+      "separation_seconds": 1.85,
+      "rtf": 6.666,
+      "studio_rtf": 9.55,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.95385,
+          "recall": 0.93939,
+          "f1": 0.94656,
+          "ref": 66,
+          "est": 65,
+          "tp": 62,
+          "fp": 3,
+          "fn": 4
+        },
+        "final": {
+          "precision": 0.96825,
+          "recall": 0.92424,
+          "f1": 0.94574,
+          "ref": 66,
+          "est": 63,
+          "tp": 61,
+          "fp": 2,
+          "fn": 5
+        },
+        "counts": {
+          "gt": 66,
+          "raw": 65,
+          "final": 63
+        }
+      },
+      "counts": {
+        "gt": 66,
+        "raw": 65,
+        "final": 63
+      }
+    },
+    {
+      "clip": "05_BN1-129-Eb_comp",
+      "audio_seconds": 22.324,
+      "gt_notes": 148,
+      "upload_seconds": 0.008,
+      "session": "2a6f28dbc6ba",
+      "transcribe_wall_seconds": 2.985,
+      "studio_elapsed_seconds": 1.88,
+      "separation_seconds": 1.56,
+      "rtf": 7.478,
+      "studio_rtf": 11.875,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.92715,
+          "recall": 0.94595,
+          "f1": 0.93645,
+          "ref": 148,
+          "est": 151,
+          "tp": 140,
+          "fp": 11,
+          "fn": 8
+        },
+        "final": {
+          "precision": 0.9881,
+          "recall": 0.56081,
+          "f1": 0.71552,
+          "ref": 148,
+          "est": 84,
+          "tp": 83,
+          "fp": 1,
+          "fn": 65
+        },
+        "counts": {
+          "gt": 148,
+          "raw": 151,
+          "final": 84
+        }
+      },
+      "counts": {
+        "gt": 148,
+        "raw": 151,
+        "final": 84
+      }
+    },
+    {
+      "clip": "05_Jazz2-187-F#_comp",
+      "audio_seconds": 20.532,
+      "gt_notes": 247,
+      "upload_seconds": 0.007,
+      "session": "c1d194480e50",
+      "transcribe_wall_seconds": 3.32,
+      "studio_elapsed_seconds": 2.22,
+      "separation_seconds": 1.94,
+      "rtf": 6.184,
+      "studio_rtf": 9.249,
+      "raw_eval_seconds": 0.002,
+      "scores": {
+        "raw": {
+          "precision": 0.89017,
+          "recall": 0.62348,
+          "f1": 0.73333,
+          "ref": 247,
+          "est": 173,
+          "tp": 154,
+          "fp": 19,
+          "fn": 93
+        },
+        "final": {
+          "precision": 0.97248,
+          "recall": 0.42915,
+          "f1": 0.59551,
+          "ref": 247,
+          "est": 109,
+          "tp": 106,
+          "fp": 3,
+          "fn": 141
+        },
+        "counts": {
+          "gt": 247,
+          "raw": 173,
+          "final": 109
+        }
+      },
+      "counts": {
+        "gt": 247,
+        "raw": 173,
+        "final": 109
+      }
+    },
+    {
+      "clip": "05_BN1-129-Eb_solo",
+      "audio_seconds": 22.324,
+      "gt_notes": 44,
+      "upload_seconds": 0.006,
+      "session": "38c3748c7eaf",
+      "transcribe_wall_seconds": 2.742,
+      "studio_elapsed_seconds": 1.76,
+      "separation_seconds": 1.47,
+      "rtf": 8.142,
+      "studio_rtf": 12.684,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.86275,
+          "recall": 1.0,
+          "f1": 0.92632,
+          "ref": 44,
+          "est": 51,
+          "tp": 44,
+          "fp": 7,
+          "fn": 0
+        },
+        "final": {
+          "precision": 0.91489,
+          "recall": 0.97727,
+          "f1": 0.94505,
+          "ref": 44,
+          "est": 47,
+          "tp": 43,
+          "fp": 4,
+          "fn": 1
+        },
+        "counts": {
+          "gt": 44,
+          "raw": 51,
+          "final": 47
+        }
+      },
+      "counts": {
+        "gt": 44,
+        "raw": 51,
+        "final": 47
+      }
+    },
+    {
+      "clip": "05_Jazz2-187-F#_solo",
+      "audio_seconds": 20.532,
+      "gt_notes": 61,
+      "upload_seconds": 0.005,
+      "session": "78220a1788a9",
+      "transcribe_wall_seconds": 2.752,
+      "studio_elapsed_seconds": 1.84,
+      "separation_seconds": 1.53,
+      "rtf": 7.462,
+      "studio_rtf": 11.159,
+      "raw_eval_seconds": 0.001,
+      "scores": {
+        "raw": {
+          "precision": 0.92188,
+          "recall": 0.96721,
+          "f1": 0.944,
+          "ref": 61,
+          "est": 64,
+          "tp": 59,
+          "fp": 5,
+          "fn": 2
+        },
+        "final": {
+          "precision": 0.98077,
+          "recall": 0.83607,
+          "f1": 0.90265,
+          "ref": 61,
+          "est": 52,
+          "tp": 51,
+          "fp": 1,
+          "fn": 10
+        },
+        "counts": {
+          "gt": 61,
+          "raw": 64,
+          "final": 52
+        }
+      },
+      "counts": {
+        "gt": 61,
+        "raw": 64,
+        "final": 52
+      }
+    }
+  ]
+}

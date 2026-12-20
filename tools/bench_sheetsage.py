@@ -56,9 +56,13 @@ def main():
     from veloxvoice.models.sheetsage.v2.config import SheetSage2Config
     from veloxvoice.models.sheetsage.v2.audio_loader import load_audio, SAMPLE_RATE
     from veloxvoice.stream.grammar_ar_decode import (
-        constrained_prompt_generate, batched_constrained_generate,
-        decode_generated_tokens, event_time_map, sliding_window_plan,
-        stitched_window_events, FULL_TASK_PROMPTS)
+        constrained_prompt_generate, 
+        batched_constrained_generate,
+        decode_generated_tokens, 
+        event_time_map, 
+        sliding_window_plan,
+        stitched_window_events, 
+        FULL_TASK_PROMPTS)
     from veloxvoice.audio.music.music_exports import export_result
     from veloxvoice.audio.music.music_tokenizer import SheetSage2Tokenizer
 
@@ -196,12 +200,15 @@ def main():
                             memory=mem_list[wi])
                     decoded, _ = decode_generated_tokens(
                         model.tokenizer, tokens, "window", window_index=wi)
+                    
                     tl = event_time_map(decoded, window["end"] - window["start"])
+
                     accepted = stitched_window_events(
                         decoded, tl, window["start"], window["accept_start"],
                         window["accept_end"], duration, wi,
                         global_subbeat_base=global_subbeat_base)
                     stitched.extend(accepted)
+
                     global_subbeat_base += max(
                         (int(e["subbeat"]) for e in decoded["events"]),
                         default=0) + 1

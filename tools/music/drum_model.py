@@ -199,12 +199,17 @@ def transcribe(x, sr: int = SR, *, thresholds=DEFAULT_THRESHOLDS,
     peak = float(np.max(np.abs(wav))) if wav.size else 0.0
     if peak > 1e-5:
         wav = wav * (0.92 / peak)
-    with torch.no_grad():
+    with torch.inference_mode():
         w = torch.from_numpy(wav).unsqueeze(0).to(device)
         feats_all = mel_ext(w)[0]
         total = feats_all.shape[0]
-        if total <= chunk_frames:
-            logits = model(feats_all.T.unsqueeze(0).to(device))
+        # The whole-sequence path avoids chunk/stitch launches (the TCN is a
+        # tiny 0.27M model; typical 3-5 min tracks need ~30k frames).  Keep
+        # the chunked path for very long inputs to bound peak memory.
+        whole_limit = max(chunk_frames, int(
+            os.environ.get("VELOX_DRUM_WHOLE_FRAMES", "80000") or 80000))
+        if total <= whole_limit:
+            logits = model(feats_all.T.unsqueeze(0))
             probs = torch.sigmoid(logits[0]).cpu().numpy()
         else:
             probs = np.zeros((len(CLASSES), total), dtype=np.float32)
@@ -213,7 +218,7 @@ def transcribe(x, sr: int = SR, *, thresholds=DEFAULT_THRESHOLDS,
             half = overlap // 2
             while start < total:
                 end = min(total, start + chunk_frames)
-                logits = model(feats_all[start:end].T.unsqueeze(0).to(device))
+                logits = model(feats_all[start:end].T.unsqueeze(0))
                 p = torch.sigmoid(logits[0]).cpu().numpy()
                 left = half if start > 0 else 0
                 right = half if end < total else 0
